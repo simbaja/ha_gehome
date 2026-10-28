@@ -1,8 +1,10 @@
 """Smart Dispense detergent dosage (ERD 0x20c2) as a select entity.
 
-gehomesdk decodes 0x20c2 with a read-only converter, so writes are sent as the
-raw 3-byte hex string (substance, flow bucket, dosage) straight to the client,
-keeping the substance and bucket bytes the washer last reported.
+0x20c2 (Smart Dispense Adjustability Option) is read-only. Changes go to
+0x20c1 (Smart Dispense Adjustability Request), which GE documents as writable,
+as the raw 3-byte hex string (substance, flow bucket, dosage), keeping the
+substance and bucket bytes the washer last reported. The washer applies it and
+reports the new value back on 0x20c2.
 """
 import logging
 from typing import Any, List, Optional
@@ -70,4 +72,5 @@ class GeWasherSmartDispenseSelect(GeErdSelect):
         bucket = current.bucket.value if isinstance(current, ErdSmartDispenseAdjustabilityOption) else 0
         raw = f"{substance:02X}{bucket:02X}{dosage.value:02X}"
         _LOGGER.debug("Setting Smart Dispense dosage to %s (raw %s)", option, raw)
-        await self.appliance.client.async_set_erd_value(self.appliance, self.erd_code, raw)
+        # 0x20c2 is read-only status; GE's documented writable request ERD is 0x20c1.
+        await self.appliance.client.async_set_erd_value(self.appliance, "0x20c1", raw)
