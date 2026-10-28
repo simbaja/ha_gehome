@@ -1,2 +1,3 @@
 from .ge_washer_cycle_button import GeWasherCycleButton
 from .ge_dryer_cycle_button import GeDryerCycleButton
+from .ge_washer_smart_dispense_select import GeWasherSmartDispenseSelect
