@@ -3,6 +3,8 @@
 
 ## Unreleased
 
+- Bugfix: Fridge water filter status sensor state is Good/Replace/etc again; remaining-life fields are attributes instead of being dumped into the state string
+- Bugfix: Fridge model info sensor state is the raw model value; capability fields are attributes instead of being dumped into the state string
 - Feature: Expanded espresso maker support: brewing/emptying status, problem sensors (empty waste bin, out of beans, descale needed, service door, grinder faults), last brew type/volume/temperature/grind time, volume until descale, lifetime coffee ground, water hardness select, standby timeout and steam duration numbers, and per-drink temperature/volume/grind time numbers (only for drinks and fields the machine allows adjusting) [#438]
 
 ## 2026.8.0
