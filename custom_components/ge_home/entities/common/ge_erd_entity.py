@@ -1,4 +1,5 @@
 import enum
+from collections.abc import Mapping
 from datetime import timedelta
 from propcache.api import cached_property
 from typing import Optional, Any
@@ -23,6 +24,8 @@ def compound_state_field(value: Any) -> str | None:
     if not callable(asdict):
         return None
     fields = asdict()
+    if not isinstance(fields, Mapping):
+        return None
     for name in _COMPOUND_STATE_FIELDS:
         if name in fields and fields[name] is not None:
             return name

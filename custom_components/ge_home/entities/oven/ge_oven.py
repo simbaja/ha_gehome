@@ -128,7 +128,7 @@ class GeOven(GeAbstractWaterHeater):
         op_modes = [o for o in (COOK_MODE_OP_MAP[c] for c in cook_modes) if o]
         return order_operation_modes(
             op_modes,
-            self.api.coordinator.preferred_oven_mode,
+            getattr(self.api.coordinator, "preferred_oven_mode", None),
             OP_MODE_OFF,
         )
 

@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Mapping
 from datetime import timedelta
 from propcache.api import cached_property
 from typing import Any, Optional
@@ -64,7 +65,7 @@ class GeErdSensor(GeErdEntity, SensorEntity):
             return None
 
     @property
-    def extra_state_attributes(self) -> dict[str, Any] | None:
+    def extra_state_attributes(self) -> dict[str, Any] | None: # type: ignore
         """Expose remaining fields of compound SDK values as attributes."""
         # Property sensors already isolate a single field as their state.
         if getattr(self, "erd_property", None):
@@ -80,9 +81,13 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         if not state_field or not callable(asdict):
             return None
 
+        fields = asdict()
+        if not isinstance(fields, Mapping):
+            return None
+
         return {
             name: field_value
-            for name, field_value in asdict().items()
+            for name, field_value in fields.items()
             if name != state_field and field_value is not None
         }
 
