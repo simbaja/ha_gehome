@@ -1,7 +1,7 @@
 import logging
 from propcache.api import cached_property
 
-from gehomesdk import ErdCode
+from gehomesdk import ErdCode, ErdRemoteStartExtendedTumble
 from ..common import GeErdButton
 
 _LOGGER = logging.getLogger(__name__)
@@ -36,10 +36,9 @@ class GeDryerWrinkleCareButton(GeErdButton):
             return False
 
     async def async_press(self) -> None:
-        """Send START_EXTENDED_TUMBLE (0). The SDK's converter for this ERD is read-only, so send the raw value."""
+        """Send START_EXTENDED_TUMBLE to start Wrinkle Care."""
         _LOGGER.debug(f"Sending WRINKLE CARE command to {self.unique_id}")
-        await self.appliance.client.async_set_erd_value(
-            self.appliance,
+        await self.appliance.async_set_erd_value(
             ErdCode.LAUNDRY_DRYER_REMOTE_START_EXTENDED_TUMBLE,
-            "00"
+            ErdRemoteStartExtendedTumble.START_EXTENDED_TUMBLE,
         )
