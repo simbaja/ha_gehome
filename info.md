@@ -79,6 +79,15 @@ A/C Controls:
 
 #### Changes
 
+{% if version_installed.split('.') | map('int') < '2026.11.0'.split('.') | map('int') %}
+- Migrated climate and water heater entities to `native_*` temperature properties and removed deprecated `CONNECTION_CLASS` from config flow (#576)
+- Fixed MFA config and re-auth flows (isolated login cookies, re-auth form handling) [#561] (#574)
+- Fixed `_async_remove_stale_devices` performance and `device_registry.devices` deprecation [#568, #558] (#579)
+- Fixed oven Warm mode to send 170°F (#562) and reversed oven control lock via `gehomesdk` [#552]
+- Fixed fridge water filter status, model info, expired filter sentinel values, and hydration station device class [#553, #555, #556] (#554)
+- Fixed swapped-byte AC target temperature (`0x7003`) and transient refresh token loss via `gehomesdk` [#570]
+{% endif %}
+
 {% if version_installed.split('.') | map('int') < '2026.8.0'.split('.') | map('int') %}
 - Fixed fridge interior light entity disappearing when light is turned off (0 brightness) at startup [#545]
 - Fixed turbo cool switch mapping on refrigerators
@@ -114,6 +123,16 @@ A/C Controls:
 {% endif %}
 
 #### Features
+
+{% if version_installed.split('.') | map('int') < '2026.11.0'.split('.') | map('int') %}
+- Expanded espresso maker support (brewing/emptying status, problem sensors, last brew details, water hardness, standby/steam/rinse, and per-drink parameters) [#438] (#565)
+- Added Café Speciality Grind and Brew coffee maker support and descale remaining cycles sensor [#251, #445, #547] (#572)
+- Added independent oven light entities and preferred oven cooking mode ordering (#564)
+- Added water heater mixing valve capacity, anode rod, hot water remaining, time-to-temperature, and T1/T2/T6/groundwater temperature sensors [#437] (#560)
+- Added Advantium ERD sensors for built-in microwaves (e.g., PWB7030) (#578)
+- Added Dryer Wrinkle Care button [#563] (#569), Washer Smart Dispense dosage select (#581), and POE water filter Return to Remote Mode button (#573)
+- Added Split AC self-clean controls and sensors [#548, #470], dishwasher leak detection [#535], and dual dishwasher error/DishDrawer run state sensors (#575)
+{% endif %}
 
 {% if version_installed.split('.') | map('int') < '2026.8.0'.split('.') | map('int') %}
 - Added per-door binary sensors for refrigerators (left/right, freezer, drawer, and Fridge V2 doors)
