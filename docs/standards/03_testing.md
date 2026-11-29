@@ -80,7 +80,8 @@ Mock `HomeAssistant`, `ConfigEntry`, `GeAppliance`, and `GeWebsocketClient` usin
 
 * `async_migrate_entry` transitions (v1 -> v2 -> v3 -> v4) preserving `unique_id`, normalized `CONF_USERNAME` / `CONF_REGION`, and existing options.
 * Reconnect/backoff and auth-failure vs. transient-error handling.
-* `ConfigFlow` and `OptionsFlow` validation without live SmartHQ network calls.
+* `ConfigFlow`, `OptionsFlow`, `ReconfigureFlow`, and `ReauthFlow` validation (including every abort and error path) without live SmartHQ network calls.
+* Target >95% offline test coverage across integration modules (per Gold/Platinum quality scale).
 
 ---
 

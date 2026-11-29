@@ -8,6 +8,7 @@
 
 * **Module Logger:** Every module that logs MUST define `_LOGGER = logging.getLogger(__name__)` at module scope.
 * **Never Configure Root Logging:** Do not call `logging.basicConfig()` or attach handlers anywhere in `custom_components/ge_home/`.
+* **Log Unavailability Once (`log-when-unavailable`):** Log connection/appliance unavailability and recovery once on state transition rather than repeating on every retry or update cycle.
 * **Use Lazy `%s` Formatting in New/Updated Code:** Pass arguments separately to `_LOGGER` calls so string interpolation is skipped when the log level is disabled.
 
 ### Correct
@@ -44,4 +45,4 @@ _LOGGER.debug(f"Found {len(apis):d} appliance APIs")
 * MFA verification codes, session cookies, or `Authorization` headers
 * Full `ConfigEntry.data` dictionaries (they contain `CONF_PASSWORD` and `CONF_REFRESH_TOKEN`)
 
-When logging authentication or migration events, log only `entry_id`, `region`, or sanitized error types—never secret values.
+When logging authentication or migration events, log only `entry_id`, `region`, or sanitized error types—never secret values. In `diagnostics.py`, always use `async_redact_data` to redact secrets and sensitive identifiers.
