@@ -132,5 +132,9 @@ dmypy.json
 .idea/
 .vscode/
 
-# Secrets
+# Secrets & Scratchpad
 */secrets.py
+secrets.py
+credentials.py
+scratch*.py
+.scratchpad/
