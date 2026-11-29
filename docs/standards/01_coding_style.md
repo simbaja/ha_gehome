@@ -82,7 +82,7 @@ Run workspace type checking when writing code:
 pyright
 ```
 
-Matches `pyrightconfig.json` (`typeCheckingMode: "standard"`, `pythonVersion: "3.14"`). Ensure modified and newly created files have zero new Pyright errors, and clean up pre-existing errors in files you touch when practical—working toward `strict-typing` compliance (see `06_ha_quality_scale.md`). Also ensure `gehomesdk` ships a `py.typed` marker.
+Matches `pyrightconfig.json` and `.vscode/settings.json` (`typeCheckingMode: "strict"`, `pythonVersion: "3.14"`). Ensure modified and newly created files have zero new Pyright errors, and clean up pre-existing errors in files you touch when practical—working toward full `strict-typing` compliance (see `06_ha_quality_scale.md`). Also ensure `gehomesdk` ships a `py.typed` marker.
 
 ## 7. Hard Red Lines (Forbidden)
 

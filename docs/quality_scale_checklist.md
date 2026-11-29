@@ -91,6 +91,6 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 
 * [x] **`async-dependency`**: `gehomesdk` is `asyncio`-native.
 * [~] **`inject-websession`**: `update_coordinator.py` injects `async_get_clientsession(hass)`; `config_flow.py` currently uses `async_create_clientsession` for login—audit whether shared `async_get_clientsession` can be used everywhere.
-* [ ] **`strict-typing`**:
-  * `ha_gehome`: Currently uses `typeCheckingMode: "standard"` in `pyrightconfig.json` with 16 pre-existing Pyright errors; target zero errors under strict checking.
+* [~] **`strict-typing`**:
+  * `ha_gehome`: `pyrightconfig.json` and `.vscode/settings.json` now enforce `typeCheckingMode: "strict"` (currently 711 errors across 136 files; ~112 are `reportMissingTypeStubs` from `gehomesdk` lacking `py.typed`).
   * `gehomesdk`: Ensure PEP 561 `py.typed` marker and full type annotations are shipped.
