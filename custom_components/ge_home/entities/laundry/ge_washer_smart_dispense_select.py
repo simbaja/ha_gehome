@@ -1,10 +1,9 @@
 """Smart Dispense detergent dosage (ERD 0x20c2) as a select entity.
 
-0x20c2 (Smart Dispense Adjustability Option) is read-only. Changes go to
-0x20c1 (Smart Dispense Adjustability Request), which GE documents as writable,
-as the raw 3-byte hex string (substance, flow bucket, dosage), keeping the
-substance and bucket bytes the washer last reported. The washer applies it and
-reports the new value back on 0x20c2.
+0x20c2 (LAUNDRY_WASHER_SMART_DISPENSE_ADJUSTABILITY_OPTION) is read-only.
+Changes are written to 0x20c1
+(LAUNDRY_WASHER_SMART_DISPENSE_ADJUSTABILITY_REQUEST), preserving the
+substance and flow bucket bytes the washer last reported.
 """
 import logging
 from typing import Any, List, Optional
@@ -33,24 +32,29 @@ _PANEL_DOSAGES = [
 class SmartDispenseDosageOptionsConverter(OptionsConverter):
     @property
     def options(self) -> List[str]:
-        return [d.name.title() for d in _PANEL_DOSAGES]
+        return [d.name.replace("_", " ").title() for d in _PANEL_DOSAGES]
 
     def from_option_string(self, value: str) -> Any:
-        return ErdSmartDispenseDosageType[value.upper()]
+        return ErdSmartDispenseDosageType[value.upper().replace(" ", "_")]
 
     def to_option_string(self, value: Any) -> Optional[str]:
         if isinstance(value, ErdSmartDispenseAdjustabilityOption):
-            return value.dosage.name.title()
+            return value.dosage.name.replace("_", " ").title()
         return None
 
 
 class GeWasherSmartDispenseSelect(GeErdSelect):
-    def __init__(self, api: ApplianceApi, erd_code: ErdCodeType = ErdCode.LAUNDRY_WASHER_SMART_DISPENSE_ADJUSTABILITY_OPTION):
+    def __init__(
+        self,
+        api: ApplianceApi,
+        erd_code: ErdCodeType = ErdCode.LAUNDRY_WASHER_SMART_DISPENSE_ADJUSTABILITY_OPTION,
+    ):
         super().__init__(
             api,
             erd_code,
             SmartDispenseDosageOptionsConverter(),
             icon_override="mdi:cup-water",
+            control_erd_code=ErdCode.LAUNDRY_WASHER_SMART_DISPENSE_ADJUSTABILITY_REQUEST,
             entity_category=EntityCategory.CONFIG,
         )
 
@@ -67,10 +71,17 @@ class GeWasherSmartDispenseSelect(GeErdSelect):
         if option == self.current_option:
             return
         dosage: ErdSmartDispenseDosageType = self._converter.from_option_string(option)
-        current = self.appliance.get_erd_value(self.erd_code)
-        substance = current.substance.value if isinstance(current, ErdSmartDispenseAdjustabilityOption) else 0
-        bucket = current.bucket.value if isinstance(current, ErdSmartDispenseAdjustabilityOption) else 0
-        raw = f"{substance:02X}{bucket:02X}{dosage.value:02X}"
-        _LOGGER.debug("Setting Smart Dispense dosage to %s (raw %s)", option, raw)
-        # 0x20c2 is read-only status; GE's documented writable request ERD is 0x20c1.
-        await self.appliance.client.async_set_erd_value(self.appliance, "0x20c1", raw)
+        current = self.api.try_get_erd_value(self.erd_code)
+        if isinstance(current, ErdSmartDispenseAdjustabilityOption):
+            request = ErdSmartDispenseAdjustabilityOption(
+                substance=current.substance,
+                bucket=current.bucket,
+                dosage=dosage,
+            )
+        else:
+            request = ErdSmartDispenseAdjustabilityOption(dosage=dosage)
+        _LOGGER.debug("Setting Smart Dispense dosage to %s (%s)", option, request)
+        await self.appliance.async_set_erd_value(
+            ErdCode.LAUNDRY_WASHER_SMART_DISPENSE_ADJUSTABILITY_REQUEST,
+            request,
+        )
