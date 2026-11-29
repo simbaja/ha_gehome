@@ -1,11 +1,27 @@
 
 # GE Home Appliances (SmartHQ) Changelog
 
-## Unreleased
+## 2026.11.0
 
-- Bugfix: Fridge water filter status sensor state is Good/Replace/etc again; remaining-life fields are attributes instead of being dumped into the state string
-- Bugfix: Fridge model info sensor state is the raw model value; capability fields are attributes instead of being dumped into the state string
-- Feature: Expanded espresso maker support: brewing/emptying status, problem sensors (empty waste bin, out of beans, descale needed, service door, grinder faults), last brew type/volume/temperature/grind time, volume until descale, lifetime coffee ground, water hardness select, standby timeout and steam duration numbers, and per-drink temperature/volume/grind time numbers (only for drinks and fields the machine allows adjusting) [#438]
+- Feature: Expanded espresso maker support: brewing/emptying status, problem sensors (empty waste bin, out of beans, descale needed, service door, grinder faults), last brew type/volume/temperature/grind time, volume until descale, lifetime coffee ground, water hardness select, standby timeout and steam duration numbers, and per-drink temperature/volume/grind time numbers (only for drinks and fields the machine allows adjusting) [#438] (#565)
+- Feature: Added Café Speciality Grind and Brew coffee maker support (grinder switch, brew basket/hopper sensors, brew strength/temperature/cups controls, and start brew button) [#251, #445] (#572)
+- Feature: Added coffee maker descale remaining cycles sensor [#547]
+- Feature: Added independent oven light entities and optional preferred oven cooking mode ordering setting (#564)
+- Feature: Added water heater mixing valve tank capacity select/sensors, anode rod remaining, hot water remaining, time-to-temperature, and T1/T2/T6/groundwater temperature sensors [#437] (#560)
+- Feature: Added read-only Advantium ERD sensors for built-in microwaves that publish the Advantium ERD set (e.g., PWB7030) (#578)
+- Feature: Added Dryer Wrinkle Care (remote extended tumble) button [#563] (#569)
+- Feature: Added Washer Smart Dispense detergent dosage select (#581)
+- Feature: Added 'Return to Remote Mode' button for POE whole-home water filters (#573)
+- Feature: Added Split AC self-clean support (switch, outdoor temperature permits, alert countdown, reminder duration select, and alert banner binary sensor) [#548, #470]
+- Feature: Added dishwasher leak detected moisture binary sensor [#535]
+- Feature: Added dual dishwasher error ID sensors, problem binary sensors, and Fisher & Paykel DishDrawer run state sensor (#575)
+- Change: Migrated climate and water heater entities to Home Assistant `native_*` temperature properties (preserving HA < 2026.11 compatibility) and removed deprecated `CONNECTION_CLASS` from config flow (#576)
+- Bugfix: Fixed MFA config and re-auth flows (isolated login cookies, re-auth form handling, and failure logging) [#561] (#574)
+- Bugfix: Fixed `_async_remove_stale_devices` to only inspect this config entry's devices and avoid deprecated `device_registry.devices` usage [#568, #558] (#579)
+- Bugfix: Fixed oven Warm mode to send 170°F when switching to Warm (#562)
+- Bugfix: Fixed fridge water filter status and model info sensors (compound SDK value handling and sentinel `255`/`65535` handling for expired filters) [#553, #555] (#554)
+- Bugfix: Fixed fridge hydration station total consumption device class (`VOLUME` for `fl. oz.`) [#556]
+- Bugfix: Updated `gehomesdk` (`2026.11.0`) to fix swapped-byte AC target temperature (`0x7003`), reversed oven control lock (`0x0004`) [#552], transient network errors discarding refresh tokens [#570], and dishwasher error ID/active decoding (`0x3008`/`0x3208`)
 
 ## 2026.8.0
 
