@@ -1,5 +1,4 @@
 import logging
-from typing import Type
 
 from gehomesdk.erd import ErdApplianceType
 
@@ -32,10 +31,10 @@ from .dehumidifier import DehumidifierApi
 _LOGGER = logging.getLogger(__name__)
 
 
-def get_appliance_api_type(appliance_type: ErdApplianceType) -> Type:
+def get_appliance_api_type(appliance_type: ErdApplianceType) -> type[ApplianceApi]:
     """Get the appropriate appliance type"""
     _LOGGER.debug(f"Found device type: {appliance_type}")
-    known_types = {
+    known_types: dict[ErdApplianceType, type[ApplianceApi]] = {
         ErdApplianceType.OVEN: OvenApi,
         ErdApplianceType.COOKTOP: CooktopApi,
         ErdApplianceType.GAS_COOKTOP: CooktopApi,

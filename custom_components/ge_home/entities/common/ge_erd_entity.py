@@ -85,7 +85,7 @@ class GeErdEntity(GeEntity):
     def unique_id(self) -> Optional[str]:
         return f"{DOMAIN}_{self.entity_identifier}_{self.erd_string.lower()}"
 
-    def _stringify(self, value: Any, **kwargs) -> Optional[str]:
+    def _stringify(self, value: Any, **kwargs: Any) -> Optional[str]:
         """Stringify a value"""
         # Compound SDK values (e.g. FridgeWaterFilterStatus, FridgeModelInfo)
         # should display the primary field, not the whole object repr.
