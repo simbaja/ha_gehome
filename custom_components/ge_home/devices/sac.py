@@ -4,9 +4,20 @@ from typing import List
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
 from gehomesdk import ErdCode, ErdApplianceType
+from gehomesdk.erd.values.ac import ErdSacSelfCleanSupport
 
 from .base import ApplianceApi
-from ..entities import GeSacClimate, GeErdSensor, GeErdSwitch, GeErdSelect, ErdOnOffBoolConverter, TurboQuietModeOptionsConverter
+from ..entities import (
+    GeSacClimate,
+    GeErdSensor,
+    GeErdBinarySensor,
+    GeErdPropertyBinarySensor,
+    GeErdSwitch,
+    GeErdSelect,
+    ErdOnOffBoolConverter,
+    TurboQuietModeOptionsConverter,
+    SacSelfCleanReminderOptionsConverter,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,6 +59,57 @@ class SacApi(ApplianceApi):
                     entity_category=EntityCategory.CONFIG,
                 )
             )
+
+        self_clean_support = self.try_get_erd_value(ErdCode.SAC_SELF_CLEAN_SUPPORT)
+        if self_clean_support != ErdSacSelfCleanSupport.NOT_SUPPORTED:
+            if self.has_erd_code(ErdCode.SAC_SELF_CLEAN_STATUS):
+                sac_entities.append(
+                    GeErdSwitch(
+                        self,
+                        ErdCode.SAC_SELF_CLEAN_STATUS,
+                        control_erd_code=ErdCode.SAC_SELF_CLEAN_REQUEST,
+                        icon_on_override="mdi:shimmer",
+                        icon_off_override="mdi:shimmer",
+                        entity_category=EntityCategory.CONFIG,
+                    )
+                )
+            if self.has_erd_code(ErdCode.SAC_SELF_CLEAN_OUTDOOR_TEMP_PERMITS):
+                sac_entities.append(
+                    GeErdBinarySensor(
+                        self,
+                        ErdCode.SAC_SELF_CLEAN_OUTDOOR_TEMP_PERMITS,
+                        entity_category=EntityCategory.DIAGNOSTIC,
+                    )
+                )
+            if self.has_erd_code(ErdCode.SAC_SELF_CLEAN_ALERT_COUNTDOWN):
+                sac_entities.append(
+                    GeErdSensor(
+                        self,
+                        ErdCode.SAC_SELF_CLEAN_ALERT_COUNTDOWN,
+                        icon_override="mdi:timer-outline",
+                        entity_category=EntityCategory.DIAGNOSTIC,
+                    )
+                )
+            if self.has_erd_code(ErdCode.SAC_SELF_CLEAN_REMINDER_DURATION):
+                sac_entities.append(
+                    GeErdSelect(
+                        self,
+                        ErdCode.SAC_SELF_CLEAN_REMINDER_DURATION,
+                        SacSelfCleanReminderOptionsConverter(),
+                        icon_override="mdi:calendar-clock",
+                        entity_category=EntityCategory.CONFIG,
+                    )
+                )
+            if self.has_erd_code(ErdCode.SAC_ALERTS):
+                sac_entities.append(
+                    GeErdPropertyBinarySensor(
+                        self,
+                        ErdCode.SAC_ALERTS,
+                        "self_clean_in_app_banner_alert",
+                        icon_on_override="mdi:alert-circle",
+                        entity_category=EntityCategory.DIAGNOSTIC,
+                    )
+                )
 
         entities = base_entities + sac_entities
         return entities
