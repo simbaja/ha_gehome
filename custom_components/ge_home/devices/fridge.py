@@ -190,7 +190,7 @@ class FridgeApi(ApplianceApi):
                 GeErdSensor(
                     self,
                     ErdCode.FRIDGE_HYDRATION_STATION_TOTAL_CONSUMPTION,
-                    device_class_override=SensorDeviceClass.WATER,
+                    device_class_override=SensorDeviceClass.VOLUME,
                     uom_override=UnitOfVolume.FLUID_OUNCES,
                     state_class_override=SensorStateClass.TOTAL_INCREASING,
                     icon_override="mdi:water-pump",
