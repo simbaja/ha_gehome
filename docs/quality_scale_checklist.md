@@ -42,7 +42,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 * [x] **`entity-event-setup`**: `GeEntity` tracks lifecycle via `async_added_to_hass` / `async_will_remove_from_hass` and coordinator signals.
 * [x] **`entity-unique-id`**: `GeErdEntity` and entity subclasses define `unique_id`.
 * [ ] **`has-entity-name`**: Entities currently construct full names manually (`f"{self.entity_identifier} {erd_title}"`) instead of `_attr_has_entity_name = True`.
-* [ ] **`runtime-data`**: Currently stores coordinators in `hass.data[DOMAIN][entry.entry_id]` instead of `entry.runtime_data`.
+* [x] **`runtime-data`**: Uses `ConfigEntry.runtime_data` (`GeHomeConfigEntry = ConfigEntry[GeHomeUpdateCoordinator]`) across `__init__.py` and all platforms.
 * [x] **`test-before-configure`**: `config_flow.py` validates credentials/MFA with `GeSmartHqLogin` before creating the entry.
 * [x] **`test-before-setup`**: `async_setup_entry` raises `ConfigEntryNotReady` on `HaCannotConnect` and `ConfigEntryAuthFailed` on `HaAuthError`.
 
@@ -92,5 +92,5 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 * [x] **`async-dependency`**: `gehomesdk` is `asyncio`-native.
 * [~] **`inject-websession`**: `update_coordinator.py` injects `async_get_clientsession(hass)`; `config_flow.py` currently uses `async_create_clientsession` for login—audit whether shared `async_get_clientsession` can be used everywhere.
 * [~] **`strict-typing`**:
-  * `ha_gehome`: `pyrightconfig.json` and `.vscode/settings.json` now enforce `typeCheckingMode: "strict"` (currently 454 errors remaining across platforms/devices/entities; core files are at 0 errors).
+  * `ha_gehome`: `pyrightconfig.json` and `.vscode/settings.json` now enforce `typeCheckingMode: "strict"` (currently 404 errors remaining across `devices/` and `entities/`; all core files and all 11 platform modules are at 0 errors).
   * `gehomesdk`: PEP 561 `py.typed` marker added and packaged (`setup.py` / `MANIFEST.in`); public re-exports updated.

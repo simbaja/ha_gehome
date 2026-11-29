@@ -1,24 +1,27 @@
 """GE Home Humidifier Entities"""
 import logging
 from collections.abc import Collection
-from typing import Callable
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .entities import GeHumidifier
-from .const import DOMAIN
 from .devices import ApplianceApi
-from .update_coordinator import GeHomeUpdateCoordinator
+from .update_coordinator import GeHomeConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
-async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry, async_add_entities: Callable):
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    config_entry: GeHomeConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
     """GE Home Humidifiers"""
     _LOGGER.debug('Adding GE "Humidifiers"')
-    coordinator: GeHomeUpdateCoordinator = hass.data[DOMAIN][config_entry.entry_id]
+    coordinator = config_entry.runtime_data
     registry = er.async_get(hass)
 
     @callback
