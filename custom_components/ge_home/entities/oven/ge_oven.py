@@ -17,6 +17,7 @@ from ...const import DOMAIN
 from ...devices import ApplianceApi
 from ..common import GeAbstractWaterHeater
 from .const import *
+from .operation_modes import order_operation_modes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -57,7 +58,7 @@ class GeOven(GeAbstractWaterHeater):
             return SUPPORT_NONE
 
     @cached_property
-    def temperature_unit(self):
+    def native_temperature_unit(self):
         # GE appliances always report temperatures in Fahrenheit regardless of
         # the configured measurement system (and may report METRIC while still
         # sending Fahrenheit), so we hard-code Fahrenheit for them.
@@ -78,7 +79,7 @@ class GeOven(GeAbstractWaterHeater):
         return value == True
 
     @property
-    def current_temperature(self) -> int | None: # type: ignore
+    def native_current_temperature(self) -> int | None: # type: ignore
         #RAW_TEMPERATURE tracks the cavity more accurately than
         #DISPLAY_TEMPERATURE, so it's preferred when the appliance has it
         #(see constructor).  However, some ovens advertise the raw ERD but
@@ -125,8 +126,11 @@ class GeOven(GeAbstractWaterHeater):
         
         _LOGGER.debug(f"Final Cook Modes: {cook_modes}")
         op_modes = [o for o in (COOK_MODE_OP_MAP[c] for c in cook_modes) if o]
-        op_modes = [OP_MODE_OFF] + op_modes
-        return op_modes
+        return order_operation_modes(
+            op_modes,
+            getattr(self.api.coordinator, "preferred_oven_mode", None),
+            OP_MODE_OFF,
+        )
 
     @property
     def current_cook_setting(self) -> OvenCookSetting:
@@ -154,7 +158,7 @@ class GeOven(GeAbstractWaterHeater):
         return 0
 
     @property
-    def target_temperature(self) -> int | None: # type: ignore
+    def native_target_temperature(self) -> int | None: # type: ignore
         """Return the temperature we try to reach."""
         cook_mode = self.current_cook_setting
         if cook_mode.temperature:
@@ -185,9 +189,14 @@ class GeOven(GeAbstractWaterHeater):
         # good old 350F.
         if operation_mode == OP_MODE_OFF:
             target_temp = 0
-        elif self.target_temperature:
-            target_temp = self.target_temperature
-        elif self.temperature_unit == UnitOfTemperature.FAHRENHEIT:
+        elif operation_mode == OP_MODE_WARM:
+            # Warm has no adjustable temperature: the oven reports 170F when
+            # started from the panel, so send the same rather than carrying
+            # over a bake setpoint.
+            target_temp = 170
+        elif self.native_target_temperature:
+            target_temp = self.native_target_temperature
+        elif self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
             target_temp = 350
         else:
             target_temp = 177
@@ -237,7 +246,7 @@ class GeOven(GeAbstractWaterHeater):
     def display_state(self) -> Optional[str]:
         erd_code = self.get_erd_code("CURRENT_STATE")
         erd_value = self.appliance.get_erd_value(erd_code)
-        return self._stringify(erd_value, temp_units=self.temperature_unit)
+        return self._stringify(erd_value, temp_units=self.native_temperature_unit)
 
     @property
     def extra_state_attributes(self) -> Optional[Dict[str, Any]]: # type: ignore
