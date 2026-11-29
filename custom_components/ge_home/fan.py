@@ -1,25 +1,27 @@
 """GE Home Fan Entities"""
 import logging
 from collections.abc import Collection
-from typing import Callable, Any
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
 from .devices import ApplianceApi
 from .entities import GeErdFan
-from .update_coordinator import GeHomeUpdateCoordinator
+from .update_coordinator import GeHomeConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
 
-async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry, async_add_entities: Callable[..., Any]):
+async def async_setup_entry(
+    hass: HomeAssistant,
+    config_entry: GeHomeConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
     """GE Home fans"""
     _LOGGER.debug('Adding GE "Fans"')
-    coordinator: GeHomeUpdateCoordinator = hass.data[DOMAIN][config_entry.entry_id]
+    coordinator = config_entry.runtime_data
     registry = er.async_get(hass)
 
     @callback
@@ -30,7 +32,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry, asyn
             for api in apis
             for entity in api.entities
             if isinstance(entity, GeErdFan)
-            and entity.erd_code in api.appliance._property_cache
+            and entity.erd_code in api.appliance.known_properties
             if not registry.async_is_registered(entity.entity_id)
         ]
         _LOGGER.debug(f'Found {len(entities):d} unregistered fans to register')

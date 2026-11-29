@@ -1,25 +1,28 @@
 """GE Home Switch Entities"""
 import logging
 from collections.abc import Collection
-from typing import Callable
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.components.switch import SwitchEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers import entity_registry as er
-from homeassistant.components.switch import SwitchEntity
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .entities import GeErdSwitch
-from .const import DOMAIN
 from .devices import ApplianceApi
-from .update_coordinator import GeHomeUpdateCoordinator
+from .update_coordinator import GeHomeConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
-async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry, async_add_entities: Callable):
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    config_entry: GeHomeConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
     """GE Home Switches."""
     _LOGGER.debug('Adding GE Home switches')
-    coordinator: GeHomeUpdateCoordinator = hass.data[DOMAIN][config_entry.entry_id]
+    coordinator = config_entry.runtime_data
     registry = er.async_get(hass)
 
     @callback
@@ -27,7 +30,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry, asyn
         """Add new switch entities from the device API."""
         _LOGGER.debug(f'Found {len(apis):d} appliance APIs')
         
-        new_entities = []
+        new_entities: list[SwitchEntity] = []
         for api in apis:
             for entity in api.entities:
                 # Skip if the entity is already registered
@@ -38,7 +41,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry, asyn
                 if isinstance(entity, SwitchEntity):
                     # Special handling for GeErdSwitch: it requires the erd_code to be in the property cache
                     if isinstance(entity, GeErdSwitch):
-                        if entity.erd_code in api.appliance._property_cache:
+                        if entity.erd_code in api.appliance.known_properties:
                             new_entities.append(entity)
                     else:
                         # For other switche types add them directly

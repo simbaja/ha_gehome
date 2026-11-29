@@ -51,6 +51,8 @@ PLATFORMS = [
 ]
 _LOGGER = logging.getLogger(__name__)
 
+type GeHomeConfigEntry = ConfigEntry[GeHomeUpdateCoordinator]
+
 class GeHomeUpdateCoordinator(DataUpdateCoordinator):
     """Define a wrapper class to update GE Home data."""
 

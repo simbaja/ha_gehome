@@ -15,7 +15,7 @@ from .const import (
     DEFAULT_DEVICE_IDENTIFIER_EXISTING,
 )
 from .exceptions import HaAuthError, HaCannotConnect
-from .update_coordinator import GeHomeUpdateCoordinator
+from .update_coordinator import GeHomeConfigEntry as GeHomeConfigEntry, GeHomeUpdateCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({})}, extra=vol.ALLOW_EXTRA)
@@ -93,26 +93,11 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
 
     return True
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: GeHomeConfigEntry) -> bool:
     """Set up ge_home from a config entry."""
 
-    coordinators: dict[str, GeHomeUpdateCoordinator] = hass.data.setdefault(DOMAIN, {})
-
-    #try to get existing coordinator
-    existing: GeHomeUpdateCoordinator | None = coordinators.get(entry.entry_id)
-
-    # try to unload the existing coordinator
-    if existing:
-        try:
-            _LOGGER.debug("Found existing coordinator, resetting before setup.")
-            await existing.async_reset()
-        except Exception:
-            _LOGGER.warning("Could not reset existing coordinator.", exc_info=True)
-        finally:
-            coordinators.pop(entry.entry_id, None)
-
     coordinator = GeHomeUpdateCoordinator(hass, entry)
-    coordinators[entry.entry_id] = coordinator
+    entry.runtime_data = coordinator
 
     try:
         if not await coordinator.async_setup():
@@ -134,16 +119,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: GeHomeConfigEntry) -> bool:
     """Unload a config entry."""
-    coordinator: GeHomeUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
-    ok = await coordinator.async_reset()
-    if ok:
-        hass.data[DOMAIN].pop(entry.entry_id)
-
-    return ok
+    return await entry.runtime_data.async_reset()
 
 
-async def async_update_options(hass: HomeAssistant, entry: ConfigEntry) -> None:
+async def async_update_options(hass: HomeAssistant, entry: GeHomeConfigEntry) -> None:
     """Update options."""
     await hass.config_entries.async_reload(entry.entry_id)

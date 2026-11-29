@@ -227,7 +227,7 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         
         return None
 
-    async def set_value(self, value):
+    async def set_value(self, value: object) -> None:
         """Sets the ERD value, assumes that the data type is correct"""
         try:
             await self.appliance.async_set_erd_value(self.erd_code, value) 
