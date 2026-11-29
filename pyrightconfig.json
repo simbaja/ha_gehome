@@ -1,0 +1,16 @@
+{
+  "include": [
+    "custom_components",
+    "tests"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/__pycache__",
+    ".venv"
+  ],
+  "venvPath": ".",
+  "venv": ".venv",
+  "typeCheckingMode": "standard",
+  "pythonVersion": "3.14",
+  "pythonPlatform": "Windows"
+}
