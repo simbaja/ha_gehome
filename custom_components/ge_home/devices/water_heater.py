@@ -72,6 +72,17 @@ class WaterHeaterApi(ApplianceApi):
         if(hot_water_remaining is not None):
             wh_entities.append(GeErdSensor(self, ErdCode.WH_HEATER_HOT_WATER_REMAINING, icon_override="mdi:water", entity_category=EntityCategory.DIAGNOSTIC))
 
+        for temp_erd in (
+            ErdCode.WH_HEATER_T1_TEMPERATURE,
+            ErdCode.WH_HEATER_T2_TEMPERATURE,
+            ErdCode.WH_HEATER_T6_TEMPERATURE,
+            ErdCode.WH_HEATER_GROUNDWATER_TEMPERATURE,
+        ):
+            if self.has_erd_code(temp_erd):
+                wh_entities.append(
+                    GeErdSensor(self, temp_erd, entity_category=EntityCategory.DIAGNOSTIC)
+                )
+
         entities = base_entities + wh_entities
         return entities
         

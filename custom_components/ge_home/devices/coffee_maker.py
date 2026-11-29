@@ -95,6 +95,8 @@ class CcmApi(ApplianceApi):
             ccm_entities.append(GeErdButton(self, ErdCode.CCM_START_DESCALING, entity_category=EntityCategory.CONFIG))
         if self.has_erd_code(ErdCode.CCM_CANCEL_DESCALING):
             ccm_entities.append(GeErdButton(self, ErdCode.CCM_CANCEL_DESCALING, entity_category=EntityCategory.CONFIG))
+        if self.has_erd_code(ErdCode.CCM_DESCALE_REMAINING_CYCLES):
+            ccm_entities.append(GeErdSensor(self, ErdCode.CCM_DESCALE_REMAINING_CYCLES, icon_override="mdi:counter", entity_category=EntityCategory.DIAGNOSTIC))
         if self.has_erd_code(ErdCode.CCM_CURRENT_WATER_TEMPERATURE):
             ccm_entities.append(GeErdSensor(self, ErdCode.CCM_CURRENT_WATER_TEMPERATURE, entity_category=EntityCategory.DIAGNOSTIC))
 

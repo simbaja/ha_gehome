@@ -1,6 +1,7 @@
 import logging
 from typing import List
 
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
 from gehomesdk import ErdCode, ErdApplianceType, ErdRemoteCommand
@@ -64,6 +65,16 @@ class DishwasherApi(ApplianceApi):
         if self.has_erd_code(ErdCode.DISHWASHER_DELAY_START_MINUTES):
             dishwasher_entities.append(
                 GeErdTimerNumber(self, ErdCode.DISHWASHER_DELAY_START_MINUTES, min_value=0, max_value=1440)
+            )
+
+        if self.has_erd_code(ErdCode.DISHWASHER_LEAK_DETECTED):
+            dishwasher_entities.append(
+                GeErdBinarySensor(
+                    self,
+                    ErdCode.DISHWASHER_LEAK_DETECTED,
+                    device_class_override=BinarySensorDeviceClass.MOISTURE,
+                    entity_category=EntityCategory.DIAGNOSTIC,
+                )
             )
 
         entities = base_entities + dishwasher_entities
