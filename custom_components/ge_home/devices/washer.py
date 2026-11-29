@@ -8,6 +8,7 @@ from gehomesdk import ErdCode, ErdApplianceType
 from .base import ApplianceApi
 from ..entities import GeErdSensor, GeErdBinarySensor, GeErdPropertySensor
 from ..entities.laundry.ge_washer_cycle_button import GeWasherCycleButton
+from ..entities.laundry.ge_washer_smart_dispense_select import GeWasherSmartDispenseSelect
 
 
 _LOGGER = logging.getLogger(__name__)
@@ -67,5 +68,8 @@ class WasherApi(ApplianceApi):
         
         if self.has_erd_code(ErdCode.LAUNDRY_WASHER_SMART_DISPENSE_TANK_STATUS):
             washer_entities.extend([GeErdSensor(self, ErdCode.LAUNDRY_WASHER_SMART_DISPENSE_TANK_STATUS, entity_category=EntityCategory.DIAGNOSTIC)])
+
+        if self.has_erd_code(ErdCode.LAUNDRY_WASHER_SMART_DISPENSE_ADJUSTABILITY_OPTION):
+            washer_entities.extend([GeWasherSmartDispenseSelect(self)])
 
         return washer_entities
