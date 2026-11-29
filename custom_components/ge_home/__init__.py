@@ -15,12 +15,16 @@ from .const import (
     DEFAULT_DEVICE_IDENTIFIER_EXISTING,
 )
 from .exceptions import HaAuthError, HaCannotConnect
+from .services import async_setup_services
 from .update_coordinator import GeHomeConfigEntry as GeHomeConfigEntry, GeHomeUpdateCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({})}, extra=vol.ALLOW_EXTRA)
 
+
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Set up the GE Home component and register integration services."""
+    async_setup_services(hass)
     return True
 
 async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:

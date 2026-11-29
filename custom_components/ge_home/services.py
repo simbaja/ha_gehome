@@ -1,0 +1,76 @@
+"""Service registration for the GE Home integration."""
+
+from datetime import timedelta
+
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant, ServiceCall, callback
+# HA's VolSchemaType annotation includes unparametrized probatio.All[Unknown]
+from homeassistant.helpers.service import (
+    async_register_platform_entity_service,  # pyright: ignore[reportUnknownVariableType]
+)
+import probatio as vol
+
+from .const import (
+    DOMAIN,
+    SERVICE_CLEAR_TIMER,
+    SERVICE_SET_INT_VALUE,
+    SERVICE_SET_TIMER,
+)
+from .entities import GeErdSensor, GeErdTimerSensor
+
+ATTR_DURATION = "duration"
+ATTR_VALUE = "value"
+
+
+async def async_set_timer(entity: GeErdTimerSensor, service_call: ServiceCall) -> None:
+    """Set a timer duration on a GE timer sensor entity."""
+    ts = timedelta(minutes=int(service_call.data[ATTR_DURATION]))
+    await entity.set_timer(ts)
+
+
+async def async_set_int_value(entity: GeErdSensor, service_call: ServiceCall) -> None:
+    """Set an integer value on a GE sensor entity."""
+    await entity.set_value(int(service_call.data[ATTR_VALUE]))
+
+
+@callback
+def async_setup_services(hass: HomeAssistant) -> None:
+    """Register GE Home entity services."""
+    async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        SERVICE_SET_TIMER,
+        entity_domain=Platform.SENSOR,
+        schema=vol.Schema(
+            {
+                vol.Required(ATTR_DURATION): vol.All(
+                    vol.Coerce(int), vol.Range(min=1, max=360)
+                )
+            }
+        ),
+        func=async_set_timer,
+    )
+
+    async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        SERVICE_CLEAR_TIMER,
+        entity_domain=Platform.SENSOR,
+        schema={},
+        func="clear_timer",
+    )
+
+    async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        SERVICE_SET_INT_VALUE,
+        entity_domain=Platform.SENSOR,
+        schema=vol.Schema(
+            {
+                vol.Required(ATTR_VALUE): vol.All(
+                    vol.Coerce(int), vol.Range(min=0)
+                )
+            }
+        ),
+        func=async_set_int_value,
+    )
