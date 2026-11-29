@@ -64,6 +64,7 @@ All changes must adhere to the repository standards in `docs/standards/`:
 - `docs/standards/03_testing.md` — Offline `unittest` rules, `asyncio.run(...)` patterns, and mocking `hass` / `GeAppliance`.
 - `docs/standards/04_architecture.md` — SDK vs. integration boundary, coordinator lifecycle, `ApplianceApi` quirks, and entity registration.
 - `docs/standards/05_logging.md` — Standard `_LOGGER = logging.getLogger(__name__)` usage, log levels, lazy formatting, and secret redaction.
+- `docs/standards/06_ha_quality_scale.md` — Home Assistant Integration Quality Scale (Bronze/Silver/Gold/Platinum) rules for `ha_gehome` and `gehomesdk`.
 
 ## Priority of Thought
 
