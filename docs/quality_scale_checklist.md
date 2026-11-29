@@ -17,7 +17,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 
 | Tier | Status | Key Remaining Gaps |
 | :--- | :--- | :--- |
-| **Bronze** | Partial | `has-entity-name`, `config-flow-test-coverage`, `docs-*` |
+| **Bronze** | Partial | `has-entity-name`, `config-flow-test-coverage` |
 | **Silver** | Partial | `action-exceptions`, `log-when-unavailable`, `parallel-updates`, `test-coverage` (>95%) |
 | **Gold** | Partial | `diagnostics`, `entity-translations`, `icon-translations`, `reconfigure-flow`, `repair-issues` |
 | **Platinum** | Partial | `strict-typing` (16 Pyright errors in `ha_gehome`; `py.typed` check on `gehomesdk`) |
@@ -33,11 +33,11 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 * [x] **`config-flow`**: UI `GeHomeConfigFlow` and `GeHomeOptionsFlow` implemented in `custom_components/ge_home/config_flow.py`.
 * [ ] **`config-flow-test-coverage`**: Add offline unit tests covering `user`, `reauth`, `mfa`, `options`, and all abort/error paths.
 * [x] **`dependency-transparency`**: Depends on `gehomesdk` and `magicattr` pinned in `manifest.json`.
-* [ ] **`docs-actions`**: Document all services (`set_timer`, `clear_timer`, `set_int_value` in `services.yaml`) in `README.md`.
+* [x] **`docs-actions`**: All services (`set_timer`, `clear_timer`, `set_int_value`) documented in `docs/actions_and_examples.md`.
 * [-] **`docs-conditions`**: N/A — No custom automation conditions provided.
 * [x] **`docs-high-level-description`**: High-level description and supported devices listed in `README.md`.
-* [x] **`docs-installation-instructions`**: Manual and HACS installation + SmartHQ setup documented in `README.md`.
-* [ ] **`docs-removal-instructions`**: Add explicit integration removal instructions to `README.md`.
+* [x] **`docs-installation-instructions`**: Manual and HACS installation + SmartHQ setup documented in `README.md` and `docs/configuration.md`.
+* [x] **`docs-removal-instructions`**: Integration removal instructions documented in `docs/configuration.md`.
 * [-] **`docs-triggers`**: N/A — No custom automation triggers provided.
 * [x] **`entity-event-setup`**: `GeEntity` tracks lifecycle via `async_added_to_hass` / `async_will_remove_from_hass` and coordinator signals.
 * [x] **`entity-unique-id`**: `GeErdEntity` and entity subclasses define `unique_id`.
@@ -69,11 +69,11 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 * [ ] **`diagnostics`**: Add `diagnostics.py` with `async_redact_data` for passwords, `refresh_token`, and sensitive identifiers.
 * [-] **`discovery`**: N/A — Cloud-push SmartHQ integration without local mDNS/SSDP/zeroconf discovery.
 * [-] **`discovery-update-info`**: N/A — No local network discovery.
-* [ ] **`docs-data-update`**: Document cloud-push WebSocket update behavior and reconnect/backoff intervals in `README.md`.
-* [ ] **`docs-examples`**: Expand `README.md` with automation/action usage examples.
-* [ ] **`docs-known-limitations`**: Document known limitations (e.g., SmartHQ terms acceptance, cloud dependency, model-specific quirks) in `README.md`.
-* [ ] **`docs-supported-functions`**: Document supported entities/controls per appliance type in `README.md`.
-* [ ] **`docs-troubleshooting`**: Add a dedicated troubleshooting section (MFA, terms acceptance, debug logging, invalid serial fallback) to `README.md`.
+* [x] **`docs-data-update`**: Cloud-push WebSocket behavior, initial roster timeout, periodic fallback, and reconnect backoff documented in `docs/troubleshooting.md`.
+* [x] **`docs-examples`**: Action and automation YAML examples documented in `docs/actions_and_examples.md`.
+* [x] **`docs-known-limitations`**: SmartHQ cloud dependency, ToS, serial/MAC quirks, and official GE integration note documented in `docs/troubleshooting.md`.
+* [x] **`docs-supported-functions`**: Supported devices and per-appliance functions documented in `docs/supported_devices.md`.
+* [x] **`docs-troubleshooting`**: MFA/ToS errors, entity ID stability, and debug logging documented in `docs/troubleshooting.md`.
 * [x] **`docs-use-cases`**: Appliance control use cases and UI examples are included in `README.md`.
 * [~] **`dynamic-devices`**: Coordinator handles initial appliance roster; verify runtime appliance add/remove behavior.
 * [~] **`entity-category`**: `EntityCategory` is used in some entities; audit all diagnostic/config entities for consistent assignment.
