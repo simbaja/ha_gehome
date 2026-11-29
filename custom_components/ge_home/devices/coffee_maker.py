@@ -8,24 +8,23 @@ from gehomesdk import (
     GeAppliance,
     ErdCode, 
     ErdApplianceType,
-    ErdCcmBrewSettings
+    ErdCcmBrewSettings,
+    ErdCcmGrindBrewSettings,
+    ErdCcmGrindBrewStrength,
 )
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .base import ApplianceApi
 from ..entities import (
     GeCcmPotNotPresentBinarySensor,
-    GeErdSensor, 
+    GeErdSensor,
     GeErdBinarySensor,
     GeErdButton,
+    GeErdSwitch,
     GeCcmBrewStrengthSelect,
     GeCcmBrewTemperatureNumber,
     GeCcmBrewCupsNumber,
     GeCcmBrewSettingsButton,
-    GeCcmGrinderSwitch,
-    GeCcmBrewBasketMissingBinarySensor,
-    GeCcmCleanBrewBasketBinarySensor,
-    GeCcmGrinderMissingBinarySensor,
     GeCcmGrindBrewStrengthSelect,
     GeCcmGrindBrewTemperatureNumber,
     GeCcmGrindBrewCupsNumber,
@@ -33,8 +32,6 @@ from ..entities import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-
-ERD_CCM_GRIND_BREW_SETTINGS = "0x9051"
 
 
 class CcmApi(ApplianceApi):
@@ -56,7 +53,7 @@ class CcmApi(ApplianceApi):
         self._grind_brew_temperature_entity = None
         self._grind_brew_cups_entity = None
 
-        is_grind_and_brew = self.has_erd_code(ERD_CCM_GRIND_BREW_SETTINGS)
+        is_grind_and_brew = self.has_erd_code(ErdCode.CCM_GRIND_BREW_SETTINGS)
 
         if self.has_erd_code(ErdCode.CCM_BREW_STRENGTH):
             self._brew_strengh_entity = GeCcmBrewStrengthSelect(self)
@@ -101,14 +98,45 @@ class CcmApi(ApplianceApi):
         if self.has_erd_code(ErdCode.CCM_CURRENT_WATER_TEMPERATURE):
             ccm_entities.append(GeErdSensor(self, ErdCode.CCM_CURRENT_WATER_TEMPERATURE, entity_category=EntityCategory.DIAGNOSTIC))
 
-        # Grind and Brew specific entities (raw ERD codes not in the SDK)
-        ccm_entities.append(GeCcmGrinderSwitch(self))
-        ccm_entities.append(GeCcmBrewBasketMissingBinarySensor(self))
-        ccm_entities.append(GeCcmCleanBrewBasketBinarySensor(self))
-        ccm_entities.append(GeCcmGrinderMissingBinarySensor(self))
+        # Grind and Brew specific entities
+        ccm_entities.append(
+            GeErdSwitch(
+                self,
+                ErdCode.CCM_GRINDER_SETTING,
+                icon_on_override="mdi:coffee-grinder",
+                icon_off_override="mdi:coffee-grinder-outline",
+                entity_category=EntityCategory.CONFIG,
+            )
+        )
+        ccm_entities.append(
+            GeErdBinarySensor(
+                self,
+                ErdCode.CCM_BREW_BASKET_MISSING,
+                device_class_override=BinarySensorDeviceClass.PROBLEM,
+                entity_category=EntityCategory.DIAGNOSTIC,
+            )
+        )
+        ccm_entities.append(
+            GeErdBinarySensor(
+                self,
+                ErdCode.ESPRESSO_EMPTY_WASTE_BIN,
+                entity_category=EntityCategory.DIAGNOSTIC,
+            )
+        )
+        ccm_entities.append(
+            GeErdBinarySensor(
+                self,
+                ErdCode.ESPRESSO_GRIND_HOPPER_PRESENT,
+                entity_category=EntityCategory.DIAGNOSTIC,
+            )
+        )
 
         # Grind and Brew brew control entities (12-byte adhoc settings at 0x9051)
-        if self._grind_brew_strength_entity is not None:
+        if (
+            self._grind_brew_strength_entity is not None
+            and self._grind_brew_temperature_entity is not None
+            and self._grind_brew_cups_entity is not None
+        ):
             ccm_entities.append(self._grind_brew_strength_entity)
             ccm_entities.append(self._grind_brew_temperature_entity)
             ccm_entities.append(self._grind_brew_cups_entity)
@@ -131,37 +159,37 @@ class CcmApi(ApplianceApi):
                                           self._brew_strengh_entity.brew_strength,
                                           self._brew_temperature_entity.native_value)
             await self.appliance.async_set_erd_value(ErdCode.CCM_BREW_SETTINGS, new_mode)
-        elif self._grind_brew_strength_entity is not None:
+        elif (
+            self._grind_brew_strength_entity is not None
+            and self._grind_brew_temperature_entity is not None
+            and self._grind_brew_cups_entity is not None
+        ):
             await self._start_grind_brew()
         else:
             _LOGGER.warning("Cannot start brewing: brew settings entities not available for this model")
 
     async def _start_grind_brew(self) -> None:
-        """Assemble the 12-byte adhoc brew settings and write to 0x9051."""
-        try:
-            current_raw = self.appliance.get_erd_value(ERD_CCM_GRIND_BREW_SETTINGS)
-        except KeyError:
-            current_raw = None
+        """Assemble the Grind and Brew settings and write to 0x9051."""
+        assert self._grind_brew_strength_entity is not None
+        assert self._grind_brew_temperature_entity is not None
+        assert self._grind_brew_cups_entity is not None
 
-        # Start from current device bytes to preserve toggle/bloom settings,
-        # or default to a sensible payload if no current value exists.
-        if isinstance(current_raw, (bytes, bytearray)) and len(current_raw) >= 12:
-            payload = bytearray(current_raw[:12])
-        else:
-            # Default: gold off, bloom off, single off, medium, 200°F,
-            # 10 oz, 6 cups, no bloom time
-            payload = bytearray(b'\x00\x00\x00\x00\x01\xc8\x0a\x06\x00\x00\x00\x00')
-
-        # Overwrite the bytes we control
-        payload[4] = self._grind_brew_strength_entity.brew_strength_index
-        payload[5] = int(self._grind_brew_temperature_entity.native_value or 200)
-        # Derive ounces from cups (8 oz/cup is a reasonable default)
+        current: ErdCcmGrindBrewSettings | None = self.try_get_erd_value(
+            ErdCode.CCM_GRIND_BREW_SETTINGS
+        )
         cups = int(self._grind_brew_cups_entity.native_value or 6)
-        payload[6] = cups * 2  # rough ounces mapping
-        payload[7] = cups
-
-        hex_value = payload.hex()
-        _LOGGER.info("Starting Grind and Brew with 0x9051 payload: %s", hex_value)
-        await self.appliance.client.async_set_erd_value(
-            self.appliance, ERD_CCM_GRIND_BREW_SETTINGS, hex_value
+        new_settings = ErdCcmGrindBrewSettings(
+            gold_toggle=current.gold_toggle if current else False,
+            bloom_toggle=current.bloom_toggle if current else False,
+            single_toggle=current.single_toggle if current else False,
+            brew_strength=self._grind_brew_strength_entity.brew_strength,
+            brew_temperature=int(self._grind_brew_temperature_entity.native_value or 200),
+            ounces=cups * 2,
+            number_of_cups=cups,
+            bloom_time=current.bloom_time if current else 0,
+            raw_value=current.raw_value if current else None,
+        )
+        _LOGGER.info("Starting Grind and Brew with settings: %s", new_settings)
+        await self.appliance.async_set_erd_value(
+            ErdCode.CCM_GRIND_BREW_SETTINGS, new_settings
         )
