@@ -20,7 +20,6 @@ from gehomesdk import (
 from .const import BRAND_FIRST_LETTER_MAP, BRAND_SPECIAL_PREFIXES
 from ..const import (
     DOMAIN,
-    CONF_DEVICE_IDENTIFIER,
     DEVICE_IDENTIFIER_MAC_OR_SERIAL,
     DEFAULT_DEVICE_IDENTIFIER_EXISTING,
 )
@@ -54,13 +53,13 @@ class ApplianceApi:
 
     Since a physical device can have many entities, we"ll pool common elements here
     """
-    APPLIANCE_TYPE = None  # type: Optional[ErdApplianceType]
+    APPLIANCE_TYPE: Optional[ErdApplianceType] = None
 
     def __init__(self, coordinator: DataUpdateCoordinator, appliance: GeAppliance):
         if not appliance.initialized:
             raise RuntimeError("Appliance not ready")
         self._appliance = appliance
-        self._loop = appliance.client.loop
+        self._loop: Optional[asyncio.AbstractEventLoop] = appliance.client.loop
         self._hass = coordinator.hass
         self.coordinator = coordinator
         self.initial_update = False
@@ -203,14 +202,14 @@ class ApplianceApi:
     def device_info(self) -> DeviceInfo:
         """Device info dictionary."""
 
-        return {
-            "identifiers": {(DOMAIN, self.mac_addr)},
-            "serial_number": self.serial_number,
-            "name": self.name,
-            "manufacturer": self.brand,
-            "model": self.model_number,
-            "sw_version": self.sw_version
-        }
+        return DeviceInfo(
+            identifiers={(DOMAIN, self.mac_addr)},
+            serial_number=self.serial_number,
+            name=self.name,
+            manufacturer=self.brand,
+            model=self.model_number,
+            sw_version=self.sw_version,
+        )
 
     @property
     def entities(self) -> List[Entity]:       
@@ -224,7 +223,7 @@ class ApplianceApi:
         """Create base entities (i.e. common between all appliances)."""
         from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
         from ..entities import GeErdSensor, GeErdSwitch, GeErdPropertySensor
-        entities = [
+        entities: List[Entity] = [
             GeErdSensor(self, ErdCode.CLOCK_TIME, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSwitch(self, ErdCode.SABBATH_MODE),
         ]

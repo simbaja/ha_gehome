@@ -10,7 +10,7 @@ from typing import Any, Callable, Dict, Iterable, Optional, Tuple, List
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, CONF_REGION
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entity import Entity
@@ -68,13 +68,13 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         # avoiding re-triggering the MFA email challenge on every reconnect.
         self._refresh_token: str | None = config_entry.data.get(CONF_REFRESH_TOKEN)
         self._appliance_apis: Dict[str, ApplianceApi] = {}
-        self._signal_remove_callbacks: List[Callable] = []
+        self._signal_remove_callbacks: list[Callable[[], None]] = []
         self._got_roster = False
         self._init_done = False
         self._all_initial_updates_received = asyncio.Event()
 
-        self._updater_task: asyncio.Task | None = None
-        self._reconnect_task: asyncio.Task | None = None
+        self._updater_task: asyncio.Task[None] | None = None
+        self._reconnect_task: asyncio.Task[None] | None = None
         self._last_persistent_log: float = 0.0
         self._retry_count: int = 0
         self._last_ha_refresh: float = 0.0
@@ -149,10 +149,10 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
 
     #region Public Methods
 
-    def add_signal_remove_callback(self, cb: Callable):
+    def add_signal_remove_callback(self, cb: Callable[[], None]) -> None:
         self._signal_remove_callbacks.append(cb)
 
-    async def async_setup(self):
+    async def async_setup(self) -> bool:
         """Setup a new coordinator"""
         _LOGGER.debug("Setting up the coordinator")
 
@@ -174,7 +174,6 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
     async def async_reset(self) -> bool:
         """Resets the coordinator."""
         _LOGGER.debug("Resetting the coordinator")
-        entry = self._config_entry
 
         # stop the client
         await self._async_stop_client()
@@ -200,7 +199,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         return unload_ok
 
     @callback
-    def shutdown(self, event) -> None:
+    def shutdown(self, event: Event) -> None:
         """
         Close the connection on shutdown.
         Used as an argument to EventBus.async_listen_once.
@@ -440,7 +439,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         
         self._update_entity_state(api.entities)
 
-    async def _on_appliance_list(self, _):
+    async def _on_appliance_list(self, _: object) -> None:
         """When we get an appliance list, mark it and maybe trigger all ready."""
 
         _LOGGER.debug("Got roster update")
@@ -478,13 +477,13 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         await self._async_maybe_trigger_all_ready()
         await self._start_periodic_updates()
 
-    async def _on_disconnect(self, _):
+    async def _on_disconnect(self, _: object) -> None:
         """Handle disconnection."""
         _LOGGER.debug(f"Client has been disconnected, starting reconnection attempts.")
         self.last_update_success = False
         await self._start_reconnect_worker()
 
-    async def _on_connect(self, _):
+    async def _on_connect(self, _: object) -> None:
         """Set state upon connection."""
         self.last_update_success = True
         await self._stop_reconnect_worker()
@@ -508,8 +507,6 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         appliance.set_available()
 
     def _get_appliance_api(self, appliance: GeAppliance) -> ApplianceApi:
-        if appliance is None:
-            return None
         api_type = get_appliance_api_type(appliance.appliance_type or ErdApplianceType.UNKNOWN)
         return api_type(self, appliance)
 
@@ -562,7 +559,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         # MAC addresses of all currently valid appliances
         # we need to look at the cloud list, not our internal list, as we may have stale entries in our internal list
         if self._client and self._client.appliances:
-            valid_macs = set(self._client.appliances.keys())
+            valid_macs: set[str] = set(self._client.appliances.keys())
         else:
             valid_macs = set()
 
@@ -644,10 +641,6 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
 
                 for api in self.appliance_apis.values():
                     try:
-                        if api.appliance is None:
-                            _LOGGER.debug(f"Appliance {api} is not valid, skipping update.")
-                            continue
-
                         _LOGGER.debug(f"Requesting update for {api.appliance.mac_addr}")
                         await api.appliance.async_request_update()
                     except Exception as err:
@@ -711,7 +704,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         import pprint
         try:
             _LOGGER.debug(f"--- COMPREHENSIVE DUMP FOR APPLIANCE: {appliance.mac_addr} ---")
-            appliance_data = {}            
+            appliance_data: dict[str, object] = {}
             # dir() gets all attrs, including properties and methods
             for attr_name in dir(appliance):
                 # skip "magic" methods and "private" attributes to reduce noise
@@ -728,7 +721,9 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
                     appliance_data[attr_name] = "Error: Could not read attribute"
             
             # add the internal property cache (i.e. current values)
-            appliance_data["property_cache"] = appliance._property_cache
+            appliance_data["property_cache"] = {
+                k: appliance.get_erd_value(k) for k in appliance.known_properties
+            }
 
             # add the update data if available
             if update_data is not None:

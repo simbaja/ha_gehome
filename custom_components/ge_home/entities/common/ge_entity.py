@@ -75,7 +75,7 @@ class GeEntity:
         """Run when entity will be removed from hass."""
         self._added = False
 
-    def _stringify(self, value: Any, **kwargs) -> Optional[str]:
+    def _stringify(self, value: object, **kwargs: Any) -> Optional[str]:
         if isinstance(value, timedelta):
             return str(value)[:-3] if value else ""
         if value is None:

@@ -1,12 +1,10 @@
 """Config flow for GE Home integration."""
 
+import asyncio
 import logging
-from typing import Dict, List, Optional
+from typing import Any
 
 import aiohttp
-import asyncio
-import async_timeout
-
 from gehomesdk import (
     GeAuthFailedError,
     GeAuthTermsRequiredError,
@@ -15,10 +13,10 @@ from gehomesdk import (
     GeSmartHqLogin,
     LOGIN_REGIONS
 )
-import voluptuous as vol
+import probatio as vol
 
 from homeassistant import config_entries
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigFlowResult
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, CONF_REGION
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
@@ -41,36 +39,40 @@ _LOGGER = logging.getLogger(__name__)
 CONF_MFA_CODE = "mfa_code"
 CONF_MFA_RESEND = "resend_code"
 
-def _normalize_username(username: Optional[str]) -> str:
+def _normalize_username(username: object) -> str:
     """Trim whitespace and lowercase the username."""
-    if username is None or username.strip() == "":
+    if not isinstance(username, str) or username.strip() == "":
         raise HaAuthError("Username is required")
     return username.strip().lower()
 
-def _normalize_password(password: Optional[str]) -> str:
+
+def _normalize_password(password: object) -> str:
     """Trim whitespace from password."""
-    if password is None or password.strip() == "":
+    if not isinstance(password, str) or password.strip() == "":
         raise HaAuthError("Password is required")
     return password.strip()
 
-def _normalize_region(region: Optional[str]) -> str:
+
+def _normalize_region(region: object) -> str:
     """Ensure valid region."""
-    if region is None or not region.upper() in LOGIN_REGIONS.keys():
+    if not isinstance(region, str) or region.upper() not in LOGIN_REGIONS:
         raise HaAuthError("Invalid region")
     return region.upper()
 
-def _pick_mfa_method(methods: List[str]) -> str:
+
+def _pick_mfa_method(methods: list[str]) -> str:
     """Prefer email (the only interactive method we currently drive)."""
     return "email" if "email" in methods else (methods[0] if methods else "email")
 
-def _get_user_schema(user_input: Optional[Dict] = None) -> vol.Schema:
+
+def _get_user_schema(user_input: dict[str, Any] | None = None) -> vol.Schema:
     """Return the user step schema, prefilled with previous input if available."""
     user_input = user_input or {}
     return vol.Schema(
         {
-            vol.Required(CONF_USERNAME, default=user_input.get(CONF_USERNAME, "")): str,
-            vol.Required(CONF_PASSWORD, default=user_input.get(CONF_PASSWORD, "")): str,
-            vol.Required(CONF_REGION, default=user_input.get(CONF_REGION, "")): vol.In(LOGIN_REGIONS.keys())
+            vol.Required(CONF_USERNAME, default=str(user_input.get(CONF_USERNAME, ""))): str,
+            vol.Required(CONF_PASSWORD, default=str(user_input.get(CONF_PASSWORD, ""))): str,
+            vol.Required(CONF_REGION, default=str(user_input.get(CONF_REGION, ""))): vol.In(LOGIN_REGIONS.keys()),
         }
     )
 
@@ -86,15 +88,15 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return GeHomeOptionsFlow()
 
     def __init__(self) -> None:
-        self._login: Optional[GeSmartHqLogin] = None
-        self._session: Optional[aiohttp.ClientSession] = None
+        self._login: GeSmartHqLogin | None = None
+        self._session: aiohttp.ClientSession | None = None
         self._reauth_form_shown: bool = False
-        self._pending: Dict[str, str] = {}
+        self._pending: dict[str, str] = {}
         self._mfa_method: str = "email"
-        self._last_error: Optional[str] = None
-        self._reauth_entry: Optional[config_entries.ConfigEntry] = None
+        self._last_error: str | None = None
+        self._reauth_entry: config_entries.ConfigEntry | None = None
 
-    async def async_step_user(self, user_input: Optional[Dict] = None):
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the initial step."""
         if user_input:
             try:
@@ -112,15 +114,15 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(step_id="user", data_schema=_get_user_schema())
 
-    async def async_step_reauth(self, user_input: Optional[dict] = None):
+    async def async_step_reauth(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle re-auth if login is invalid (may require MFA)."""
         if self._reauth_entry is None:
             self._reauth_entry = self.hass.config_entries.async_get_entry(
-                self.context.get("entry_id", ""))
+                str(self.context.get("entry_id", "")))
 
         if user_input is None or not self._reauth_form_shown:
             self._reauth_form_shown = True
-            prefill = {}
+            prefill: dict[str, Any] = {}
             if self._reauth_entry:
                 prefill = {
                     CONF_USERNAME: self._reauth_entry.data.get(CONF_USERNAME, ""),
@@ -130,9 +132,9 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return await self._async_start_login(user_input, step_id="reauth")
 
-    async def async_step_mfa(self, user_input: Optional[dict] = None):
+    async def async_step_mfa(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Prompt for the one-time verification code."""
-        errors: Dict[str, str] = {}
+        errors: dict[str, str] = {}
 
         if user_input is not None:
             if user_input.get(CONF_MFA_RESEND):
@@ -158,9 +160,9 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     # region internals
 
-    async def _async_start_login(self, user_input: dict, *, step_id: str):
+    async def _async_start_login(self, user_input: dict[str, Any], *, step_id: str) -> ConfigFlowResult:
         """Submit credentials; either finish, branch to MFA, or show an error."""
-        errors: Dict[str, str] = {}
+        errors: dict[str, str] = {}
         try:
             username = _normalize_username(user_input.get(CONF_USERNAME))
             password = _normalize_password(user_input.get(CONF_PASSWORD))
@@ -181,7 +183,7 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._pending = {CONF_USERNAME: username, CONF_PASSWORD: password, CONF_REGION: region}
 
         try:
-            async with async_timeout.timeout(VALIDATE_DATA_TIMEOUT):
+            async with asyncio.timeout(VALIDATE_DATA_TIMEOUT):
                 result = await self._login.async_login(username, password, region)
         except (asyncio.TimeoutError, aiohttp.ClientError):
             errors["base"] = "cannot_connect"
@@ -209,12 +211,12 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id=step_id, data_schema=_get_user_schema(user_input), errors=errors)
 
-    async def _async_resend_code(self) -> Dict[str, str]:
+    async def _async_resend_code(self) -> dict[str, str]:
         """(Re)send the verification code. Returns an errors dict (empty on success)."""
         if not self._login:
             return {"base": "unknown"}
         try:
-            async with async_timeout.timeout(VALIDATE_DATA_TIMEOUT):
+            async with asyncio.timeout(VALIDATE_DATA_TIMEOUT):
                 await self._login.async_send_code(self._mfa_method)
         except (asyncio.TimeoutError, aiohttp.ClientError):
             return {"base": "cannot_connect"}
@@ -225,14 +227,14 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return {"base": "unknown"}
         return {}
 
-    async def _async_submit_mfa(self, code: str):
+    async def _async_submit_mfa(self, code: str) -> ConfigFlowResult | None:
         """Submit the code. Returns a flow result on success, else None."""
         self._last_error = None
         if not self._login:
             self._last_error = "unknown"
             return None
         try:
-            async with async_timeout.timeout(VALIDATE_DATA_TIMEOUT):
+            async with asyncio.timeout(VALIDATE_DATA_TIMEOUT):
                 token = await self._login.async_submit_code(code)
         except (asyncio.TimeoutError, aiohttp.ClientError):
             self._last_error = "cannot_connect"
@@ -252,12 +254,12 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return None
         return self._async_finish(token)
 
-    def _async_finish(self, token: Optional[dict]):
+    def _async_finish(self, token: dict[str, Any] | None) -> ConfigFlowResult:
         """Persist credentials (incl. refresh token) and create/update the entry."""
-        data = dict(self._pending)
+        data: dict[str, Any] = dict(self._pending)
         refresh_token = (token or {}).get("refresh_token")
         if refresh_token:
-            data[CONF_REFRESH_TOKEN] = refresh_token
+            data[CONF_REFRESH_TOKEN] = str(refresh_token)
         else:
             _LOGGER.warning("No refresh token returned; reconnects may require re-auth")
 
@@ -275,7 +277,7 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class GeHomeOptionsFlow(config_entries.OptionsFlow):
     """Handle options for GE Home (post-install configuration)."""
 
-    async def async_step_init(self, user_input: Optional[Dict] = None):
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Manage the device identifier option."""
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
