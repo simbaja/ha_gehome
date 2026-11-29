@@ -69,7 +69,10 @@ self.initial_update = False
 * Target **Python 3.14+** compatibility (matches `pyrightconfig.json` and `.vscode/settings.json`).
 * Annotate all new or modified public function/method parameters and return types.
 * Use modern built-in generics (`dict[...]`, `list[...]`, `set[...]`) and union syntax (`str | None`) in new code rather than `typing.Dict`, `typing.List`, or `typing.Optional`.
-* Avoid `Any` unless interfacing with untyped Home Assistant callbacks or dynamic ERD payloads.
+* Avoid `Any` — **do not use `Any` as a shortcut.** Treat `Any` as a last resort:
+  * Prefer `object` (narrowed with `isinstance`), `TypedDict`, `Protocol`, `TypeVar`, or explicit unions (`int | float | str`) over `Any`.
+  * Use Home Assistant's specific callback/data types (e.g., `AddEntitiesCallback`, `ConfigEntry`, `Mapping[str, str]`) instead of `Callable` or `dict[str, Any]`.
+  * Only use `Any` at untyped external boundaries (such as Home Assistant overrides that require `Mapping[str, Any]` or raw JSON payloads before validation), and never let `Any` propagate into internal helpers.
 
 ## 6. Type Checking (`pyright`)
 
