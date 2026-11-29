@@ -10,7 +10,7 @@
   ],
   "venvPath": ".",
   "venv": ".venv",
-  "typeCheckingMode": "standard",
+  "typeCheckingMode": "strict",
   "pythonVersion": "3.14",
   "pythonPlatform": "Windows"
 }
