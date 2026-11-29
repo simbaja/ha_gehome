@@ -1,0 +1,96 @@
+# Home Assistant Quality Scale Checklist
+
+Current status of `ha_gehome` (`custom_components/ge_home`) against the Home Assistant **Integration Quality Scale** (cumulative: **Bronze -> Silver -> Gold -> Platinum**).
+
+See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) for the full rule definitions.
+
+**Status Legend:**
+
+* `[x]` **Done** — Implemented across the integration.
+* `[~]` **Partial** — Partially implemented or needs migration across remaining modules.
+* `[ ]` **Todo** — Not yet implemented.
+* `[-]` **N/A (Exempt)** — Not applicable to this cloud-push integration's architecture.
+
+---
+
+## Summary Snapshot
+
+| Tier | Status | Key Remaining Gaps |
+| :--- | :--- | :--- |
+| **Bronze** | Partial | `action-setup`, `has-entity-name`, `runtime-data`, `config-flow-test-coverage`, `docs-*` |
+| **Silver** | Partial | `action-exceptions`, `log-when-unavailable`, `parallel-updates`, `test-coverage` (>95%) |
+| **Gold** | Partial | `diagnostics`, `entity-translations`, `icon-translations`, `reconfigure-flow`, `repair-issues` |
+| **Platinum** | Partial | `strict-typing` (16 Pyright errors in `ha_gehome`; `py.typed` check on `gehomesdk`) |
+
+---
+
+## 1. Bronze Tier (Baseline)
+
+* [ ] **`action-setup`**: Move entity/integration service registration from `sensor.py` (`async_setup_entry`) to `async_setup()` in `__init__.py`.
+* [-] **`appropriate-polling`**: N/A — `ge_home` is `iot_class: cloud_push` using WebSocket push updates.
+* [x] **`brands`**: Custom integration / HACS; brand assets are outside core `manifest.json` scope (or managed via Home Assistant Brands).
+* [~] **`common-modules`**: Uses `update_coordinator.py`, `devices/base.py`, `entities/common/ge_entity.py`; naming differs slightly from core's `coordinator.py` / `entity.py`.
+* [x] **`config-flow`**: UI `GeHomeConfigFlow` and `GeHomeOptionsFlow` implemented in `custom_components/ge_home/config_flow.py`.
+* [ ] **`config-flow-test-coverage`**: Add offline unit tests covering `user`, `reauth`, `mfa`, `options`, and all abort/error paths.
+* [x] **`dependency-transparency`**: Depends on `gehomesdk` and `magicattr` pinned in `manifest.json`.
+* [ ] **`docs-actions`**: Document all services (`set_timer`, `clear_timer`, `set_int_value` in `services.yaml`) in `README.md`.
+* [-] **`docs-conditions`**: N/A — No custom automation conditions provided.
+* [x] **`docs-high-level-description`**: High-level description and supported devices listed in `README.md`.
+* [x] **`docs-installation-instructions`**: Manual and HACS installation + SmartHQ setup documented in `README.md`.
+* [ ] **`docs-removal-instructions`**: Add explicit integration removal instructions to `README.md`.
+* [-] **`docs-triggers`**: N/A — No custom automation triggers provided.
+* [x] **`entity-event-setup`**: `GeEntity` tracks lifecycle via `async_added_to_hass` / `async_will_remove_from_hass` and coordinator signals.
+* [x] **`entity-unique-id`**: `GeErdEntity` and entity subclasses define `unique_id`.
+* [ ] **`has-entity-name`**: Entities currently construct full names manually (`f"{self.entity_identifier} {erd_title}"`) instead of `_attr_has_entity_name = True`.
+* [ ] **`runtime-data`**: Currently stores coordinators in `hass.data[DOMAIN][entry.entry_id]` instead of `entry.runtime_data`.
+* [x] **`test-before-configure`**: `config_flow.py` validates credentials/MFA with `GeSmartHqLogin` before creating the entry.
+* [x] **`test-before-setup`**: `async_setup_entry` raises `ConfigEntryNotReady` on `HaCannotConnect` and `ConfigEntryAuthFailed` on `HaAuthError`.
+
+---
+
+## 2. Silver Tier (Stability & UX)
+
+* [ ] **`action-exceptions`**: Entity services and actions need explicit `ServiceValidationError` / `HomeAssistantError` handling (`exceptions.py` defines `HaAuthError` / `HaCannotConnect` subclasses of `HomeAssistantError`).
+* [x] **`config-entry-unloading`**: `async_unload_entry` resets the coordinator and removes entry data.
+* [x] **`docs-configuration-parameters`**: `CONF_DEVICE_IDENTIFIER` and `CONF_PREFERRED_OVEN_MODE` options are documented in `README.md`.
+* [x] **`docs-installation-parameters`**: Username, password, region, and MFA steps are documented in `README.md`.
+* [x] **`entity-unavailable`**: `GeEntity.available` reflects `appliance.available and coordinator.online`.
+* [x] **`integration-owner`**: `codeowners: ["@simbaja"]` set in `manifest.json`.
+* [ ] **`log-when-unavailable`**: Audit coordinator reconnect/offline logging so unavailability and recovery are logged once per transition.
+* [ ] **`parallel-updates`**: Define `PARALLEL_UPDATES` across platform modules (`sensor.py`, `switch.py`, `select.py`, etc.).
+* [x] **`reauthentication-flow`**: `async_step_reauth` (including MFA handling) implemented in `config_flow.py`.
+* [ ] **`test-coverage`**: Currently only `tests/test_oven_operation_modes.py` (5 tests); target >95% offline coverage across all modules.
+
+---
+
+## 3. Gold Tier (Polish & Diagnostics)
+
+* [~] **`devices`**: `DeviceInfo` registered in `devices/base.py` with serial/MAC quirks; verify `serial_number` / `hw_version` / `sw_version` completeness.
+* [ ] **`diagnostics`**: Add `diagnostics.py` with `async_redact_data` for passwords, `refresh_token`, and sensitive identifiers.
+* [-] **`discovery`**: N/A — Cloud-push SmartHQ integration without local mDNS/SSDP/zeroconf discovery.
+* [-] **`discovery-update-info`**: N/A — No local network discovery.
+* [ ] **`docs-data-update`**: Document cloud-push WebSocket update behavior and reconnect/backoff intervals in `README.md`.
+* [ ] **`docs-examples`**: Expand `README.md` with automation/action usage examples.
+* [ ] **`docs-known-limitations`**: Document known limitations (e.g., SmartHQ terms acceptance, cloud dependency, model-specific quirks) in `README.md`.
+* [ ] **`docs-supported-functions`**: Document supported entities/controls per appliance type in `README.md`.
+* [ ] **`docs-troubleshooting`**: Add a dedicated troubleshooting section (MFA, terms acceptance, debug logging, invalid serial fallback) to `README.md`.
+* [x] **`docs-use-cases`**: Appliance control use cases and UI examples are included in `README.md`.
+* [~] **`dynamic-devices`**: Coordinator handles initial appliance roster; verify runtime appliance add/remove behavior.
+* [~] **`entity-category`**: `EntityCategory` is used in some entities; audit all diagnostic/config entities for consistent assignment.
+* [ ] **`entity-disabled-by-default`**: Audit noisy/compatibility entities (e.g., hood compatibility selects) to ensure consistent `entity_registry_enabled_default` usage.
+* [~] **`entity-translations`**: Config/options/reauth strings exist in `translations/en.json`; entity names and states are not yet migrated to `translation_key`.
+* [~] **`exception-translations`**: Config flow errors are translated in `translations/en.json`; service/action exception translations are not yet added.
+* [ ] **`icon-translations`**: Move programmatic `icon` overrides to `icons.json` where appropriate.
+* [ ] **`reconfigure-flow`**: Add `async_step_reconfigure` in `config_flow.py`.
+* [ ] **`repair-issues`**: Add `issue_registry` repair flows for persistent actionable errors (e.g., terms-of-use acceptance or repeated auth failures).
+* [x] **`stale-devices`**: Coordinator syncs device/entity registries in `update_coordinator.py`.
+
+---
+
+## 4. Platinum Tier (Strict Engineering)
+
+* [x] **`async-dependency`**: `gehomesdk` is `asyncio`-native.
+* [~] **`inject-websession`**: `update_coordinator.py` injects `async_get_clientsession(hass)`; `config_flow.py` currently uses `async_create_clientsession` for login—audit whether shared `async_get_clientsession` can be used everywhere.
+* [ ] **`strict-typing`**:
+  * `ha_gehome`: Currently uses `typeCheckingMode: "standard"` in `pyrightconfig.json` with 16 pre-existing Pyright errors; target zero errors under strict checking.
+  * `gehomesdk`: Ensure PEP 561 `py.typed` marker and full type annotations are shipped.

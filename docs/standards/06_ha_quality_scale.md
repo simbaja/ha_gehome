@@ -4,6 +4,8 @@ This document codifies the Home Assistant **Integration Quality Scale** (Bronze,
 
 New code must follow these standards, and existing modules should be migrated toward them incrementally without breaking existing entity `unique_id`s or user automations.
 
+See [docs/quality_scale_checklist.md](../quality_scale_checklist.md) for the live status checklist of where `ha_gehome` currently stands on each rule.
+
 ---
 
 ## 1. Platinum Rules
