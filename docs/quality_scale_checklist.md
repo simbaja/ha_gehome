@@ -17,7 +17,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 
 | Tier | Status | Key Remaining Gaps |
 | :--- | :--- | :--- |
-| **Bronze** | Partial | `action-setup`, `has-entity-name`, `runtime-data`, `config-flow-test-coverage`, `docs-*` |
+| **Bronze** | Partial | `has-entity-name`, `config-flow-test-coverage`, `docs-*` |
 | **Silver** | Partial | `action-exceptions`, `log-when-unavailable`, `parallel-updates`, `test-coverage` (>95%) |
 | **Gold** | Partial | `diagnostics`, `entity-translations`, `icon-translations`, `reconfigure-flow`, `repair-issues` |
 | **Platinum** | Partial | `strict-typing` (16 Pyright errors in `ha_gehome`; `py.typed` check on `gehomesdk`) |
@@ -26,7 +26,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 
 ## 1. Bronze Tier (Baseline)
 
-* [ ] **`action-setup`**: Move entity/integration service registration from `sensor.py` (`async_setup_entry`) to `async_setup()` in `__init__.py`.
+* [x] **`action-setup`**: Sensor entity services (`set_timer`, `clear_timer`, `set_int_value`) registered in `async_setup()` via `services.py`.
 * [-] **`appropriate-polling`**: N/A — `ge_home` is `iot_class: cloud_push` using WebSocket push updates.
 * [x] **`brands`**: Custom integration / HACS; brand assets are outside core `manifest.json` scope (or managed via Home Assistant Brands).
 * [~] **`common-modules`**: Uses `update_coordinator.py`, `devices/base.py`, `entities/common/ge_entity.py`; naming differs slightly from core's `coordinator.py` / `entity.py`.
