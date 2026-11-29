@@ -42,7 +42,9 @@ from ..entities.fridge import (
     GeDispenser,
     ConvertableDrawerModeOptionsConverter,
     GeFridgeIceControlSwitch,
-    GeKCupSwitch
+    GeKCupSwitch,
+    GeFridgeWaterFilterPropertySensor,
+    GeFridgeWaterFilterStatusSensor,
 )
 
 
@@ -224,11 +226,11 @@ class FridgeApi(ApplianceApi):
                 fridge_entities.append(GeErdPropertyBinarySensor(self, ErdCode.ICE_MAKER_CONTROL, "status_fridge", entity_category=EntityCategory.DIAGNOSTIC))
                 fridge_entities.append(GeFridgeIceControlSwitch(self, "fridge"))
             if(water_filter_status and water_filter_status != ErdFilterStatus.NA):
-                fridge_entities.append(GeErdSensor(self, ErdCode.WATER_FILTER_STATUS, entity_category=EntityCategory.DIAGNOSTIC))
+                fridge_entities.append(GeFridgeWaterFilterStatusSensor(self, ErdCode.WATER_FILTER_STATUS, entity_category=EntityCategory.DIAGNOSTIC))
                 if water_filter is not None:
                     if getattr(water_filter, "percent_remaining", None) is not None:
                         fridge_entities.append(
-                            GeErdPropertySensor(
+                            GeFridgeWaterFilterPropertySensor(
                                 self,
                                 ErdCode.WATER_FILTER_STATUS,
                                 "percent_remaining",
@@ -239,7 +241,7 @@ class FridgeApi(ApplianceApi):
                         )
                     if getattr(water_filter, "days_remaining", None) is not None:
                         fridge_entities.append(
-                            GeErdPropertySensor(
+                            GeFridgeWaterFilterPropertySensor(
                                 self,
                                 ErdCode.WATER_FILTER_STATUS,
                                 "days_remaining",
