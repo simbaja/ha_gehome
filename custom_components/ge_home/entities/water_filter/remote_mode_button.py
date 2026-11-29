@@ -2,7 +2,7 @@ import logging
 from typing import Optional
 
 from homeassistant.const import EntityCategory
-from gehomesdk import ErdCode, ErdCodeType, ErdWaterFilterValveState, ErdWaterFilterManualMode
+from gehomesdk import ErdCode, ErdWaterFilterValveState, ErdWaterFilterManualMode
 
 from ...const import DOMAIN
 from ...devices import ApplianceApi
@@ -15,28 +15,20 @@ class GeWaterFilterRemoteModeButton(GeErdButton):
     """
     Returns a POE whole-home water filter to remote mode after a manual override
     (the SmartHQ app's "Back to remote mode" action).
-
-    The SDK's converters for these ERDs are read-only, so the raw hex value is
-    sent straight to the client, bypassing the encoder.
     """
 
-    def __init__(
-        self,
-        api: ApplianceApi,
-        erd_code: ErdCodeType,
-        raw_value: str,
-        name_override: str,
-        unique_suffix: str,
-        icon: str = "mdi:remote",
-    ):
-        super().__init__(api, erd_code, erd_override=name_override, entity_category=EntityCategory.CONFIG)
-        self._raw_value = raw_value
-        self._unique_suffix = unique_suffix
+    def __init__(self, api: ApplianceApi, icon: str = "mdi:remote"):
+        super().__init__(
+            api,
+            ErdCode.WH_FILTER_MANUAL_MODE,
+            erd_override="return_to_remote_mode",
+            entity_category=EntityCategory.CONFIG,
+        )
         self._icon_override = icon
 
     @property
     def unique_id(self) -> Optional[str]:  # type: ignore
-        return f"{DOMAIN}_{self.entity_identifier}_{self._unique_suffix}"
+        return f"{DOMAIN}_{self.entity_identifier}_wh_filter_remote_mode_manual"
 
     @property
     def available(self) -> bool:  # type: ignore
@@ -54,5 +46,5 @@ class GeWaterFilterRemoteModeButton(GeErdButton):
         )
 
     async def async_press(self) -> None:
-        _LOGGER.debug(f"Water filter remote mode: writing {self.erd_code}={self._raw_value}")
-        await self.appliance.client.async_set_erd_value(self.appliance, self.erd_code, self._raw_value)
+        _LOGGER.debug("Water filter remote mode: writing %s=%s", self.erd_code, ErdWaterFilterManualMode.NOT_MANUAL)
+        await self.appliance.async_set_erd_value(self.erd_code, ErdWaterFilterManualMode.NOT_MANUAL)
