@@ -39,7 +39,7 @@ class GeOvenLight(GeErdLight):
         return value not in (ErdOvenLightLevel.OFF, ErdOvenLightLevel.NOT_AVAILABLE)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await self.appliance.async_set_erd_value(self.erd_code, ErdOvenLightLevel.HIGH)
+        await self._async_set_erd_value(self.erd_code, ErdOvenLightLevel.HIGH)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self.appliance.async_set_erd_value(self.erd_code, ErdOvenLightLevel.OFF)
+        await self._async_set_erd_value(self.erd_code, ErdOvenLightLevel.OFF)

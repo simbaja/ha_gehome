@@ -3,6 +3,7 @@ import logging
 from gehomesdk import ErdCodeType
 from homeassistant.components.select import SelectEntity
 from homeassistant.const import EntityCategory
+from homeassistant.exceptions import ServiceValidationError
 from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
@@ -46,10 +47,12 @@ class GeErdSelect(GeErdEntity, SelectEntity):
         return self._converter.options
     
     async def async_select_option(self, option: str) -> None:
-        _LOGGER.debug(f"Setting select from {self.current_option} to {option}")
         """Change the selected option."""
+        _LOGGER.debug(f"Setting select from {self.current_option} to {option}")
+        if option not in self.options:
+            raise ServiceValidationError(f"Invalid option {option!r} for {self.name}")
         if option != self.current_option:
-            await self.appliance.async_set_erd_value(self._writeable_erd_code, self._converter.from_option_string(option))
+            await self._async_set_erd_value(self._writeable_erd_code, self._converter.from_option_string(option))
 
     @property
     def _writeable_erd_code(self) -> ErdCodeType:

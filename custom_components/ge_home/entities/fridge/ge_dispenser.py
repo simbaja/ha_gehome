@@ -3,10 +3,6 @@
 import logging
 from typing import Any
 
-from propcache.api import cached_property
-from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
-from homeassistant.util.unit_conversion import TemperatureConverter
-
 from gehomesdk import (
     ErdCode,
     ErdHotWaterStatus,
@@ -15,6 +11,9 @@ from gehomesdk import (
     ErdFullNotFull,
     HotWaterStatus
 )
+from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
+from homeassistant.util.unit_conversion import TemperatureConverter
+from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeAbstractWaterHeater
@@ -75,13 +74,13 @@ class GeDispenser(GeAbstractWaterHeater):
         if not self.min_temp <= target_temp <= self.max_temp:
             raise ValueError("Tried to set temperature out of device range")
     
-        await self.appliance.async_set_erd_value(ErdCode.HOT_WATER_SET_TEMP, target_temp)
+        await self._async_set_erd_value(ErdCode.HOT_WATER_SET_TEMP, target_temp)
 
     async def async_set_sabbath_mode(self, sabbath_on: bool = True):
         """Set sabbath mode if it's changed"""
         if self.appliance.get_erd_value(ErdCode.SABBATH_MODE) == sabbath_on:
             return
-        await self.appliance.async_set_erd_value(ErdCode.SABBATH_MODE, sabbath_on)
+        await self._async_set_erd_value(ErdCode.SABBATH_MODE, sabbath_on)
 
     async def async_set_operation_mode(self, operation_mode: str) -> None:
         """Set the operation mode."""

@@ -18,7 +18,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 | Tier | Status | Key Remaining Gaps |
 | :--- | :--- | :--- |
 | **Bronze** | Partial | `has-entity-name` |
-| **Silver** | Partial | `action-exceptions`, `log-when-unavailable`, `parallel-updates`, `test-coverage` (>95%) |
+| **Silver** | Partial | `log-when-unavailable`, `parallel-updates`, `test-coverage` (>95%) |
 | **Gold** | Partial | `diagnostics`, `entity-translations`, `icon-translations`, `reconfigure-flow`, `repair-issues` |
 | **Platinum** | Complete | None |
 
@@ -50,7 +50,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 
 ## 2. Silver Tier (Stability & UX)
 
-* [ ] **`action-exceptions`**: Entity services and actions need explicit `ServiceValidationError` / `HomeAssistantError` handling (`exceptions.py` defines `HaAuthError` / `HaCannotConnect` subclasses of `HomeAssistantError`).
+* [x] **`action-exceptions`**: `ApplianceApi.async_set_erd_value` and `GeEntity._async_set_erd_value` translate SDK/network/auth failures to `HomeAssistantError` (`HaCannotConnect` / `HaAuthError`) and invalid inputs to `ServiceValidationError`, while entity actions and `services.py` validate inputs instead of swallowing errors.
 * [x] **`config-entry-unloading`**: `async_unload_entry` resets the coordinator and removes entry data.
 * [x] **`docs-configuration-parameters`**: `CONF_DEVICE_IDENTIFIER` and `CONF_PREFERRED_OVEN_MODE` options are documented in `README.md`.
 * [x] **`docs-installation-parameters`**: Username, password, region, and MFA steps are documented in `README.md`.

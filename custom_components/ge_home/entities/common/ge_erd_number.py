@@ -1,16 +1,16 @@
 import logging
-from propcache.api import cached_property
 
+from gehomesdk import ErdCodeType, ErdCodeClass, ErdDataType
 from homeassistant.components.number import (
     NumberEntity,
     NumberMode,
     NumberDeviceClass,
 )
 from homeassistant.const import UnitOfTemperature, EntityCategory
-from gehomesdk import ErdCodeType, ErdCodeClass, ErdDataType
+from propcache.api import cached_property
 
-from .ge_erd_entity import GeErdEntity
 from ...protocols import ApplianceApiProtocol
+from .ge_erd_entity import GeErdEntity
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -137,8 +137,4 @@ class GeErdNumber(GeErdEntity, NumberEntity):
     async def async_set_native_value(self, value: float) -> None:
         """Sets the ERD value, assumes that the data type is correct"""
         target: int | float = round(value) if self._data_type == ErdDataType.INT else value
-
-        try:
-            await self.appliance.async_set_erd_value(self.erd_code, target)
-        except Exception:
-            _LOGGER.warning(f"Could not set {self.name} to {target}")
+        await self._async_set_erd_value(self.erd_code, target)

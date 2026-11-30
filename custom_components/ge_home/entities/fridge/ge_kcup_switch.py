@@ -58,13 +58,13 @@ class GeKCupSwitch(GeEntity, SwitchEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the K-Cup heater on by setting the target temperature."""
         _LOGGER.debug(f"Turning on K-Cup heater for {self.unique_id}")
-        await self.api.appliance.async_set_erd_value(
+        await self._async_set_erd_value(
             ErdCode.HOT_WATER_SET_TEMP, K_CUP_ON_TEMP
         )
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the K-Cup heater off by setting the target temperature to zero."""
         _LOGGER.debug(f"Turning off K-Cup heater for {self.unique_id}")
-        await self.api.appliance.async_set_erd_value(
+        await self._async_set_erd_value(
             ErdCode.HOT_WATER_SET_TEMP, K_CUP_OFF_TEMP
         )

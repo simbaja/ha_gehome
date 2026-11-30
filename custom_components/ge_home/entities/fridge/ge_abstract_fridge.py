@@ -103,7 +103,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
         else:
             raise ValueError("Invalid heater_type")
 
-        await self.appliance.async_set_erd_value(ErdCode.TEMPERATURE_SETTING, new_temp)
+        await self._async_set_erd_value(ErdCode.TEMPERATURE_SETTING, new_temp)
 
     @property
     def supported_features(self):
@@ -147,7 +147,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
         """Set sabbath mode if it's changed"""
         if self.appliance.get_erd_value(ErdCode.SABBATH_MODE) == sabbath_on:
             return
-        await self.appliance.async_set_erd_value(ErdCode.SABBATH_MODE, sabbath_on)
+        await self._async_set_erd_value(ErdCode.SABBATH_MODE, sabbath_on)
 
     async def async_set_operation_mode(self, operation_mode: str) -> None:
         """Set the operation mode."""
@@ -158,7 +158,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
         sabbath_mode = operation_mode == OP_MODE_SABBATH
         await self.async_set_sabbath_mode(sabbath_mode)
         if not sabbath_mode:
-            await self.appliance.async_set_erd_value(self.turbo_erd_code, operation_mode == self.turbo_mode)
+            await self._async_set_erd_value(self.turbo_erd_code, operation_mode == self.turbo_mode)
 
     @property
     def door_status(self) -> FridgeDoorStatus:

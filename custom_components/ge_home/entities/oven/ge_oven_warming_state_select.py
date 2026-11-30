@@ -1,8 +1,9 @@
 import logging
 from typing import Any
 
-from homeassistant.const import EntityCategory
 from gehomesdk import ErdCodeType, ErdOvenWarmingState
+from homeassistant.const import EntityCategory
+
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect, OptionsConverter
 
@@ -52,6 +53,6 @@ class GeOvenWarmingStateSelect(GeErdSelect):
         _LOGGER.debug(f"Setting select from {self.current_option} to {option}")
         
         new_state: ErdOvenWarmingState = self._converter.from_option_string(option)
-        await self.appliance.async_set_erd_value(self.erd_code, new_state)
+        await self._async_set_erd_value(self.erd_code, new_state)
         self._assumed_state = new_state
         

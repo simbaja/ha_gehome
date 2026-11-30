@@ -1,7 +1,7 @@
 import logging
 
-from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdWaterFilterValveState, ErdWaterFilterManualMode
+from homeassistant.const import EntityCategory
 
 from ...const import DOMAIN
 from ...protocols import ApplianceApiProtocol
@@ -46,4 +46,4 @@ class GeWaterFilterRemoteModeButton(GeErdButton):
 
     async def async_press(self) -> None:
         _LOGGER.debug("Water filter remote mode: writing %s=%s", self.erd_code, ErdWaterFilterManualMode.NOT_MANUAL)
-        await self.appliance.async_set_erd_value(self.erd_code, ErdWaterFilterManualMode.NOT_MANUAL)
+        await self._async_set_erd_value(self.erd_code, ErdWaterFilterManualMode.NOT_MANUAL)

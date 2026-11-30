@@ -1,9 +1,8 @@
 """GE Home toaster oven crisp finish sensor."""
 
-from propcache.api import cached_property
-
-from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdToasterOvenCookMode, ToasterOvenCookSetting
+from homeassistant.const import EntityCategory
+from propcache.api import cached_property
 
 from ...const import DOMAIN
 from ...protocols import ApplianceApiProtocol

@@ -2,11 +2,10 @@ import abc
 import logging
 from typing import Any
 
-from propcache.api import cached_property
+from gehomesdk import ErdCodeType, ErdOnOff
 from homeassistant.components.humidifier import HumidifierEntity, HumidifierDeviceClass
 from homeassistant.components.humidifier.const import HumidifierEntityFeature
-
-from gehomesdk import ErdCodeType, ErdOnOff
+from propcache.api import cached_property
 
 from ...const import DOMAIN
 from ...protocols import ApplianceApiProtocol
@@ -98,17 +97,17 @@ class GeHumidifier(GeEntity, HumidifierEntity, metaclass=abc.ABCMeta):
             await self.async_turn_on()
 
         # set the target humidity
-        await self.appliance.async_set_erd_value(
+        await self._async_set_erd_value(
             self._target_humidity_erd_code,
             target,
         )
 
     async def async_turn_on(self, **kwargs: Any):
-        await self.appliance.async_set_erd_value(
+        await self._async_set_erd_value(
             self._power_status_erd_code, ErdOnOff.ON
         )
 
     async def async_turn_off(self, **kwargs: Any):
-        await self.appliance.async_set_erd_value(
+        await self._async_set_erd_value(
             self._power_status_erd_code, ErdOnOff.OFF
         )

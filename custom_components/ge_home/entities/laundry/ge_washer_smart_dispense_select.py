@@ -8,12 +8,12 @@ substance and flow bucket bytes the washer last reported.
 import logging
 from typing import Any
 
-from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdCodeType
 from gehomesdk.erd.values.laundry import (
     ErdSmartDispenseAdjustabilityOption,
     ErdSmartDispenseDosageType,
 )
+from homeassistant.const import EntityCategory
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect, OptionsConverter
@@ -81,7 +81,7 @@ class GeWasherSmartDispenseSelect(GeErdSelect):
         else:
             request = ErdSmartDispenseAdjustabilityOption(dosage=dosage)
         _LOGGER.debug("Setting Smart Dispense dosage to %s (%s)", option, request)
-        await self.appliance.async_set_erd_value(
+        await self._async_set_erd_value(
             ErdCode.LAUNDRY_WASHER_SMART_DISPENSE_ADJUSTABILITY_REQUEST,
             request,
         )

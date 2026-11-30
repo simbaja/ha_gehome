@@ -1,9 +1,8 @@
+from gehomesdk import ErdCodeType
+from homeassistant.components.button import ButtonEntity, ButtonDeviceClass
+from homeassistant.const import EntityCategory
 from propcache.api import cached_property
 
-from homeassistant.const import EntityCategory
-from homeassistant.components.button import ButtonEntity, ButtonDeviceClass
-
-from gehomesdk import ErdCodeType
 from ...protocols import ApplianceApiProtocol
 from .ge_erd_entity import GeErdEntity
 
@@ -37,4 +36,4 @@ class GeErdButton(GeErdEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         """Handle the button press."""
-        await self.appliance.async_set_erd_value(self.erd_code, True)
+        await self._async_set_erd_value(self.erd_code, True)

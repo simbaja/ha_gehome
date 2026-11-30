@@ -35,7 +35,7 @@ class GeFridgeIceControlSwitch(GeErdSwitch):
         else:
             new_status = IceMakerControlStatus(old_status.status_fridge, ErdOnOff.ON)
 
-        await self.appliance.async_set_erd_value(self.erd_code, new_status)
+        await self._async_set_erd_value(self.erd_code, new_status)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
@@ -47,4 +47,4 @@ class GeFridgeIceControlSwitch(GeErdSwitch):
         else:
             new_status = IceMakerControlStatus(old_status.status_fridge, ErdOnOff.OFF)
 
-        await self.appliance.async_set_erd_value(self.erd_code, new_status)
+        await self._async_set_erd_value(self.erd_code, new_status)

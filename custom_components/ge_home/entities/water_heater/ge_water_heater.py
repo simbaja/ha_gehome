@@ -5,6 +5,7 @@ from typing import Any
 from gehomesdk import ErdCode, ErdWaterHeaterMode
 from homeassistant.components.water_heater import WaterHeaterEntityFeature
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
+from homeassistant.exceptions import ServiceValidationError
 from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
@@ -66,19 +67,20 @@ class GeWaterHeater(GeAbstractWaterHeater):
         _, max_temp = self.appliance.get_erd_value(ErdCode.WH_HEATER_MIN_MAX_TEMPERATURE)
         return max_temp
 
-    async def async_set_operation_mode(self, operation_mode: str):
+    async def async_set_operation_mode(self, operation_mode: str) -> None:
         """Set the operation mode."""
 
         erd_mode = self._modes_converter.from_option_string(operation_mode)
+        if erd_mode == ErdWaterHeaterMode.UNKNOWN:
+            raise ServiceValidationError(f"Invalid water heater operation mode {operation_mode!r}")
 
-        if (erd_mode != ErdWaterHeaterMode.UNKNOWN):
-            await self.appliance.async_set_erd_value(ErdCode.WH_HEATER_MODE, erd_mode)
+        await self._async_set_erd_value(ErdCode.WH_HEATER_MODE, erd_mode)
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
-        """Set the water temperature"""
+        """Set the water temperature."""
 
         target_temp = kwargs.get(ATTR_TEMPERATURE)
         if target_temp is None:
-            return
+            raise ServiceValidationError("Target temperature is required")
 
-        await self.appliance.async_set_erd_value(ErdCode.WH_HEATER_TARGET_TEMPERATURE, target_temp)
+        await self._async_set_erd_value(ErdCode.WH_HEATER_TARGET_TEMPERATURE, target_temp)

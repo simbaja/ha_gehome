@@ -1,10 +1,10 @@
 from datetime import timedelta
 from typing import Any
 
-from propcache.api import cached_property
+from gehomesdk import ErdCodeType, GeAppliance
 from homeassistant.helpers.device_registry import DeviceInfo
+from propcache.api import cached_property
 
-from gehomesdk import GeAppliance
 from ...protocols import ApplianceApiProtocol
 
 class GeEntity:
@@ -85,6 +85,10 @@ class GeEntity:
     async def async_will_remove_from_hass(self) -> None:
         """Run when entity will be removed from hass."""
         self._added = False
+
+    async def _async_set_erd_value(self, erd_code: ErdCodeType, value: Any) -> None:
+        """Send an ERD update through the appliance API with HA exception translation."""
+        await self.api.async_set_erd_value(erd_code, value)
 
     def _stringify(self, value: object, **kwargs: Any) -> str | None:
         if isinstance(value, timedelta):

@@ -1,7 +1,7 @@
 """GE Home water-heater-style entity for toaster ovens."""
 
-from datetime import timedelta
 import logging
+from datetime import timedelta
 from typing import Any
 
 from gehomesdk import ErdCode, ErdToasterOvenCookMode, ErdToasterOvenSize, ToasterOvenCookSetting
@@ -155,7 +155,7 @@ class GeToasterOven(GeAbstractWaterHeater):
 
     async def _write_setting(self, setting: ToasterOvenCookSetting) -> None:
         _LOGGER.debug("Setting toaster oven setting to %s", setting)
-        await self.appliance.async_set_erd_value(
+        await self._async_set_erd_value(
             self._setting_control_erd,
             setting,
         )

@@ -1,8 +1,9 @@
 import logging
 from typing import Any
 
-from homeassistant.const import EntityCategory
 from gehomesdk import ErdCodeType, ErdWaterSoftenerShutoffValveState, ErdCode
+from homeassistant.const import EntityCategory
+
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect, OptionsConverter
 

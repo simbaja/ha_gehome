@@ -3,9 +3,9 @@
 import logging
 from typing import Any
 
+from gehomesdk import ErdCodeType
 from homeassistant.components.light.const import ColorMode
 from propcache.api import cached_property
-from gehomesdk import ErdCodeType
 
 from ...const import DOMAIN
 from ...protocols import ApplianceApiProtocol
@@ -53,12 +53,12 @@ class GeToasterOvenLight(GeErdLight):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the light on."""
         _LOGGER.debug(f"Turning on {self.unique_id}")
-        await self.appliance.async_set_erd_value(self._writeable_erd_code, True)
+        await self._async_set_erd_value(self._writeable_erd_code, True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the light off."""
         _LOGGER.debug(f"Turning off {self.unique_id}")
-        await self.appliance.async_set_erd_value(self._writeable_erd_code, False)
+        await self._async_set_erd_value(self._writeable_erd_code, False)
 
     @property
     def _writeable_erd_code(self) -> ErdCodeType:

@@ -5,6 +5,7 @@ import logging
 from typing import Any
 
 import aiohttp
+import probatio as vol
 from gehomesdk import (
     GeAuthFailedError,
     GeAuthTermsRequiredError,
@@ -13,8 +14,6 @@ from gehomesdk import (
     GeSmartHqLogin,
     LOGIN_REGIONS
 )
-import probatio as vol
-
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry, ConfigFlowResult
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, CONF_REGION

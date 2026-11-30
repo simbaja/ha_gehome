@@ -1,10 +1,8 @@
 """GE Home Sensor Entities - Advantium"""
 import logging
-from typing import Any, Mapping
 from random import randrange
+from typing import Any, Mapping
 
-from propcache.api import cached_property
-from homeassistant.const import ATTR_TEMPERATURE
 from gehomesdk import (
     ErdCode,
     ErdPersonality,
@@ -18,6 +16,8 @@ from gehomesdk import (
     ErdAdvantiumRemoteCookModeConfig,
     ADVANTIUM_OPERATION_MODE_COOK_SETTING_MAPPING     
 )
+from homeassistant.const import ATTR_TEMPERATURE
+from propcache.api import cached_property
 
 from ...const import DOMAIN
 from ...protocols import ApplianceApiProtocol
@@ -218,7 +218,7 @@ class GeAdvantium(GeAbstractWaterHeater):
         )
         _LOGGER.debug("New ErdAdvantiumCookSetting: %s", new_cook_mode)
 
-        await self.appliance.async_set_erd_value(ErdCode.ADVANTIUM_COOK_SETTING, new_cook_mode)
+        await self._async_set_erd_value(ErdCode.ADVANTIUM_COOK_SETTING, new_cook_mode)
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set the cook temperature"""
@@ -250,7 +250,7 @@ class GeAdvantium(GeAbstractWaterHeater):
             cook_action = action,
         )
 
-        await self.appliance.async_set_erd_value(ErdCode.ADVANTIUM_COOK_SETTING, new_cook_mode)            
+        await self._async_set_erd_value(ErdCode.ADVANTIUM_COOK_SETTING, new_cook_mode)            
 
     def _ensure_operation_mode(self):
         cook_status = self.current_cook_status

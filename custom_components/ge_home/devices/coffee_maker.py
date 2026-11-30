@@ -9,10 +9,9 @@ from gehomesdk import (
 )
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity import Entity
 
-from ..protocols import GeCoordinatorProtocol
-from .base import ApplianceApi
 from ..entities import (
     GeCcmPotNotPresentBinarySensor,
     GeErdSensor,
@@ -28,6 +27,8 @@ from ..entities import (
     GeCcmGrindBrewCupsNumber,
     GeCcmGrindBrewStartButton,
 )
+from ..protocols import GeCoordinatorProtocol
+from .base import ApplianceApi
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -158,7 +159,7 @@ class CcmApi(ApplianceApi):
             new_mode = ErdCcmBrewSettings(self._brew_cups_entity.native_value,
                                           self._brew_strengh_entity.brew_strength,
                                           self._brew_temperature_entity.native_value)
-            await self.appliance.async_set_erd_value(ErdCode.CCM_BREW_SETTINGS, new_mode)
+            await self.async_set_erd_value(ErdCode.CCM_BREW_SETTINGS, new_mode)
         elif (
             self._grind_brew_strength_entity is not None
             and self._grind_brew_temperature_entity is not None
@@ -166,7 +167,9 @@ class CcmApi(ApplianceApi):
         ):
             await self._start_grind_brew()
         else:
-            _LOGGER.warning("Cannot start brewing: brew settings entities not available for this model")
+            raise ServiceValidationError(
+                "Cannot start brewing: brew settings entities are not available for this model"
+            )
 
     async def _start_grind_brew(self) -> None:
         """Assemble the Grind and Brew settings and write to 0x9051."""
@@ -190,6 +193,6 @@ class CcmApi(ApplianceApi):
             raw_value=current.raw_value if current else None,
         )
         _LOGGER.info("Starting Grind and Brew with settings: %s", new_settings)
-        await self.appliance.async_set_erd_value(
+        await self.async_set_erd_value(
             ErdCode.CCM_GRIND_BREW_SETTINGS, new_settings
         )

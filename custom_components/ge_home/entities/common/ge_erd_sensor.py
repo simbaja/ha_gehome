@@ -8,8 +8,8 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, Sen
 from homeassistant.const import EntityCategory, UnitOfTemperature
 from propcache.api import cached_property
 
-from .ge_erd_entity import GeErdEntity, compound_state_field
 from ...protocols import ApplianceApiProtocol
+from .ge_erd_entity import GeErdEntity, compound_state_field
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -230,7 +230,4 @@ class GeErdSensor(GeErdEntity, SensorEntity):
 
     async def set_value(self, value: object) -> None:
         """Sets the ERD value, assumes that the data type is correct"""
-        try:
-            await self.appliance.async_set_erd_value(self.erd_code, value) 
-        except:
-            _LOGGER.warning(f"Could not set {self.name} to {value}")
+        await self._async_set_erd_value(self.erd_code, value)
