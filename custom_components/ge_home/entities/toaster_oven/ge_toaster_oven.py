@@ -41,7 +41,7 @@ class GeToasterOven(GeAbstractWaterHeater):
 
     @cached_property
     def name(self) -> str | None:
-        return f"{self.entity_identifier} Toaster Oven"
+        return self._format_name("Toaster Oven")
 
     @property
     def icon(self) -> str | None:

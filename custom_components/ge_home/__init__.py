@@ -12,7 +12,9 @@ import probatio as vol
 
 from .const import (
     CONF_DEVICE_IDENTIFIER,
+    CONF_USE_LEGACY_NAMING,
     DEFAULT_DEVICE_IDENTIFIER_EXISTING,
+    DEFAULT_USE_LEGACY_NAMING_EXISTING,
     DOMAIN,
 )
 from .exceptions import HaAuthError, HaCannotConnect
@@ -95,6 +97,24 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
         )
 
         _LOGGER.info(f"GE Home: Migration of entry {config_entry.entry_id} to v4 successful")
+        old_version = 4
+
+    # --- Migrate any version 4 to 5
+    if old_version == 4:
+        _LOGGER.debug(f"GE Home: Migrating entry {config_entry.entry_id} from v{old_version} to v5")
+
+        # Preserve historical entity-identifier prefix naming for existing
+        # installs so upgrades do not alter un-renamed entity display names.
+        options = dict(config_entry.options)
+        options.setdefault(CONF_USE_LEGACY_NAMING, DEFAULT_USE_LEGACY_NAMING_EXISTING)
+
+        hass.config_entries.async_update_entry(
+            config_entry,
+            options=options,
+            version=5,
+        )
+
+        _LOGGER.info(f"GE Home: Migration of entry {config_entry.entry_id} to v5 successful")
 
     return True
 

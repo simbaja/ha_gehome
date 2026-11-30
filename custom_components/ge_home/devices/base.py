@@ -145,6 +145,11 @@ class ApplianceApi:
             return self.mac_or_serial
         return self.serial_or_mac
 
+    @property
+    def use_legacy_naming(self) -> bool:
+        """Return True if entity names should use the legacy device identifier prefix."""
+        return self.coordinator.use_legacy_naming
+
     @cached_property
     def brand_id(self) -> ErdBrand:
         """Resolve the appliance brand, inferring from the model number when

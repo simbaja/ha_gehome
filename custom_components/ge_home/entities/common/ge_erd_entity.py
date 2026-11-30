@@ -79,7 +79,7 @@ class GeErdEntity(GeEntity):
             erd_string = self._erd_override
 
         erd_title = " ".join(erd_string.split("_")).title()
-        return f"{self.entity_identifier} {erd_title}"
+        return self._format_name(erd_title)
 
     @cached_property
     def unique_id(self) -> str | None:

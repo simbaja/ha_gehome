@@ -37,7 +37,7 @@ class GeAbstractWaterHeater(GeEntity, WaterHeaterEntity, metaclass=abc.ABCMeta):
 
     @cached_property
     def name(self) -> str | None:
-        return f"{self.entity_identifier} {self.heater_type.title()}"
+        return self._format_name(self.heater_type.title())
 
     @cached_property
     def native_temperature_unit(self):

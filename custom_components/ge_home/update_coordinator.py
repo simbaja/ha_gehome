@@ -122,6 +122,15 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         return self._config_entry.options.get(CONF_PREFERRED_OVEN_MODE) or None
 
     @property
+    def use_legacy_naming(self) -> bool:
+        """Return True if entity names should use the legacy device identifier prefix."""
+        return bool(
+            self._config_entry.options.get(
+                CONF_USE_LEGACY_NAMING, DEFAULT_USE_LEGACY_NAMING_NEW
+            )
+        )
+
+    @property
     def initialized(self) -> bool:
         return self._init_done 
 

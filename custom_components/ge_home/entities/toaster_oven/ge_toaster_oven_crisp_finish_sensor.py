@@ -28,7 +28,7 @@ class GeToasterOvenCrispFinishSensor(GeErdBinarySensor):
 
     @cached_property
     def name(self) -> str | None:
-        return f"{self.entity_identifier} Toaster Oven Crisp Finish"
+        return self._format_name("Toaster Oven Crisp Finish")
 
     @property
     def is_on(self) -> bool | None:  # type: ignore

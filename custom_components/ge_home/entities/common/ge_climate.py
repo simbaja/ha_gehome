@@ -64,7 +64,7 @@ class GeClimate(GeEntity, ClimateEntity):
 
     @cached_property
     def name(self) -> str | None:
-        return f"{self.entity_identifier} Climate"
+        return self._format_name("Climate")
 
     @property
     def icon(self) ->str | None: # type: ignore

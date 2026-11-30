@@ -29,7 +29,7 @@ class GeKCupSwitch(GeEntity, SwitchEntity):
     @cached_property
     def name(self) -> str | None:
         # Set the friendly name to match other switches using the device's unique ID
-        return f"{self.entity_identifier} K-Cup Hot Water"
+        return self._format_name("K-Cup Hot Water")
 
     @property
     def icon(self) -> str | None: # type: ignore

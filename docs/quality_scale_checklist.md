@@ -41,7 +41,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 * [-] **`docs-triggers`**: N/A — No custom automation triggers provided.
 * [x] **`entity-event-setup`**: `GeEntity` tracks lifecycle via `async_added_to_hass` / `async_will_remove_from_hass` and coordinator signals.
 * [x] **`entity-unique-id`**: `GeErdEntity` and entity subclasses define `unique_id`.
-* [ ] **`has-entity-name`**: Entities currently construct full names manually (`f"{self.entity_identifier} {erd_title}"`) instead of `_attr_has_entity_name = True`.
+* [~] **`has-entity-name`**: `GeEntity` enables `has_entity_name = True` (via `CONF_USE_LEGACY_NAMING = False`) for new installs and opt-in users; existing installs preserve `CONF_USE_LEGACY_NAMING = True` via v4 → v5 migration so un-renamed entity names do not change unexpectedly.
 * [x] **`runtime-data`**: Uses `ConfigEntry.runtime_data` (`GeHomeConfigEntry = ConfigEntry[GeHomeUpdateCoordinator]`) across `__init__.py` and all platforms.
 * [x] **`test-before-configure`**: `config_flow.py` validates credentials/MFA with `GeSmartHqLogin` before creating the entry.
 * [x] **`test-before-setup`**: `async_setup_entry` raises `ConfigEntryNotReady` on `HaCannotConnect` and `ConfigEntryAuthFailed` on `HaAuthError`.

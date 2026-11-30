@@ -24,7 +24,7 @@ class GeWasherCycleButton(GeErdButton):
     @cached_property
     def name(self) -> str:
         """Return the name of the button."""
-        return f"{self.entity_identifier} Start Cycle"
+        return self._format_name("Start Cycle")
 
     @property
     def icon(self):
