@@ -4,6 +4,8 @@
 ## 2026.11.0
 
 - Feature: Added configurable native Home Assistant entity naming (`has_entity_name`) via `use_legacy_naming` option (defaults to off for new installs, on for existing installs) [#452]
+- Feature: Added Home Assistant diagnostics (config-entry and device) with secret/token redaction and partial MAC/serial masking
+- Feature: Added integration reconfiguration flow (`reconfigure`) and repair issues for SmartHQ authentication and terms-of-service errors
 - Feature: Expanded espresso maker support (brewing/emptying status, problem sensors, last brew details, water hardness, standby/steam durations, and per-drink parameters) [#438] (#565)
 - Feature: Added Café Speciality Grind & Brew coffee maker support [#251, #445] (#572) and coffee maker descale remaining cycles sensor [#547]
 - Feature: Added independent oven light entities and preferred oven cooking mode ordering (#564)
@@ -12,7 +14,8 @@
 - Feature: Added Dryer Wrinkle Care button [#563] (#569), Washer Smart Dispense dosage select (#581), and POE water filter Return to Remote Mode button (#573)
 - Feature: Added Split AC self-clean controls and alert sensors [#548, #470], dishwasher leak detection [#535], and dual dishwasher error/DishDrawer run state sensors (#575)
 - Change: Migrated climate and water heater entities to `native_*` temperature properties and removed deprecated `CONNECTION_CLASS` from config flow (#576)
-- Change: Added `protocols` layer, enforced strict Pyright typing with Python 3.14+ annotations, and expanded offline unit tests
+- Change: Added `protocols` layer, Ruff/Pyrefly/strict Pyright checks, and expanded offline unit tests
+- Change: Added Silver/Gold quality-scale improvements (`PARALLEL_UPDATES`, single-shot offline/recovery logging, `HomeAssistantError`/`ServiceValidationError` action handling, validated `DeviceInfo` serials, and disabled-by-default metadata/legacy oven light selects)
 - Bugfix: Fixed MFA config and re-auth flows (isolated login cookies, re-auth form handling, and failure logging) [#561] (#574)
 - Bugfix: Fixed `_async_remove_stale_devices` to only inspect this config entry's devices and avoid deprecated `device_registry.devices` usage [#568, #558] (#579)
 - Bugfix: Fixed oven Warm mode to send 170°F when switching to Warm (#562)
