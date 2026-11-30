@@ -19,7 +19,7 @@ class GeOvenLight(GeErdLight):
 
     @cached_property
     def name(self) -> str | None:
-        return f"{self.entity_identifier} Oven Light"
+        return self._format_name("Oven Light")
 
     @cached_property
     def unique_id(self) -> str:

@@ -22,7 +22,7 @@ class GeHoodFan(GeErdFan):
 
     @cached_property
     def name(self) -> str | None:
-        return f"{self.entity_identifier} Hood Fan"
+        return self._format_name("Hood Fan")
 
     @cached_property
     def unique_id(self) -> str | None:

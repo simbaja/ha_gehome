@@ -22,7 +22,7 @@ class GeToasterOvenLight(GeErdLight):
 
     @cached_property
     def name(self) -> str | None:
-        return f"{self.entity_identifier} Toaster Oven Light"
+        return self._format_name("Toaster Oven Light")
 
     @cached_property
     def unique_id(self) -> str | None:

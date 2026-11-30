@@ -27,3 +27,8 @@ class GeCoordinatorProtocol(Protocol):
     def preferred_oven_mode(self) -> str | None:
         """Return the configured preferred oven cooking mode, if any."""
         ...
+
+    @property
+    def use_legacy_naming(self) -> bool:
+        """Return True if entity names should include the legacy device identifier prefix."""
+        ...

@@ -50,7 +50,7 @@ class GeAdvantium(GeAbstractWaterHeater):
 
     @cached_property
     def name(self) -> str | None:
-        return f"{self.entity_identifier} Advantium"
+        return self._format_name("Advantium")
 
     @property
     def personality(self) -> ErdPersonality | None:

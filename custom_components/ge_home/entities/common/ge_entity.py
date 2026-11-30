@@ -52,8 +52,19 @@ class GeEntity:
         return self.api.entity_identifier
 
     @cached_property
+    def has_entity_name(self) -> bool:  # type: ignore[override]
+        """Return True when using HA native device-relative entity naming."""
+        return not self.api.use_legacy_naming
+
+    @cached_property
     def name(self) -> str | None:
         raise NotImplementedError
+
+    def _format_name(self, short_name: str) -> str:
+        """Format an entity name according to the configured naming mode."""
+        if self.api.use_legacy_naming:
+            return f"{self.entity_identifier} {short_name}"
+        return short_name
 
     @property
     def icon(self) ->str | None: # type: ignore

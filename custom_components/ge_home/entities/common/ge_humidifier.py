@@ -45,7 +45,7 @@ class GeHumidifier(GeEntity, HumidifierEntity, metaclass=abc.ABCMeta):
 
     @cached_property
     def name(self) -> str | None:
-        return f"{self.entity_identifier} {self._device_class.title()}"
+        return self._format_name(self._device_class.title())
 
     @property
     def icon(self) ->str | None: # type: ignore

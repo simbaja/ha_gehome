@@ -26,6 +26,7 @@ from custom_components.ge_home.const import (
     CONF_DEVICE_IDENTIFIER,
     CONF_PREFERRED_OVEN_MODE,
     CONF_REFRESH_TOKEN,
+    CONF_USE_LEGACY_NAMING,
     DEVICE_IDENTIFIER_MAC_OR_SERIAL,
     DEVICE_IDENTIFIER_SERIAL_OR_MAC,
 )
@@ -147,6 +148,7 @@ class TestGeHomeConfigFlow(unittest.IsolatedAsyncioTestCase):
             },
             result.get("data"),
         )
+        self.assertEqual({CONF_USE_LEGACY_NAMING: False}, result.get("options"))
 
     async def test_user_step_success_without_refresh_token(self) -> None:
         flow = _new_flow()
@@ -350,6 +352,7 @@ class TestGeHomeOptionsFlow(unittest.IsolatedAsyncioTestCase):
             options={
                 CONF_DEVICE_IDENTIFIER: DEVICE_IDENTIFIER_SERIAL_OR_MAC,
                 CONF_PREFERRED_OVEN_MODE: "",
+                CONF_USE_LEGACY_NAMING: True,
             }
         )
         with patch.object(
@@ -362,6 +365,7 @@ class TestGeHomeOptionsFlow(unittest.IsolatedAsyncioTestCase):
             submitted = {
                 CONF_DEVICE_IDENTIFIER: DEVICE_IDENTIFIER_MAC_OR_SERIAL,
                 CONF_PREFERRED_OVEN_MODE: "Bake",
+                CONF_USE_LEGACY_NAMING: False,
             }
             done = await options_flow.async_step_init(submitted)
             self.assertEqual(FlowResultType.CREATE_ENTRY, done.get("type"))

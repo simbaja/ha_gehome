@@ -51,6 +51,11 @@ class ApplianceApiProtocol(Protocol):
         ...
 
     @property
+    def use_legacy_naming(self) -> bool:
+        """Return True if entity names should include the legacy device identifier prefix."""
+        ...
+
+    @property
     def is_fisher_paykel(self) -> bool:
         """Return True if this appliance is Fisher & Paykel branded."""
         ...

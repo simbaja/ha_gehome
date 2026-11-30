@@ -27,9 +27,11 @@ from .const import (
     CONFIG_FLOW_VERSION,
     CONF_REFRESH_TOKEN,
     CONF_DEVICE_IDENTIFIER,
+    CONF_USE_LEGACY_NAMING,
     DEVICE_IDENTIFIER_SERIAL_OR_MAC,
     DEVICE_IDENTIFIER_MAC_OR_SERIAL,
     DEFAULT_DEVICE_IDENTIFIER_EXISTING,
+    DEFAULT_USE_LEGACY_NAMING_NEW,
     CONF_PREFERRED_OVEN_MODE,
 )
 from .exceptions import HaAuthError
@@ -269,7 +271,11 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self.hass.config_entries.async_reload(self._reauth_entry.entry_id))
             return self.async_abort(reason="reauth_successful")
 
-        return self.async_create_entry(title=self._pending[CONF_USERNAME], data=data)
+        return self.async_create_entry(
+            title=self._pending[CONF_USERNAME],
+            data=data,
+            options={CONF_USE_LEGACY_NAMING: DEFAULT_USE_LEGACY_NAMING_NEW},
+        )
 
     # endregion
 
@@ -287,6 +293,9 @@ class GeHomeOptionsFlow(config_entries.OptionsFlow):
         )
         preferred_oven_mode = self.config_entry.options.get(
             CONF_PREFERRED_OVEN_MODE, ""
+        )
+        use_legacy_naming = self.config_entry.options.get(
+            CONF_USE_LEGACY_NAMING, DEFAULT_USE_LEGACY_NAMING_NEW
         )
         from .entities.oven.const import COOK_MODE_OP_MAP, OP_MODE_OFF
 
@@ -312,6 +321,9 @@ class GeHomeOptionsFlow(config_entries.OptionsFlow):
                 vol.Required(
                     CONF_PREFERRED_OVEN_MODE, default=preferred_oven_mode
                 ): vol.In(preferred_mode_options),
+                vol.Required(
+                    CONF_USE_LEGACY_NAMING, default=use_legacy_naming
+                ): bool,
             }
         )
 

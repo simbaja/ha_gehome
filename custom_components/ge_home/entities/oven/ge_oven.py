@@ -43,7 +43,7 @@ class GeOven(GeAbstractWaterHeater):
         else:
             oven_title = "Oven"
 
-        return f"{self.entity_identifier} {oven_title}"
+        return self._format_name(oven_title)
 
     @property
     def icon(self) -> str | None:
