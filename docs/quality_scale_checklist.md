@@ -20,7 +20,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 | **Bronze** | Partial | `has-entity-name` |
 | **Silver** | Partial | `action-exceptions`, `log-when-unavailable`, `parallel-updates`, `test-coverage` (>95%) |
 | **Gold** | Partial | `diagnostics`, `entity-translations`, `icon-translations`, `reconfigure-flow`, `repair-issues` |
-| **Platinum** | Partial | `inject-websession` (`config_flow.py` shared session audit) |
+| **Platinum** | Complete | None |
 
 ---
 
@@ -90,7 +90,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 ## 4. Platinum Tier (Strict Engineering)
 
 * [x] **`async-dependency`**: `gehomesdk` is `asyncio`-native.
-* [~] **`inject-websession`**: `update_coordinator.py` injects `async_get_clientsession(hass)`; `config_flow.py` currently uses `async_create_clientsession` for login—audit whether shared `async_get_clientsession` can be used everywhere.
+* [x] **`inject-websession`**: `update_coordinator.py` injects `async_get_clientsession(hass)`; `config_flow.py` intentionally uses `async_create_clientsession(self.hass)` for its isolated multi-step OAuth2/MFA login flow to avoid auth/cookie conflicts (verified as the only `async_create_clientsession` call in the integration).
 * [x] **`strict-typing`**:
   * `ha_gehome`: `pyrightconfig.json` and `.vscode/settings.json` enforce `typeCheckingMode: "strict"` with 0 Pyright errors, 0 warnings, and Python 3.14+ native typing across the integration.
   * `gehomesdk`: PEP 561 `py.typed` marker added and packaged (`setup.py` / `MANIFEST.in`); public re-exports and strict typing pass with 0 Pyright errors.
