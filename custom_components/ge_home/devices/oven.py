@@ -1,19 +1,18 @@
 import logging
-from typing import List
 
-from homeassistant.const import EntityCategory, UnitOfTemperature
-from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.helpers.entity import Entity
 from gehomesdk import (
-    ErdCode,
     ErdApplianceType,
-    OvenConfiguration,
+    ErdCode,
+    ErdDataType,
+    ErdOvenCookMode,
     ErdOvenLightLevel,
     ErdOvenLightLevelAvailability,
     ErdOvenWarmingState,
-    ErdOvenCookMode,
-    ErdDataType,
+    OvenConfiguration,
 )
+from homeassistant.components.sensor import SensorDeviceClass
+from homeassistant.const import EntityCategory, UnitOfTemperature
+from homeassistant.helpers.entity import Entity
 
 from .base import ApplianceApi
 from .cooktop import build_cooktop_entities
@@ -47,7 +46,7 @@ class OvenApi(ApplianceApi):
 
     APPLIANCE_TYPE = ErdApplianceType.OVEN
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
         oven_config: OvenConfiguration | None = self.try_get_erd_value(
             ErdCode.OVEN_CONFIGURATION
@@ -108,7 +107,7 @@ class OvenApi(ApplianceApi):
         )
 
         _LOGGER.debug(f"Oven Config: {oven_config}")
-        oven_entities = []
+        oven_entities: list[Entity] = []
 
         if has_lower_oven:
             oven_entities.extend(
@@ -351,9 +350,9 @@ class OvenApi(ApplianceApi):
 
         return base_entities + oven_entities + setting_entities + cooktop_entities
 
-    def _build_cavity_diagnostics(self, oven_select: str, make_single: bool) -> List[Entity]:
+    def _build_cavity_diagnostics(self, oven_select: str, make_single: bool) -> list[Entity]:
         """Sensors for ERDs reported per cavity (delay time, elapsed time, probe present)."""
-        entities: List[Entity] = []
+        entities: list[Entity] = []
 
         delay_erd = ErdCode[f"{oven_select}_DELAY_TIME_REMAINING"]
         if self.has_erd_code(delay_erd):
@@ -392,9 +391,9 @@ class OvenApi(ApplianceApi):
 
         return entities
 
-    def _build_setting_entities(self) -> List[Entity]:
+    def _build_setting_entities(self) -> list[Entity]:
         """Appliance-level configuration ERDs (control lock, tones, clock, mode limits)."""
-        entities: List[Entity] = []
+        entities: list[Entity] = []
 
         if self.has_erd_code(ErdCode.USER_INTERFACE_LOCKED):
             entities.append(

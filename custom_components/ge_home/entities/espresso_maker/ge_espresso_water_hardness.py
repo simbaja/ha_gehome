@@ -1,5 +1,5 @@
 import logging
-from typing import List, Any, Optional
+from typing import Any
 
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdEspressoWaterHardness
@@ -10,7 +10,7 @@ _LOGGER = logging.getLogger(__name__)
 
 class GeEspressoWaterHardnessOptionsConverter(OptionsConverter):
     @property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         return [
             s
             for i in ErdEspressoWaterHardness
@@ -21,7 +21,7 @@ class GeEspressoWaterHardnessOptionsConverter(OptionsConverter):
     def from_option_string(self, value: str) -> Any:
         return ErdEspressoWaterHardness[value.upper().replace(" ", "_")]
 
-    def to_option_string(self, value: ErdEspressoWaterHardness) -> Optional[str]:
+    def to_option_string(self, value: ErdEspressoWaterHardness) -> str | None:
         if value == ErdEspressoWaterHardness.UNKNOWN:
             return None
         return value.stringify()

@@ -1,5 +1,3 @@
-from typing import Optional
-
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCodeType, ErdDataType, ErdAcFanSetting
@@ -13,12 +11,12 @@ class GeDehumidifierFanSpeedSensor(GeErdSensor):
         self, 
         api: ApplianceApiProtocol, 
         erd_code: ErdCodeType, 
-        erd_override: Optional[str] = None, 
-        icon_override: Optional[str] = None, 
-        device_class_override: Optional[SensorDeviceClass] = None,
-        state_class_override: Optional[SensorStateClass] = None,
-        uom_override: Optional[str] = None,
-        data_type_override: Optional[ErdDataType] = None
+        erd_override: str | None = None, 
+        icon_override: str | None = None, 
+        device_class_override: SensorDeviceClass | None = None,
+        state_class_override: SensorStateClass | None = None,
+        uom_override: str | None = None,
+        data_type_override: ErdDataType | None = None
     ):
     
         super().__init__(

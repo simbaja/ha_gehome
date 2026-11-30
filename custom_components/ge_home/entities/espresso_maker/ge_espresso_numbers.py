@@ -1,6 +1,5 @@
 import logging
 from propcache.api import cached_property
-from typing import Optional
 
 from homeassistant.components.number import NumberDeviceClass, NumberMode
 from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime, UnitOfVolume
@@ -19,13 +18,13 @@ class GeEspressoRangeNumber(GeErdNumber):
         api: ApplianceApiProtocol,
         erd_code: ErdCodeType,
         requested_erd_code: ErdCodeType,
-        erd_override: Optional[str] = None,
-        icon_override: Optional[str] = None,
-        device_class_override: Optional[str] = None,
-        uom_override: Optional[str] = None,
+        erd_override: str | None = None,
+        icon_override: str | None = None,
+        device_class_override: str | None = None,
+        uom_override: str | None = None,
         scale: float = 1,
         step_value: float = 1,
-        entity_category: Optional[EntityCategory] = EntityCategory.CONFIG
+        entity_category: EntityCategory | None = EntityCategory.CONFIG
     ):
         super().__init__(
             api,
@@ -42,7 +41,7 @@ class GeEspressoRangeNumber(GeErdNumber):
         self._scale = scale
 
     @property
-    def _range(self) -> Optional[ErdEspressoRange]:
+    def _range(self) -> ErdEspressoRange | None:
         return self.api.try_get_erd_value(self.erd_code)
 
     @property
@@ -95,21 +94,21 @@ class GeEspressoDrinkNumber(GeErdNumber):
     @staticmethod
     def has_range(api: ApplianceApiProtocol, erd_code: ErdCodeType, field: str) -> bool:
         """Drinks report min == max for fields they don't use (e.g. hot water has no grind)"""
-        value: Optional[ErdEspressoDrinkParameters] = api.try_get_erd_value(erd_code)
+        value: ErdEspressoDrinkParameters | None = api.try_get_erd_value(erd_code)
         if value is None:
             return True
         return getattr(value, f"min_{field}") != getattr(value, f"max_{field}")
 
     @cached_property
-    def unique_id(self) -> Optional[str]:
+    def unique_id(self) -> str | None:
         return f"{super().unique_id}_{self._field}"
 
     @cached_property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         return f"{super().name} {self._field.replace('_', ' ').title()}"
 
     @property
-    def _parameters(self) -> Optional[ErdEspressoDrinkParameters]:
+    def _parameters(self) -> ErdEspressoDrinkParameters | None:
         return self.api.try_get_erd_value(self.erd_code)
 
     @property

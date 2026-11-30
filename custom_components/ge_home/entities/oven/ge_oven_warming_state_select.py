@@ -1,5 +1,5 @@
 import logging
-from typing import List, Any, Optional
+from typing import Any
 
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCodeType, ErdOvenWarmingState
@@ -10,7 +10,7 @@ _LOGGER = logging.getLogger(__name__)
 
 class OvenWarmingStateOptionsConverter(OptionsConverter):       
     @property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         return [i.stringify() for i in ErdOvenWarmingState]
     def from_option_string(self, value: str) -> Any:
         try:
@@ -18,7 +18,7 @@ class OvenWarmingStateOptionsConverter(OptionsConverter):
         except:
             _LOGGER.warning(f"Could not set Oven warming state to {value.upper()}")
             return ErdOvenWarmingState.OFF
-    def to_option_string(self, value: ErdOvenWarmingState | None) -> Optional[str]:
+    def to_option_string(self, value: ErdOvenWarmingState | None) -> str | None:
         try:
             if value is not None:
                 return value.stringify()
@@ -28,7 +28,7 @@ class OvenWarmingStateOptionsConverter(OptionsConverter):
 
 class GeOvenWarmingStateSelect(GeErdSelect):
 
-    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, erd_override: Optional[str] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, erd_override: str | None = None):
         #check to see if we have a status
         value: ErdOvenWarmingState | None = api.try_get_erd_value(erd_code)
         self._has_status = value is not None and value != ErdOvenWarmingState.NOT_AVAILABLE

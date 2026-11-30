@@ -1,4 +1,3 @@
-from typing import Optional
 from gehomesdk import ErdCodeType
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect
@@ -9,7 +8,7 @@ class GeHoodFanSpeedSelect(GeErdSelect):
             self,
             api: ApplianceApiProtocol,
             erd_code: ErdCodeType,
-            control_erd_code: Optional[ErdCodeType] = None,
+            control_erd_code: ErdCodeType | None = None,
             enabled_default: bool = True
         ):
         self._availability, converter = detect_hood_fan_speed(api)

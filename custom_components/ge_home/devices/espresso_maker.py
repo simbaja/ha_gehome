@@ -1,16 +1,17 @@
 import logging
-from typing import List
 
-from homeassistant.const import EntityCategory, UnitOfMass, UnitOfTemperature, UnitOfTime, UnitOfVolume
+from gehomesdk import ErdApplianceType, ErdCode, ErdDataType
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.number import NumberDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.helpers.entity import Entity
-from gehomesdk import (
-    ErdCode,
-    ErdApplianceType,
-    ErdDataType
+from homeassistant.const import (
+    EntityCategory,
+    UnitOfMass,
+    UnitOfTemperature,
+    UnitOfTime,
+    UnitOfVolume,
 )
+from homeassistant.helpers.entity import Entity
 
 from .base import ApplianceApi
 from ..entities import (
@@ -42,10 +43,10 @@ class EspressoMakerApi(ApplianceApi):
     """API class for Espresso Maker objects"""
     APPLIANCE_TYPE = ErdApplianceType.ESPRESSO_MAKER
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
-        em_entities = [
+        em_entities: list[Entity] = [
             GeErdBinarySensor(self, ErdCode.CCM_IS_DESCALING, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdButton(self, ErdCode.CCM_CANCEL_DESCALING, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdButton(self, ErdCode.CCM_START_DESCALING, entity_category=EntityCategory.DIAGNOSTIC),

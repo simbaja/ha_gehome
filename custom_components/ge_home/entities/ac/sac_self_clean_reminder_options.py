@@ -1,5 +1,5 @@
 import logging
-from typing import Any, List, Optional
+from typing import Any
 
 from gehomesdk.erd.values.ac import ErdSacSelfCleanReminderDuration
 
@@ -10,7 +10,7 @@ _LOGGER = logging.getLogger(__name__)
 
 class SacSelfCleanReminderOptionsConverter(OptionsConverter):
     @property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         return [
             i.stringify()
             for i in ErdSacSelfCleanReminderDuration
@@ -24,7 +24,7 @@ class SacSelfCleanReminderOptionsConverter(OptionsConverter):
             _LOGGER.warning("Could not set self-clean reminder duration to %s", value)
             return ErdSacSelfCleanReminderDuration.HOURS_500
 
-    def to_option_string(self, value: ErdSacSelfCleanReminderDuration) -> Optional[str]:
+    def to_option_string(self, value: ErdSacSelfCleanReminderDuration) -> str | None:
         if value == ErdSacSelfCleanReminderDuration.UNKNOWN:
             return None
         return value.stringify()

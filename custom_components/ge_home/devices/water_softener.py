@@ -1,5 +1,4 @@
 import logging
-from typing import List
 
 from homeassistant.const import EntityCategory
 from homeassistant.components.sensor import SensorDeviceClass
@@ -23,7 +22,7 @@ class WaterSoftenerApi(ApplianceApi):
 
     APPLIANCE_TYPE = ErdApplianceType.WATER_SOFTENER
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
         ws_entities = [

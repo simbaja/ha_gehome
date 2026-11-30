@@ -1,5 +1,4 @@
 import logging
-from typing import List
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass
@@ -24,7 +23,7 @@ class WaterFilterApi(ApplianceApi):
 
     APPLIANCE_TYPE = ErdApplianceType.POE_WATER_FILTER
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
         wf_entities = [

@@ -1,5 +1,5 @@
 import logging
-from typing import Any, Optional
+from typing import Any
 
 from gehomesdk import ErdCodeType
 from homeassistant.components.light import (
@@ -28,7 +28,7 @@ def to_hass_level(level: int) -> int:
 class GeErdLight(GeErdEntity, LightEntity):
     """Lights for ERD codes."""
 
-    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, erd_override: Optional[str] = None, color_mode: ColorMode = ColorMode.BRIGHTNESS, entity_category: Optional[EntityCategory] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, erd_override: str | None = None, color_mode: ColorMode = ColorMode.BRIGHTNESS, entity_category: EntityCategory | None = None):
         super().__init__(api, erd_code, erd_override, entity_category=entity_category)
         self._color_mode = color_mode
 

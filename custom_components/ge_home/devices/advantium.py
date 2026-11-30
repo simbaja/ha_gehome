@@ -1,5 +1,4 @@
 import logging
-from typing import List
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
@@ -24,7 +23,7 @@ class AdvantiumApi(ApplianceApi):
 
         return 'Appliance=' + str(appVer or 'Unknown') + '/Wifi=' + str(wifiVer or 'Unknown')
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
         advantium_entities = [

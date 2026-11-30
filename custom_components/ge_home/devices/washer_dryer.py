@@ -1,9 +1,8 @@
 import logging
-from typing import List
 
+from gehomesdk import ErdApplianceType, ErdCode
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
-from gehomesdk import ErdCode, ErdApplianceType
 
 from .washer import WasherApi
 from .dryer import DryerApi
@@ -16,7 +15,7 @@ class WasherDryerApi(WasherApi, DryerApi):
     """API class for washer/dryer objects"""
     APPLIANCE_TYPE = ErdApplianceType.COMBINATION_WASHER_DRYER
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = self.get_base_entities()
         
         common_entities = [

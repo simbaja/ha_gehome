@@ -1,4 +1,4 @@
-from typing import Any, Optional, cast
+from typing import Any, cast
 
 from gehomesdk import ErdCodeType, ErdDataType
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
@@ -17,15 +17,15 @@ class GeErdPropertySensor(GeErdSensor):
         api: ApplianceApiProtocol, 
         erd_code: ErdCodeType, 
         erd_property: str, 
-        erd_override: Optional[str] = None, 
-        icon_override: Optional[str] = None, 
-        device_class_override: Optional[SensorDeviceClass] = None, 
-        state_class_override: Optional[SensorStateClass] = None, 
-        uom_override: Optional[str] = None, 
-        data_type_override: Optional[ErdDataType] = None,
-        entity_category: Optional[EntityCategory] = None,
-        suggested_uom: Optional[str] = None,
-        suggested_precision: Optional[int] = None
+        erd_override: str | None = None, 
+        icon_override: str | None = None, 
+        device_class_override: SensorDeviceClass | None = None, 
+        state_class_override: SensorStateClass | None = None, 
+        uom_override: str | None = None, 
+        data_type_override: ErdDataType | None = None,
+        entity_category: EntityCategory | None = None,
+        suggested_uom: str | None = None,
+        suggested_precision: int | None = None
     ):
         super().__init__(
             api, 
@@ -44,11 +44,11 @@ class GeErdPropertySensor(GeErdSensor):
         self._erd_property_cleansed = erd_property.replace(".","_").replace("[","_").replace("]","_")
 
     @cached_property
-    def unique_id(self) -> Optional[str]:
+    def unique_id(self) -> str | None:
         return f"{super().unique_id}_{self._erd_property_cleansed}"
 
     @cached_property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         base_string = super().name
         property_name = self._erd_property_cleansed.replace("_", " ").title()
         return f"{base_string} {property_name}"

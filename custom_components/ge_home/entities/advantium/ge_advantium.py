@@ -1,9 +1,9 @@
 """GE Home Sensor Entities - Advantium"""
 import logging
-from propcache.api import cached_property
-from typing import Any, List, Mapping, Optional, cast
+from typing import Any, Mapping, cast
 from random import randrange
 
+from propcache.api import cached_property
 from homeassistant.const import ATTR_TEMPERATURE
 from gehomesdk import (
     ErdCode,
@@ -34,7 +34,7 @@ class GeAdvantium(GeAbstractWaterHeater):
         self._current_operation_mode = None
 
     @property
-    def icon(self) -> Optional[str]:
+    def icon(self) -> str | None:
         return "mdi:microwave"        
 
     @property
@@ -49,11 +49,11 @@ class GeAdvantium(GeAbstractWaterHeater):
         return f"{DOMAIN}_{self.entity_identifier}"
 
     @cached_property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         return f"{self.entity_identifier} Advantium"
 
     @property
-    def personality(self) -> Optional[ErdPersonality]:
+    def personality(self) -> ErdPersonality | None:
         try:
             return self.appliance.get_erd_value(ErdCode.PERSONALITY)
         except:
@@ -70,7 +70,7 @@ class GeAdvantium(GeAbstractWaterHeater):
         return self.appliance.get_erd_value(ErdCode.UPPER_OVEN_DISPLAY_TEMPERATURE)
 
     @property
-    def current_operation(self) -> Optional[str]: # type: ignore
+    def current_operation(self) -> str | None: # type: ignore
         if self.current_operation_mode is None:
             return None
         
@@ -80,7 +80,7 @@ class GeAdvantium(GeAbstractWaterHeater):
             return None
 
     @cached_property
-    def operation_list(self) -> List[str]:
+    def operation_list(self) -> list[str]:
         invalid: list[AdvantiumCookMode] = []
         if not self._remote_config.broil_enable:
             invalid.append(AdvantiumCookMode.BROIL)
@@ -113,7 +113,7 @@ class GeAdvantium(GeAbstractWaterHeater):
         return self._current_operation_mode
 
     @property
-    def current_operation_setting(self) -> Optional[AdvantiumCookSetting]:
+    def current_operation_setting(self) -> AdvantiumCookSetting | None:
         if self.current_operation_mode is None:
             return None
         try:
@@ -295,7 +295,7 @@ class GeAdvantium(GeAbstractWaterHeater):
         _LOGGER.debug("Operation mode is set to %s", self._current_operation_mode)
         return
 
-    def _convert_target_temperature(self, temp_120v: Optional[int], temp_240v: Optional[int]):
+    def _convert_target_temperature(self, temp_120v: int | None, temp_240v: int | None):
         unit_type = self.personality        
         target_temp_f = temp_240v if unit_type in [ErdPersonality.PERSONALITY_240V_MONOGRAM, ErdPersonality.PERSONALITY_240V_CAFE, ErdPersonality.PERSONALITY_240V_STANDALONE_CAFE] else temp_120v
         return target_temp_f

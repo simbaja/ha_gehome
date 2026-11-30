@@ -1,5 +1,5 @@
 import logging
-from typing import Any, List, Optional
+from typing import Any
 
 from homeassistant.components.climate.const import HVACMode
 from gehomesdk import ErdAcOperationMode
@@ -12,7 +12,7 @@ _LOGGER = logging.getLogger(__name__)
 
 class BiacHvacModeOptionsConverter(OptionsConverter):
     @property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         return [HVACMode.AUTO, HVACMode.COOL, HVACMode.FAN_ONLY]
     
     def from_option_string(self, value: str) -> Any:
@@ -28,7 +28,7 @@ class BiacHvacModeOptionsConverter(OptionsConverter):
             _LOGGER.warning(f"Could not set HVAC mode to {value.upper()}")
             return ErdAcOperationMode.COOL
     
-    def to_option_string(self, value: Any) -> Optional[str]:
+    def to_option_string(self, value: Any) -> str | None:
         mapped = {
                 ErdAcOperationMode.ENERGY_SAVER: HVACMode.AUTO,
                 ErdAcOperationMode.AUTO: HVACMode.AUTO,

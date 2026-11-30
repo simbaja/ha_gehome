@@ -1,7 +1,7 @@
 import logging
 from collections.abc import Mapping
 from datetime import timedelta
-from typing import Any, Optional, cast
+from typing import Any, cast
 
 from gehomesdk import ErdCodeClass, ErdCodeType, ErdDataType
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
@@ -20,15 +20,15 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         self, 
         api: ApplianceApiProtocol, 
         erd_code: ErdCodeType, 
-        erd_override: Optional[str] = None, 
-        icon_override: Optional[str] = None, 
-        device_class_override: Optional[SensorDeviceClass] = None,
-        state_class_override: Optional[SensorStateClass] = None,
-        uom_override: Optional[str] = None,
-        data_type_override: Optional[ErdDataType] = None,
-        entity_category: Optional[EntityCategory] = None,
-        suggested_uom: Optional[str] = None,
-        suggested_precision: Optional[int] = None
+        erd_override: str | None = None, 
+        icon_override: str | None = None, 
+        device_class_override: SensorDeviceClass | None = None,
+        state_class_override: SensorStateClass | None = None,
+        uom_override: str | None = None,
+        data_type_override: ErdDataType | None = None,
+        entity_category: EntityCategory | None = None,
+        suggested_uom: str | None = None,
+        suggested_precision: int | None = None
     ):
         super().__init__(api, erd_code, erd_override, icon_override, device_class_override, entity_category)
         self._uom_override = uom_override
@@ -93,19 +93,19 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         }
 
     @cached_property
-    def native_unit_of_measurement(self) -> Optional[str]:
+    def native_unit_of_measurement(self) -> str | None:
         return self._get_uom()
 
     @cached_property
-    def suggested_unit_of_measurement(self) -> Optional[str]:
+    def suggested_unit_of_measurement(self) -> str | None:
         return self._suggested_uom
 
     @cached_property
-    def suggested_display_precision(self) -> Optional[int]:
+    def suggested_display_precision(self) -> int | None:
         return self._suggested_precision
 
     @cached_property
-    def state_class(self) -> Optional[SensorStateClass]:
+    def state_class(self) -> SensorStateClass | None:
         return self._get_state_class()
     
     @cached_property
@@ -129,7 +129,7 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         return self.appliance.get_erd_code_data_type(self.erd_code)
 
     @property
-    def _temp_units(self) -> Optional[str]:
+    def _temp_units(self) -> str | None:
         #based on testing, all API values are in Fahrenheit, so we'll redefine
         #this property to be the configured temperature unit and set the native
         #unit differently
@@ -194,7 +194,7 @@ class GeErdSensor(GeErdEntity, SensorEntity):
             return "s"
         return None
 
-    def _get_device_class(self) -> Optional[str]:
+    def _get_device_class(self) -> str | None:
         if self._device_class_override:
             return self._device_class_override
         if self.erd_code_class in [
@@ -215,7 +215,7 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         
         return None
 
-    def _get_state_class(self) -> Optional[SensorStateClass]:
+    def _get_state_class(self) -> SensorStateClass | None:
         if self._state_class_override:
             return self._state_class_override
 

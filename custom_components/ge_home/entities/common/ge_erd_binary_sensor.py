@@ -1,5 +1,4 @@
 from propcache.api import cached_property
-from typing import Optional
 
 from homeassistant.const import EntityCategory
 from homeassistant.components.binary_sensor import BinarySensorEntity, BinarySensorDeviceClass
@@ -16,11 +15,11 @@ class GeErdBinarySensor(GeErdEntity, BinarySensorEntity):
             self, 
             api: ApplianceApiProtocol, 
             erd_code: ErdCodeType, 
-            erd_override: Optional[str] = None, 
-            icon_on_override: Optional[str] = None, 
-            icon_off_override: Optional[str] = None, 
-            device_class_override: Optional[BinarySensorDeviceClass] = None,
-            entity_category: Optional[EntityCategory] = None
+            erd_override: str | None = None, 
+            icon_on_override: str | None = None, 
+            icon_off_override: str | None = None, 
+            device_class_override: BinarySensorDeviceClass | None = None,
+            entity_category: EntityCategory | None = None
         ):
         super().__init__(api, erd_code, erd_override, icon_on_override, device_class_override, entity_category)
         self._icon_on_override = icon_on_override
@@ -63,7 +62,7 @@ class GeErdBinarySensor(GeErdEntity, BinarySensorEntity):
 
         return super()._get_icon()
 
-    def _get_device_class(self) -> Optional[str]:
+    def _get_device_class(self) -> str | None:
         if self._device_class_override:
             return self._device_class_override
         if self._erd_code_class == ErdCodeClass.DOOR:

@@ -1,5 +1,4 @@
 import logging
-from typing import Optional
 
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdWaterFilterValveState, ErdWaterFilterManualMode
@@ -27,7 +26,7 @@ class GeWaterFilterRemoteModeButton(GeErdButton):
         self._icon_override = icon
 
     @property
-    def unique_id(self) -> Optional[str]:  # type: ignore
+    def unique_id(self) -> str | None:  # type: ignore
         return f"{DOMAIN}_{self.entity_identifier}_wh_filter_remote_mode_manual"
 
     @property

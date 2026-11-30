@@ -1,5 +1,5 @@
 import logging
-from typing import List, Any, Optional
+from typing import Any
 
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdCcmBrewStrength
@@ -16,7 +16,7 @@ class GeCcmBrewStrengthOptionsConverter(OptionsConverter):
         self._default = DEFAULT_BREW_STRENGTH
 
     @property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         return [i.stringify() for i in [ErdCcmBrewStrength.LIGHT, ErdCcmBrewStrength.MEDIUM, ErdCcmBrewStrength.BOLD, ErdCcmBrewStrength.GOLD]]
 
     def from_option_string(self, value: str) -> Any:
@@ -26,7 +26,7 @@ class GeCcmBrewStrengthOptionsConverter(OptionsConverter):
             _LOGGER.warning(f"Could not set brew strength to {value.upper()}")
             return self._default
 
-    def to_option_string(self, value: ErdCcmBrewStrength) -> Optional[str]:
+    def to_option_string(self, value: ErdCcmBrewStrength) -> str | None:
         try:
             return value.stringify()
         except:

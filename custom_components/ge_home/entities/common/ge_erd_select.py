@@ -1,6 +1,4 @@
-
 import logging
-from typing import List, Optional
 
 from gehomesdk import ErdCodeType
 from homeassistant.components.select import SelectEntity
@@ -21,10 +19,10 @@ class GeErdSelect(GeErdEntity, SelectEntity):
             api: ApplianceApiProtocol, 
             erd_code: ErdCodeType, 
             converter: OptionsConverter, 
-            erd_override: Optional[str] = None, 
-            icon_override: Optional[str] = None,
-            control_erd_code: Optional[ErdCodeType] = None,
-            entity_category: Optional[EntityCategory] = None
+            erd_override: str | None = None, 
+            icon_override: str | None = None,
+            control_erd_code: ErdCodeType | None = None,
+            entity_category: EntityCategory | None = None
         ):
         super().__init__(api, erd_code, erd_override=erd_override, icon_override=icon_override, entity_category=entity_category)
         self._converter = converter
@@ -43,7 +41,7 @@ class GeErdSelect(GeErdEntity, SelectEntity):
         return self._converter.to_option_string(self.appliance.get_erd_value(self.erd_code))
 
     @cached_property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         "Return a list of options"
         return self._converter.options
     

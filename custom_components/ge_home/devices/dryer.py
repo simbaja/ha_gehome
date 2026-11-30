@@ -1,9 +1,8 @@
 import logging
-from typing import List
 
+from gehomesdk import ErdApplianceType, ErdCode
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
-from gehomesdk import ErdCode, ErdApplianceType
 
 from .base import ApplianceApi
 from ..entities import GeErdSensor, GeErdBinarySensor, GeDryerCycleButton, GeDryerWrinkleCareButton
@@ -14,10 +13,10 @@ class DryerApi(ApplianceApi):
     """API class for dryer objects"""
     APPLIANCE_TYPE = ErdApplianceType.DRYER
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
-        common_entities = [
+        common_entities: list[Entity] = [
             GeErdSensor(self, ErdCode.LAUNDRY_MACHINE_STATE, icon_override="mdi:tumble-dryer", entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.LAUNDRY_CYCLE, icon_override="mdi:state-machine"),
             GeErdSensor(self, ErdCode.LAUNDRY_SUB_CYCLE, icon_override="mdi:state-machine"),
@@ -41,8 +40,8 @@ class DryerApi(ApplianceApi):
         entities = base_entities + common_entities + dryer_entities
         return entities
 
-    def get_dryer_entities(self):
-        dryer_entities = []
+    def get_dryer_entities(self) -> list[Entity]:
+        dryer_entities: list[Entity] = []
 
         if self.has_erd_code(ErdCode.LAUNDRY_DRYER_DRYNESS_LEVEL):
             dryer_entities.extend([GeErdSensor(self, ErdCode.LAUNDRY_DRYER_DRYNESS_LEVEL, entity_category=EntityCategory.DIAGNOSTIC)])

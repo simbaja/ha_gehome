@@ -1,5 +1,4 @@
 import logging
-from typing import List
 
 from homeassistant.helpers.entity import Entity
 from gehomesdk import (
@@ -30,7 +29,7 @@ class HoodApi(ApplianceApi):
     """API class for Oven Hood objects"""
     APPLIANCE_TYPE = ErdApplianceType.HOOD
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
         #old-style entities
@@ -44,7 +43,7 @@ class HoodApi(ApplianceApi):
         actual_fan_speed: ErdHoodFanSpeed | None = self.try_get_erd_value(ErdCode.HOOD_ACTUAL_FAN_SPEED)
         actual_light_level: ErdHoodLightLevel | None = self.try_get_erd_value(ErdCode.HOOD_ACTUAL_LIGHT_LEVEL)
 
-        hood_entities: List[Entity] = [
+        hood_entities: list[Entity] = [
             #looks like this is always available?
             GeErdSwitch(self, ErdCode.HOOD_DELAY_OFF, bool_converter=ErdOnOffBoolConverter(), icon_on_override="mdi:power-on", icon_off_override="mdi:power-off"),
         ]

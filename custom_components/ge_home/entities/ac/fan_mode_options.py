@@ -1,5 +1,5 @@
 import logging
-from typing import Any, List, Optional
+from typing import Any
 
 from gehomesdk import ErdAcFanSetting
 from ..common import OptionsConverter
@@ -11,7 +11,7 @@ class AcFanModeOptionsConverter(OptionsConverter):
         self._default = default_option
        
     @property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         return [i.stringify() for i in [ErdAcFanSetting.AUTO, ErdAcFanSetting.LOW, ErdAcFanSetting.MED, ErdAcFanSetting.HIGH]]
  
     def from_option_string(self, value: str) -> Any:
@@ -21,7 +21,7 @@ class AcFanModeOptionsConverter(OptionsConverter):
             _LOGGER.warning(f"Could not set fan mode to {value}")
             return self._default
 
-    def to_option_string(self, value: Any) -> Optional[str]:
+    def to_option_string(self, value: Any) -> str | None:
         mapped = {
                 ErdAcFanSetting.AUTO: ErdAcFanSetting.AUTO,
                 ErdAcFanSetting.LOW: ErdAcFanSetting.LOW,
@@ -43,5 +43,5 @@ class AcFanOnlyFanModeOptionsConverter(AcFanModeOptionsConverter):
         super().__init__(ErdAcFanSetting.LOW)
 
     @property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         return [i.stringify() for i in [ErdAcFanSetting.LOW, ErdAcFanSetting.MED, ErdAcFanSetting.HIGH]]

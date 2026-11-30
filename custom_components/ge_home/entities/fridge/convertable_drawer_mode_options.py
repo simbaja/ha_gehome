@@ -1,5 +1,5 @@
 import logging
-from typing import List, Any, Optional
+from typing import Any
 
 from homeassistant.const import UnitOfTemperature
 from homeassistant.util.unit_system import UnitSystem
@@ -27,7 +27,7 @@ class ConvertableDrawerModeOptionsConverter(OptionsConverter):
         self._units = units
 
     @property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         return [
             s
             for i in ErdConvertableDrawerMode
@@ -44,7 +44,7 @@ class ConvertableDrawerModeOptionsConverter(OptionsConverter):
             _LOGGER.warning(f"Could not set drawer mode to {value.upper()}")
             return ErdConvertableDrawerMode.NA
         
-    def to_option_string(self, value: ErdConvertableDrawerMode) -> Optional[str]:
+    def to_option_string(self, value: ErdConvertableDrawerMode | None) -> str | None:
         try:
             if value is not None:
                 v = value.stringify()

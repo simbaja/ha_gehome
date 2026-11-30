@@ -1,6 +1,5 @@
 import logging
 from datetime import timedelta
-from typing import Optional
 
 from homeassistant.components.number import NumberDeviceClass, NumberMode
 from homeassistant.const import EntityCategory, UnitOfTime
@@ -19,11 +18,11 @@ class GeErdTimerNumber(GeErdNumber):
         self,
         api: ApplianceApiProtocol,
         erd_code: ErdCodeType,
-        erd_override: Optional[str] = None,
+        erd_override: str | None = None,
         min_value: float = 0,
         max_value: float = 1440,
         step_value: float = 1,
-        entity_category: Optional[EntityCategory] = None,
+        entity_category: EntityCategory | None = None,
     ):
         super().__init__(
             api,
@@ -38,7 +37,7 @@ class GeErdTimerNumber(GeErdNumber):
             entity_category=entity_category,
         )
 
-    def _convert_value_from_device(self, value: object) -> Optional[float]:
+    def _convert_value_from_device(self, value: object) -> float | None:
         if value is None:
             return None
         try:

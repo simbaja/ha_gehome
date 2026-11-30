@@ -1,12 +1,11 @@
 from propcache.api import cached_property
-from typing import Optional
 
 from gehomesdk import ErdCode, ErdRemoteCommand
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdButton
 
 class GeDishwasherCommandButton(GeErdButton):
-    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCode, command: ErdRemoteCommand, erd_override: Optional[str] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCode, command: ErdRemoteCommand, erd_override: str | None = None):
         super().__init__(api, erd_code=erd_code, erd_override=erd_override)
         self._command = command
         self._command_cleansed = self._command.name.replace(".","_").replace("[","_").replace("]","_")
@@ -16,7 +15,7 @@ class GeDishwasherCommandButton(GeErdButton):
         return f"{super().unique_id}_{self._command_cleansed}"
 
     @cached_property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         base_string = super().name
         property_name = self._command_cleansed.replace("_", " ").title()
         return f"{base_string} {property_name}"
@@ -25,7 +24,7 @@ class GeDishwasherCommandButton(GeErdButton):
         """Handle the button press."""
         await self.appliance.async_set_erd_value(self.erd_code, self._command)
 
-    def _get_icon(self) -> Optional[str]:
+    def _get_icon(self) -> str | None:
         return {
             ErdRemoteCommand.START_RESUME: "mdi:play",
             ErdRemoteCommand.CANCEL: "mdi:stop",

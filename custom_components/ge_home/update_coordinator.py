@@ -5,7 +5,7 @@ from contextlib import suppress
 import random
 import logging
 import time
-from typing import Any, Callable, Dict, Iterable, Optional, Tuple, List
+from typing import Any, Callable, Iterable
 
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
@@ -69,7 +69,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         # authenticates via the OAuth refresh token instead of the password login,
         # avoiding re-triggering the MFA email challenge on every reconnect.
         self._refresh_token: str | None = config_entry.data.get(CONF_REFRESH_TOKEN)
-        self._appliance_apis: Dict[str, ApplianceApi] = {}
+        self._appliance_apis: dict[str, ApplianceApi] = {}
         self._signal_remove_callbacks: list[Callable[[], None]] = []
         self._got_roster = False
         self._init_done = False
@@ -93,7 +93,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         return self._client.appliances.values()
 
     @property
-    def appliance_apis(self) -> Dict[str, ApplianceApi]:
+    def appliance_apis(self) -> dict[str, ApplianceApi]:
         return self._appliance_apis
     
     @property
@@ -218,7 +218,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
     #region Initialization/Reset/Shutdown
 
     def _create_ge_client(
-        self, event_loop: Optional[asyncio.AbstractEventLoop]
+        self, event_loop: asyncio.AbstractEventLoop | None
     ) -> GeWebsocketClient:
         """
         Create a new GeClient object with some helpful callbacks.
@@ -418,7 +418,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
 
     #region Client Event Handlers
 
-    async def _on_device_update(self, data: Tuple[GeAppliance, Dict[ErdCodeType, Any]]):
+    async def _on_device_update(self, data: tuple[GeAppliance, dict[ErdCodeType, Any]]):
         """Let HA know there's new state."""
         self.last_update_success = True
         appliance, update_data = data
@@ -527,7 +527,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
             api.build_entities_list()
         return api
 
-    def _async_dispatch_appliances_ready(self, apis: List[ApplianceApi]) -> None:
+    def _async_dispatch_appliances_ready(self, apis: list[ApplianceApi]) -> None:
         async_dispatcher_send(self.hass, self.signal_ready, apis)
 
     async def _async_maybe_trigger_all_ready(self, force: bool = False) -> None:
@@ -666,7 +666,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
 
         self._update_entity_state(entities)
 
-    def _update_entity_state(self, entities: List[Entity]):
+    def _update_entity_state(self, entities: list[Entity]):
         """ Performs a refresh of the state for a list of entities """
 
         from .entities import GeEntity
@@ -699,7 +699,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
 
     #region Debugging
 
-    def _dump_appliance(self, appliance: GeAppliance, update_data: Optional[Dict[ErdCodeType, Any]] = None) -> None:
+    def _dump_appliance(self, appliance: GeAppliance, update_data: dict[ErdCodeType, Any] | None = None) -> None:
         if not _LOGGER.isEnabledFor(logging.DEBUG):
             return
 

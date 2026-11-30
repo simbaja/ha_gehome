@@ -1,6 +1,6 @@
 """GE Home Sensor Entities - Abstract Fridge"""
 import logging
-from typing import Any, Dict, List
+from typing import Any
 
 from gehomesdk import (
     ErdCode,
@@ -54,7 +54,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
         raise NotImplementedError
 
     @cached_property
-    def operation_list(self) -> List[str]:
+    def operation_list(self) -> list[str]:
         try:
             return [OP_MODE_NORMAL, OP_MODE_SABBATH, self.turbo_mode]
         except:
@@ -166,7 +166,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
         return self.appliance.get_erd_value(ErdCode.DOOR_STATUS)
 
     @property
-    def ice_maker_state_attrs(self) -> Dict[str, Any]:
+    def ice_maker_state_attrs(self) -> dict[str, Any]:
         """Get state attributes for the ice maker, if applicable."""
         data: dict[str, Any] = {}
 
@@ -185,17 +185,17 @@ class GeAbstractFridge(GeAbstractWaterHeater):
         return data
 
     @property
-    def door_state_attrs(self) -> Dict[str, Any]:
+    def door_state_attrs(self) -> dict[str, Any]:
         """Get state attributes for the doors."""
         return {}
 
     @property
-    def other_state_attrs(self) -> Dict[str, Any]:
+    def other_state_attrs(self) -> dict[str, Any]:
         """Other state attributes for the entity"""
         return {}
 
     @property
-    def extra_state_attributes(self) -> Dict[str, Any]: # type: ignore
+    def extra_state_attributes(self) -> dict[str, Any]: # type: ignore
         door_attrs = self.door_state_attrs
         ice_maker_attrs = self.ice_maker_state_attrs
         other_state_attrs = self.other_state_attrs

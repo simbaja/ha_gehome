@@ -1,5 +1,5 @@
 import logging
-from typing import List, Optional, Any
+from typing import Any
 
 from homeassistant.components.fan import FanEntityFeature
 from propcache.api import cached_property
@@ -14,18 +14,18 @@ _LOGGER = logging.getLogger(__name__)
 class GeHoodFan(GeErdFan):
     """Fan entity for GE hood fan speed controls."""
 
-    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, control_erd_code: Optional[ErdCodeType] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, control_erd_code: ErdCodeType | None = None):
         self._availability, self._converter = detect_hood_fan_speed(api)
         super().__init__(api, erd_code)
         self._control_erd_code = control_erd_code
         self._requested_percentage: int | None = None
 
     @cached_property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         return f"{self.entity_identifier} Hood Fan"
 
     @cached_property
-    def unique_id(self) -> Optional[str]:
+    def unique_id(self) -> str | None:
         return f"{DOMAIN}_{self.entity_identifier}_hood_fan"
 
     @property
@@ -88,7 +88,7 @@ class GeHoodFan(GeErdFan):
         return str(ErdHoodFanSpeed.OFF.stringify())
 
     @cached_property
-    def _speed_options(self) -> List[str]:
+    def _speed_options(self) -> list[str]:
         off_str = str(ErdHoodFanSpeed.OFF.stringify())
         boost_str = str(ErdHoodFanSpeed.BOOST.stringify())
         return [

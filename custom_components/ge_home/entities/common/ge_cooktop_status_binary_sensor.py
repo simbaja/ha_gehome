@@ -1,4 +1,4 @@
-from typing import Any, Optional, cast
+from typing import Any, cast
 
 from gehomesdk import CooktopStatus
 
@@ -9,7 +9,7 @@ class GeCooktopStatusBinarySensor(GeErdBinarySensor):
     """Binary sensor that reports if any cooktop burner is active."""
 
     @property
-    def is_on(self) -> Optional[bool]:
+    def is_on(self) -> bool | None:
         """Return True when any burner that exists is reported as on."""
         try:
             status = self.appliance.get_erd_value(self.erd_code)

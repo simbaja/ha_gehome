@@ -1,5 +1,4 @@
 import logging
-from typing import List
 
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
@@ -18,7 +17,7 @@ class WasherApi(ApplianceApi):
     """API class for washer objects"""
     APPLIANCE_TYPE = ErdApplianceType.WASHER
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
         common_entities = [
@@ -39,8 +38,8 @@ class WasherApi(ApplianceApi):
         entities = base_entities + common_entities + washer_entities
         return entities
 
-    def get_washer_entities(self) -> List[Entity]:
-        washer_entities: List[Entity] = [
+    def get_washer_entities(self) -> list[Entity]:
+        washer_entities: list[Entity] = [
             GeErdSensor(self, ErdCode.LAUNDRY_WASHER_SOIL_LEVEL, icon_override="mdi:emoticon-poop", entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.LAUNDRY_WASHER_WASHTEMP_LEVEL, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.LAUNDRY_WASHER_SPINTIME_LEVEL, icon_override="mdi:speedometer", entity_category=EntityCategory.DIAGNOSTIC),

@@ -1,5 +1,5 @@
 import logging
-from typing import Any, Optional
+from typing import Any
 
 from gehomesdk import ErdCodeType
 from homeassistant.components.switch import SwitchDeviceClass, SwitchEntity
@@ -20,12 +20,12 @@ class GeErdSwitch(GeErdEntity, SwitchEntity):
             api: ApplianceApiProtocol, 
             erd_code: ErdCodeType, 
             bool_converter: BoolConverter = BoolConverter(), 
-            erd_override: Optional[str] = None, 
-            icon_on_override: Optional[str] = None, 
-            icon_off_override: Optional[str] = None, 
-            device_class_override: Optional[str] = None,
-            control_erd_code: Optional[ErdCodeType] = None,
-            entity_category: Optional[EntityCategory] = None
+            erd_override: str | None = None, 
+            icon_on_override: str | None = None, 
+            icon_off_override: str | None = None, 
+            device_class_override: str | None = None,
+            control_erd_code: ErdCodeType | None = None,
+            entity_category: EntityCategory | None = None
         ):
         super().__init__(api, erd_code, erd_override, icon_on_override, device_class_override, entity_category)
         self._icon_on_override = icon_on_override
@@ -77,7 +77,7 @@ class GeErdSwitch(GeErdEntity, SwitchEntity):
 
         return super()._get_icon()
 
-    def _get_device_class(self) -> Optional[str]:
+    def _get_device_class(self) -> str | None:
         if self._device_class_override:
             return self._device_class_override
         return None

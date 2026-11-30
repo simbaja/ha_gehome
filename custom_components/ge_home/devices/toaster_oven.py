@@ -1,5 +1,3 @@
-from typing import List
-
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
 from gehomesdk import ErdApplianceType, ErdCode
@@ -19,7 +17,7 @@ class ToasterOvenApi(ApplianceApi):
 
     APPLIANCE_TYPE = ErdApplianceType.TOASTER_OVEN
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         entities = super().get_all_entities()
         entities.extend(
             [

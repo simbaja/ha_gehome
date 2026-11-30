@@ -1,16 +1,19 @@
-import logging
-from propcache.api import cached_property
 from datetime import timedelta
+import logging
 
 from gehomesdk import ErdCode
+from propcache.api import cached_property
+
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdButton
 
 _LOGGER = logging.getLogger(__name__)
 
+
 class GeWasherCycleButton(GeErdButton):
     """A button to start a washer cycle."""
 
-    def __init__(self, api):
+    def __init__(self, api: ApplianceApiProtocol) -> None:
         super().__init__(api, ErdCode.LAUNDRY_MACHINE_STATE)
 
     @cached_property

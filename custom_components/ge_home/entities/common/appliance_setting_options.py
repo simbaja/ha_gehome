@@ -8,7 +8,7 @@ most Cafe/GE Profile ovens and ranges but the SDK enums do not implement
 
 import enum
 import logging
-from typing import Any, List, Optional
+from typing import Any
 
 from gehomesdk import ErdClockFormat, ErdEndTone, ErdSoundLevel
 
@@ -25,7 +25,7 @@ class _EnumOptionsConverter(OptionsConverter):
     _fallback: Any = None
 
     @property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         return [self._to_str(i) for i in self._enum if i not in self._excluded]
 
     def from_option_string(self, value: str) -> Any:
@@ -40,7 +40,7 @@ class _EnumOptionsConverter(OptionsConverter):
             )
             return self._fallback
 
-    def to_option_string(self, value: Any) -> Optional[str]:
+    def to_option_string(self, value: Any) -> str | None:
         if value is None or value in self._excluded:
             return None
         try:

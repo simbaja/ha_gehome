@@ -1,14 +1,13 @@
 import logging
-from typing import List
 
+from gehomesdk import (
+    ErdApplianceType,
+    ErdCode,
+    ErdOnOff,
+    ErdWaterHeaterMixingValveTankCapacity,
+)
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
-from gehomesdk import (
-    ErdCode,
-    ErdApplianceType,
-    ErdOnOff,
-    ErdWaterHeaterMixingValveTankCapacity
-)
 
 from custom_components.ge_home.entities.water_heater.ge_water_heater import GeWaterHeater
 
@@ -29,7 +28,7 @@ class WaterHeaterApi(ApplianceApi):
     """API class for Water Heater objects"""
     APPLIANCE_TYPE = ErdApplianceType.WATER_HEATER
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
         boost_mode: ErdOnOff | None = self.try_get_erd_value(ErdCode.WH_HEATER_BOOST_STATE)
@@ -40,7 +39,7 @@ class WaterHeaterApi(ApplianceApi):
         time_to_temperature = self.try_get_erd_value(ErdCode.WH_HEATER_TIME_TO_TEMPERATURE)
         hot_water_remaining = self.try_get_erd_value(ErdCode.WH_HEATER_HOT_WATER_REMAINING)
 
-        wh_entities = [
+        wh_entities: list[Entity] = [
             GeErdSensor(self, ErdCode.WH_HEATER_TARGET_TEMPERATURE, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.WH_HEATER_TEMPERATURE, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.WH_HEATER_MODE_HOURS_REMAINING, entity_category=EntityCategory.DIAGNOSTIC, suggested_uom="h"),
