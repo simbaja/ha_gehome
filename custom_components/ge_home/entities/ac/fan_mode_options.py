@@ -46,3 +46,9 @@ class AcFanOnlyFanModeOptionsConverter(AcFanModeOptionsConverter):
     @property
     def options(self) -> list[str]:
         return [i.stringify() for i in [ErdAcFanSetting.LOW, ErdAcFanSetting.MED, ErdAcFanSetting.HIGH]]
+
+    def to_option_string(self, value: Any) -> str | None:
+        result = super().to_option_string(value)
+        if result not in self.options:
+            return self._default.stringify()
+        return result
