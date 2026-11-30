@@ -175,8 +175,8 @@ class GeClimate(GeEntity, ClimateEntity):
             return self._fan_only_fan_mode_converter.to_option_string(self.appliance.get_erd_value(self.fan_mode_erd_code))
         return self._fan_mode_converter.to_option_string(self.appliance.get_erd_value(self.fan_mode_erd_code))
 
-    @cached_property
-    def fan_modes(self) -> list[str]:
+    @property
+    def fan_modes(self) -> list[str]:  # type: ignore[override]
         if self.hvac_mode == HVACMode.FAN_ONLY:
             return self._fan_only_fan_mode_converter.options
         return self._fan_mode_converter.options
@@ -196,6 +196,22 @@ class GeClimate(GeEntity, ClimateEntity):
                     self.hvac_mode_erd_code, 
                     self._hvac_mode_converter.from_option_string(hvac_mode)
                 )
+
+                # Fan-only mode does not support Auto fan speed; coerce to a valid
+                # fan-only speed so HA's fan_mode validation does not reject it.
+                if hvac_mode == HVACMode.FAN_ONLY and self._fan_only_fan_mode_converter.options:
+                    raw_fan = self.api.try_get_erd_value(self.fan_mode_erd_code)
+                    current_fan = (
+                        self._fan_mode_converter.to_option_string(raw_fan)
+                        if raw_fan is not None
+                        else None
+                    )
+                    if current_fan not in self._fan_only_fan_mode_converter.options:
+                        default_fan = self._fan_only_fan_mode_converter.options[0]
+                        await self._async_set_erd_value(
+                            self.fan_mode_erd_code,
+                            self._fan_only_fan_mode_converter.from_option_string(default_fan),
+                        )
 
     async def async_set_fan_mode(self, fan_mode: str) -> None:
         _LOGGER.debug(f"Setting Fan mode from {self.fan_mode} to {fan_mode}")
