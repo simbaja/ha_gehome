@@ -152,7 +152,7 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         """Convert to expected data type"""
 
         if self._data_type == ErdDataType.INT:
-            return int(round(value))
+            return round(value)
         return value
 
     def _get_uom(self):

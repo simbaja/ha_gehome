@@ -56,14 +56,14 @@ class GeHoodLight(GeErdLight):
         try:
             val = self._converter.to_option_string(self.appliance.get_erd_value(self.erd_code))
             if val is not None:
-                return str(val)
+                return val
         except Exception:
             pass
         return self._off_option
 
     @cached_property
     def _off_option(self) -> str:
-        off_str = str(ErdHoodLightLevel.OFF.stringify())
+        off_str = ErdHoodLightLevel.OFF.stringify()
         return next(
             (
                 option

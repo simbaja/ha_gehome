@@ -1,6 +1,6 @@
 """GE Home Sensor Entities - Advantium"""
 import logging
-from typing import Any, Mapping, cast
+from typing import Any, Mapping
 from random import randrange
 
 from propcache.api import cached_property
@@ -99,12 +99,12 @@ class GeAdvantium(GeAbstractWaterHeater):
     @property
     def current_cook_setting(self) -> ErdAdvantiumCookSetting:
         """Get the current cook setting."""
-        return cast(ErdAdvantiumCookSetting, self.appliance.get_erd_value(ErdCode.ADVANTIUM_COOK_SETTING))
+        return self.appliance.get_erd_value(ErdCode.ADVANTIUM_COOK_SETTING)
 
     @property
     def current_cook_status(self) -> ErdAdvantiumCookStatus:
         """Get the current status."""
-        return cast(ErdAdvantiumCookStatus, self.appliance.get_erd_value(ErdCode.ADVANTIUM_COOK_STATUS))
+        return self.appliance.get_erd_value(ErdCode.ADVANTIUM_COOK_STATUS)
 
     @property
     def current_operation_mode(self) -> AdvantiumOperationMode | None:
@@ -196,7 +196,7 @@ class GeAdvantium(GeAbstractWaterHeater):
             setting.allow_temperature_set and 
             self.current_cook_status.cook_mode == setting.cook_mode and 
             self.native_target_temperature):
-            target_temp = max(self.min_temp, min(self.max_temp, int(self.native_target_temperature)))
+            target_temp = max(self.min_temp, min(self.max_temp, self.native_target_temperature))
 
         #by default we will start an operation, but handle other actions too
         action = AdvantiumCookAction.START

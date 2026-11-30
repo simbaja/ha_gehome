@@ -45,13 +45,13 @@ class GeHoodFan(GeErdFan):
 
     @property
     def is_on(self) -> bool: 
-        off_str = str(ErdHoodFanSpeed.OFF.stringify())
+        off_str = ErdHoodFanSpeed.OFF.stringify()
         return self.current_option.lower() != off_str.lower()
 
     @property
     def percentage(self) -> int: 
         option = self.current_option
-        off_str = str(ErdHoodFanSpeed.OFF.stringify())
+        off_str = ErdHoodFanSpeed.OFF.stringify()
         if option.lower() == off_str.lower():
             return 0
         if self._boost_option is not None and option.lower() == self._boost_option.lower():
@@ -82,15 +82,15 @@ class GeHoodFan(GeErdFan):
         try:
             val = self._converter.to_option_string(self.appliance.get_erd_value(self.erd_code))
             if val is not None:
-                return str(val)
+                return val
         except Exception:
             pass
-        return str(ErdHoodFanSpeed.OFF.stringify())
+        return ErdHoodFanSpeed.OFF.stringify()
 
     @cached_property
     def _speed_options(self) -> list[str]:
-        off_str = str(ErdHoodFanSpeed.OFF.stringify())
-        boost_str = str(ErdHoodFanSpeed.BOOST.stringify())
+        off_str = ErdHoodFanSpeed.OFF.stringify()
+        boost_str = ErdHoodFanSpeed.BOOST.stringify()
         return [
             option
             for option in self._converter.options
@@ -102,7 +102,7 @@ class GeHoodFan(GeErdFan):
 
     @cached_property
     def _boost_option(self) -> str | None:
-        boost_str = str(ErdHoodFanSpeed.BOOST.stringify())
+        boost_str = ErdHoodFanSpeed.BOOST.stringify()
         return next(
             (
                 option
@@ -142,7 +142,7 @@ class GeHoodFan(GeErdFan):
 
     def _option_from_percentage(self, percentage: int) -> str:
         if percentage <= 0 or self.speed_count == 0:
-            return str(ErdHoodFanSpeed.OFF.stringify())
+            return ErdHoodFanSpeed.OFF.stringify()
 
         speed_index = round((percentage * self.speed_count) / 100)
         speed_index = min(max(speed_index, 1), self.speed_count)

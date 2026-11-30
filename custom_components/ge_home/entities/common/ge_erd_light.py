@@ -18,12 +18,12 @@ _LOGGER = logging.getLogger(__name__)
 
 def to_ge_level(level: float) -> int:
     """Convert the given Home Assistant light level (0-255) to GE (0-100)."""
-    return int(round((level * 100) / 255))
+    return round((level * 100) / 255)
 
 
 def to_hass_level(level: int) -> int:
     """Convert the given GE (0-100) light level to Home Assistant (0-255)."""
-    return int((level * 255) // 100)
+    return (level * 255) // 100
 
 class GeErdLight(GeErdEntity, LightEntity):
     """Lights for ERD codes."""

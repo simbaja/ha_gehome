@@ -136,7 +136,7 @@ class GeErdNumber(GeErdEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         """Sets the ERD value, assumes that the data type is correct"""
-        target: int | float = int(round(value)) if self._data_type == ErdDataType.INT else value
+        target: int | float = round(value) if self._data_type == ErdDataType.INT else value
 
         try:
             await self.appliance.async_set_erd_value(self.erd_code, target)

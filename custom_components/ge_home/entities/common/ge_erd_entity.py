@@ -68,7 +68,7 @@ class GeErdEntity(GeEntity):
         erd_code = self.erd_code
         if isinstance(erd_code, ErdCode):
             return erd_code.name
-        return str(erd_code)
+        return erd_code
 
     @cached_property
     def name(self) -> str | None:

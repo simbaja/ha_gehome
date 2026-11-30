@@ -62,7 +62,7 @@ class OvenApi(ApplianceApi):
                 and getattr(lower_mode, "cook_mode", None) != ErdOvenCookMode.NOMODE
             )
 
-        has_upper_oven = bool(
+        has_upper_oven = (
             not has_lower_oven
             or self.has_erd_code(ErdCode.UPPER_OVEN_COOK_MODE)
             or self.has_erd_code(ErdCode.UPPER_OVEN_CURRENT_STATE)

@@ -61,7 +61,7 @@ class GeEspressoRangeNumber(GeErdNumber):
 
     async def async_set_native_value(self, value: float) -> None:
         try:
-            await self.appliance.async_set_erd_value(self._requested_erd_code, int(round(value * self._scale)))
+            await self.appliance.async_set_erd_value(self._requested_erd_code, round(value * self._scale))
         except:
             _LOGGER.warning(f"Could not set {self.name} to {value}")
 
@@ -132,9 +132,16 @@ class GeEspressoDrinkNumber(GeErdNumber):
             _LOGGER.warning(f"Could not set {self.name}, current parameters unknown")
             return
         # the machine works in whole mL and whole degrees C
-        if self._field in ("volume", "temperature"):
-            value = int(round(value))
+        if self._field == "volume":
+            updated = p._replace(volume=round(value))
+        elif self._field == "temperature":
+            updated = p._replace(temperature=round(value))
+        elif self._field == "grind_time":
+            updated = p._replace(grind_time=value)
+        else:
+            _LOGGER.warning(f"Unknown espresso drink field {self._field}")
+            return
         try:
-            await self.appliance.async_set_erd_value(self._requested_erd_code, p._replace(**{self._field: value}))
+            await self.appliance.async_set_erd_value(self._requested_erd_code, updated)
         except:
             _LOGGER.warning(f"Could not set {self.name} to {value}")

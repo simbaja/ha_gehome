@@ -99,4 +99,4 @@ A feature or fix is complete only when:
 
 * [ ] New or modified behavior (including device quirks) has deterministic offline unit tests in `tests/`.
 * [ ] Full suite passes: `.venv\Scripts\python.exe -m unittest discover -s tests`.
-* [ ] Workspace type check passes with no new errors: `pyright`.
+* [ ] Workspace type checks pass with no new errors or warnings: `pyright` and `.venv\Scripts\pyrefly.exe check custom_components\ge_home --python-interpreter-path .venv\Scripts\python.exe`.
