@@ -1,8 +1,9 @@
 import logging
 from typing import Any
 
-from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdCcmBrewStrength
+from homeassistant.const import EntityCategory
+
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect, OptionsConverter
 from .ge_ccm_cached_value import GeCcmCachedValue

@@ -1,14 +1,14 @@
 import logging
 from typing import Any
 
-from propcache.api import cached_property
+from gehomesdk import ErdAcOperationMode, ErdCode, ErdAcAvailableModes
 from homeassistant.components.climate.const import (
     HVACMode,
     PRESET_ECO,
     PRESET_NONE,
     ClimateEntityFeature,
 )
-from gehomesdk import ErdAcOperationMode, ErdCode, ErdAcAvailableModes
+from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeClimate, OptionsConverter
@@ -91,14 +91,14 @@ class GeWacClimate(GeClimate):
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         if preset_mode == PRESET_ECO:
-            await self.appliance.async_set_erd_value(
+            await self._async_set_erd_value(
                 self.hvac_mode_erd_code, ErdAcOperationMode.ENERGY_SAVER
             )
         elif preset_mode == PRESET_NONE:
             # If turning off eco, revert to the appropriate mode for the current HVAC mode
             if self.hvac_mode == HVACMode.AUTO:
                 if self._modes and self._modes.has_auto:
-                    await self.appliance.async_set_erd_value(self.hvac_mode_erd_code, ErdAcOperationMode.AUTO)
+                    await self._async_set_erd_value(self.hvac_mode_erd_code, ErdAcOperationMode.AUTO)
                 else:
-                    await self.appliance.async_set_erd_value(self.hvac_mode_erd_code, ErdAcOperationMode.COOL)
+                    await self._async_set_erd_value(self.hvac_mode_erd_code, ErdAcOperationMode.COOL)
 

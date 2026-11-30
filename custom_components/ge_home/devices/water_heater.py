@@ -9,9 +9,6 @@ from gehomesdk import (
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
 
-from custom_components.ge_home.entities.water_heater.ge_water_heater import GeWaterHeater
-
-from .base import ApplianceApi
 from ..entities import (
     GeErdSensor,
     GeErdSwitch,
@@ -20,6 +17,8 @@ from ..entities import (
     ErdOnOffBoolConverter,
     MixingValveTankCapacityOptionsConverter
 )
+from .base import ApplianceApi
+from custom_components.ge_home.entities.water_heater.ge_water_heater import GeWaterHeater
 
 _LOGGER = logging.getLogger(__name__)
 

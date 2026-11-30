@@ -1,8 +1,7 @@
 import bidict
-
+from gehomesdk import ErdOvenCookMode
 from homeassistant.components.water_heater import WaterHeaterEntityFeature
 from homeassistant.const import STATE_OFF
-from gehomesdk import ErdOvenCookMode
 
 SUPPORT_NONE = WaterHeaterEntityFeature(0)
 GE_OVEN_SUPPORT = (WaterHeaterEntityFeature.OPERATION_MODE | WaterHeaterEntityFeature.TARGET_TEMPERATURE)

@@ -41,7 +41,7 @@ class GeDryerWrinkleCareButton(GeErdButton):
     async def async_press(self) -> None:
         """Send START_EXTENDED_TUMBLE to start Wrinkle Care."""
         _LOGGER.debug(f"Sending WRINKLE CARE command to {self.unique_id}")
-        await self.appliance.async_set_erd_value(
+        await self._async_set_erd_value(
             ErdCode.LAUNDRY_DRYER_REMOTE_START_EXTENDED_TUMBLE,
             ErdRemoteStartExtendedTumble.START_EXTENDED_TUMBLE,
         )

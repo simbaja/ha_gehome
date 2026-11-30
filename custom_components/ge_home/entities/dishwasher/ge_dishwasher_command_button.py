@@ -1,6 +1,6 @@
+from gehomesdk import ErdCode, ErdRemoteCommand
 from propcache.api import cached_property
 
-from gehomesdk import ErdCode, ErdRemoteCommand
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdButton
 
@@ -22,7 +22,7 @@ class GeDishwasherCommandButton(GeErdButton):
     
     async def async_press(self) -> None:
         """Handle the button press."""
-        await self.appliance.async_set_erd_value(self.erd_code, self._command)
+        await self._async_set_erd_value(self.erd_code, self._command)
 
     def _get_icon(self) -> str | None:
         return {

@@ -1,9 +1,10 @@
 import logging
 from typing import Any
 
+from gehomesdk import ErdCodeType, ErdHoodFanSpeed
 from homeassistant.components.fan import FanEntityFeature
 from propcache.api import cached_property
-from gehomesdk import ErdCodeType, ErdHoodFanSpeed
+
 from ...const import DOMAIN
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdFan
@@ -118,7 +119,7 @@ class GeHoodFan(GeErdFan):
         option = self._option_from_percentage(percentage)
         if option != self.current_option:
             _LOGGER.debug(f"Setting hood fan from {self.current_option} to {option}")
-            await self.appliance.async_set_erd_value(self._writeable_erd_code, self._converter.from_option_string(option))
+            await self._async_set_erd_value(self._writeable_erd_code, self._converter.from_option_string(option))
 
     async def async_turn_on(self, percentage: int | None = None, preset_mode: str | None = None, **kwargs: Any) -> None:
         """Turn the hood fan on."""
@@ -138,7 +139,7 @@ class GeHoodFan(GeErdFan):
         self._requested_percentage = 100
         if self.current_option.lower() != self._boost_option.lower():
             _LOGGER.debug(f"Setting hood fan from {self.current_option} to {self._boost_option}")
-            await self.appliance.async_set_erd_value(self._writeable_erd_code, self._converter.from_option_string(self._boost_option))
+            await self._async_set_erd_value(self._writeable_erd_code, self._converter.from_option_string(self._boost_option))
 
     def _option_from_percentage(self, percentage: int) -> str:
         if percentage <= 0 or self.speed_count == 0:

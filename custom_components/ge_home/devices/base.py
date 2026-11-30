@@ -2,27 +2,33 @@ import asyncio
 import logging
 from typing import Any
 
-from propcache.api import cached_property
-from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import Entity
-from homeassistant.helpers.device_registry import DeviceInfo
+import aiohttp
 from gehomesdk import (
     GeAppliance,
+    GeAuthFailedError,
+    GeGeneralServerError,
+    GeNotAuthenticatedError,
     ErdCode, 
     ErdCodeType, 
     ErdApplianceType,
     ERD_BRAND_NAME_MAP,
     ErdBrand
 )
+from homeassistant.const import EntityCategory
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import Entity
+from propcache.api import cached_property
 
-from .const import BRAND_FIRST_LETTER_MAP, BRAND_SPECIAL_PREFIXES
 from ..const import (
     DOMAIN,
     DEVICE_IDENTIFIER_MAC_OR_SERIAL,
     DEFAULT_DEVICE_IDENTIFIER_EXISTING,
 )
+from ..exceptions import HaAuthError, HaCannotConnect
 from ..protocols import GeCoordinatorProtocol
+from .const import BRAND_FIRST_LETTER_MAP, BRAND_SPECIAL_PREFIXES
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -307,6 +313,31 @@ class ApplianceApi:
             return True
         except:
             return False
+
+    async def async_set_erd_value(self, erd_code: ErdCodeType, value: Any) -> None:
+        """Send a new ERD value to the appliance, translating errors to HA exceptions."""
+        if not self.available:
+            raise HaCannotConnect(
+                f"Cannot set {erd_code} on {self.entity_identifier}: appliance is unavailable"
+            )
+        try:
+            await self.appliance.async_set_erd_value(erd_code, value)
+        except (GeAuthFailedError, GeNotAuthenticatedError) as err:
+            raise HaAuthError(
+                f"Authentication failed setting {erd_code} on {self.entity_identifier}"
+            ) from err
+        except (GeGeneralServerError, aiohttp.ClientError, TimeoutError, OSError) as err:
+            raise HaCannotConnect(
+                f"Failed communicating with {self.entity_identifier} setting {erd_code}"
+            ) from err
+        except (ValueError, KeyError, TypeError) as err:
+            raise ServiceValidationError(
+                f"Invalid value {value!r} for {erd_code} on {self.entity_identifier}"
+            ) from err
+        except Exception as err:
+            raise HomeAssistantError(
+                f"Unexpected error setting {erd_code} on {self.entity_identifier}: {err}"
+            ) from err
 
     def _infer_brand_from_model(self, model: str) -> ErdBrand | None:
         """

@@ -73,5 +73,5 @@ class GeErdLight(GeErdEntity, LightEntity):
         await self._set_brightness(0, **kwargs)
 
     async def _set_brightness(self, brightness: float, **kwargs: Any) -> None:
-        await self.appliance.async_set_erd_value(self.erd_code, to_ge_level(brightness))
+        await self._async_set_erd_value(self.erd_code, to_ge_level(brightness))
 

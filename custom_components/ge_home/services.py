@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.exceptions import ServiceValidationError
 # HA's VolSchemaType annotation includes unparametrized probatio.All[Unknown]
 from homeassistant.helpers.service import (
     async_register_platform_entity_service,  # pyright: ignore[reportUnknownVariableType]
@@ -24,12 +25,16 @@ ATTR_VALUE = "value"
 
 async def async_set_timer(entity: TimerEntityProtocol, service_call: ServiceCall) -> None:
     """Set a timer duration on a GE timer sensor entity."""
+    if not hasattr(entity, "set_timer"):
+        raise ServiceValidationError(f"Entity {entity} does not support setting a timer")
     ts = timedelta(minutes=int(service_call.data[ATTR_DURATION]))
     await entity.set_timer(ts)
 
 
 async def async_set_int_value(entity: IntValueEntityProtocol, service_call: ServiceCall) -> None:
     """Set an integer value on a GE sensor entity."""
+    if not hasattr(entity, "set_value"):
+        raise ServiceValidationError(f"Entity {entity} does not support setting an integer value")
     await entity.set_value(int(service_call.data[ATTR_VALUE]))
 
 

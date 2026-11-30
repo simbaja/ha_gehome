@@ -2,15 +2,15 @@
 import logging
 from typing import Any
 
-from propcache.api import cached_property
-from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
-
 from gehomesdk import (
     ErdCode,
     ErdOvenCookMode,
     OVEN_COOK_MODE_MAP,
     OvenCookSetting,
 )
+from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
+from homeassistant.exceptions import ServiceValidationError
+from propcache.api import cached_property
 
 from ...const import DOMAIN
 from ...protocols import ApplianceApiProtocol
@@ -180,9 +180,11 @@ class GeOven(GeAbstractWaterHeater):
         _, max_temp = self.appliance.get_erd_value(ErdCode.OVEN_MODE_MIN_MAX_TEMP)
         return max_temp
 
-    async def async_set_operation_mode(self, operation_mode: str):
+    async def async_set_operation_mode(self, operation_mode: str) -> None:
         """Set the operation mode."""
 
+        if operation_mode not in COOK_MODE_OP_MAP.inverse:
+            raise ServiceValidationError(f"Unsupported oven operation mode {operation_mode!r}")
         erd_cook_mode = COOK_MODE_OP_MAP.inverse[operation_mode]
         # Pick a temperature to set.  If there's not one already set, default to
         # good old 350F.
@@ -202,7 +204,7 @@ class GeOven(GeAbstractWaterHeater):
 
         new_cook_mode = OvenCookSetting(OVEN_COOK_MODE_MAP[erd_cook_mode], target_temp)
         erd_code = self.get_erd_code("COOK_MODE")
-        await self.appliance.async_set_erd_value(erd_code, new_cook_mode)
+        await self._async_set_erd_value(erd_code, new_cook_mode)
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set the cook temperature"""
@@ -219,7 +221,7 @@ class GeOven(GeAbstractWaterHeater):
 
         new_cook_mode = OvenCookSetting(OVEN_COOK_MODE_MAP[erd_cook_mode], target_temp)
         erd_code = self.get_erd_code("COOK_MODE")
-        await self.appliance.async_set_erd_value(erd_code, new_cook_mode)
+        await self._async_set_erd_value(erd_code, new_cook_mode)
 
     def get_erd_value(self, suffix: str) -> Any:
         erd_code = self.get_erd_code(suffix)

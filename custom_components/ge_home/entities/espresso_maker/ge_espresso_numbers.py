@@ -1,14 +1,11 @@
-import logging
-from propcache.api import cached_property
-
+from gehomesdk import ErdCodeType, ErdEspressoDrinkParameters, ErdEspressoRange
 from homeassistant.components.number import NumberDeviceClass, NumberMode
 from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime, UnitOfVolume
-from gehomesdk import ErdCodeType, ErdEspressoDrinkParameters, ErdEspressoRange
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdNumber
-
-_LOGGER = logging.getLogger(__name__)
 
 class GeEspressoRangeNumber(GeErdNumber):
     """Number backed by an espresso range ERD (value/min/max), written through its requested ERD"""
@@ -60,10 +57,7 @@ class GeEspressoRangeNumber(GeErdNumber):
         return r.max / self._scale if r is not None else 0
 
     async def async_set_native_value(self, value: float) -> None:
-        try:
-            await self.appliance.async_set_erd_value(self._requested_erd_code, round(value * self._scale))
-        except:
-            _LOGGER.warning(f"Could not set {self.name} to {value}")
+        await self._async_set_erd_value(self._requested_erd_code, round(value * self._scale))
 
 _DRINK_FIELDS = {
     "temperature": (NumberDeviceClass.TEMPERATURE, UnitOfTemperature.CELSIUS, 1, "mdi:thermometer"),
@@ -129,8 +123,7 @@ class GeEspressoDrinkNumber(GeErdNumber):
     async def async_set_native_value(self, value: float) -> None:
         p = self._parameters
         if p is None:
-            _LOGGER.warning(f"Could not set {self.name}, current parameters unknown")
-            return
+            raise HomeAssistantError(f"Cannot set {self.name}: current parameters unknown")
         # the machine works in whole mL and whole degrees C
         if self._field == "volume":
             updated = p._replace(volume=round(value))
@@ -139,9 +132,5 @@ class GeEspressoDrinkNumber(GeErdNumber):
         elif self._field == "grind_time":
             updated = p._replace(grind_time=value)
         else:
-            _LOGGER.warning(f"Unknown espresso drink field {self._field}")
-            return
-        try:
-            await self.appliance.async_set_erd_value(self._requested_erd_code, updated)
-        except:
-            _LOGGER.warning(f"Could not set {self.name} to {value}")
+            raise ServiceValidationError(f"Unknown espresso drink field {self._field!r}")
+        await self._async_set_erd_value(self._requested_erd_code, updated)

@@ -1,9 +1,10 @@
 import logging
 from typing import Any
 
+from gehomesdk import ErdCodeType, ErdHoodLightLevel
 from homeassistant.components.light import ATTR_BRIGHTNESS
 from propcache.api import cached_property
-from gehomesdk import ErdCodeType, ErdHoodLightLevel
+
 from ...const import DOMAIN
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdLight
@@ -87,13 +88,13 @@ class GeHoodLight(GeErdLight):
         option = self._option_from_brightness(brightness)
         if option != self._current_option:
             _LOGGER.debug(f"Setting hood light from {self._current_option} to {option}")
-            await self.appliance.async_set_erd_value(self._writeable_erd_code, self._converter.from_option_string(option))
+            await self._async_set_erd_value(self._writeable_erd_code, self._converter.from_option_string(option))
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the light off."""
         if self._current_option != self._off_option:
             _LOGGER.debug(f"Turning off {self.unique_id}")
-            await self.appliance.async_set_erd_value(self._writeable_erd_code, self._converter.from_option_string(self._off_option))
+            await self._async_set_erd_value(self._writeable_erd_code, self._converter.from_option_string(self._off_option))
 
     def _option_from_brightness(self, brightness: int) -> str:
         opts = self._light_options

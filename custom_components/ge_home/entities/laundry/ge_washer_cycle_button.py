@@ -1,5 +1,5 @@
-from datetime import timedelta
 import logging
+from datetime import timedelta
 
 from gehomesdk import ErdCode
 from propcache.api import cached_property
@@ -42,7 +42,7 @@ class GeWasherCycleButton(GeErdButton):
     async def async_press(self) -> None:
         """Send the start command by setting the delay time to zero."""
         _LOGGER.debug(f"Sending START command to {self.unique_id}")
-        await self.appliance.async_set_erd_value(
+        await self._async_set_erd_value(
             ErdCode.LAUNDRY_REMOTE_DELAY_CONTROL, 
             timedelta(seconds=0)
         )

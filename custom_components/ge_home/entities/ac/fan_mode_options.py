@@ -2,6 +2,7 @@ import logging
 from typing import Any
 
 from gehomesdk import ErdAcFanSetting
+
 from ..common import OptionsConverter
 
 _LOGGER = logging.getLogger(__name__)

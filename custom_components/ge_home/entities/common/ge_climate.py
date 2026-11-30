@@ -185,14 +185,14 @@ class GeClimate(GeEntity, ClimateEntity):
         _LOGGER.debug(f"Setting HVAC mode from {self.hvac_mode} to {hvac_mode}")
         if hvac_mode != self.hvac_mode:
             if hvac_mode == HVACMode.OFF:
-                await self.appliance.async_set_erd_value(self.power_status_erd_code, ErdOnOff.OFF)
+                await self._async_set_erd_value(self.power_status_erd_code, ErdOnOff.OFF)
             else:
                 #if it's not on, turn it on
                 if not self.is_on:
-                    await self.appliance.async_set_erd_value(self.power_status_erd_code, ErdOnOff.ON)
+                    await self._async_set_erd_value(self.power_status_erd_code, ErdOnOff.ON)
 
                 #then set the mode
-                await self.appliance.async_set_erd_value(
+                await self._async_set_erd_value(
                     self.hvac_mode_erd_code, 
                     self._hvac_mode_converter.from_option_string(hvac_mode)
                 )
@@ -205,7 +205,7 @@ class GeClimate(GeEntity, ClimateEntity):
                 else self._fan_mode_converter
             )
 
-            await self.appliance.async_set_erd_value(
+            await self._async_set_erd_value(
                 self.fan_mode_erd_code, 
                 converter.from_option_string(fan_mode)
             )
@@ -221,13 +221,13 @@ class GeClimate(GeEntity, ClimateEntity):
 
         _LOGGER.debug(f"Setting temperature from {self.native_target_temperature} to {temperature}")
         if self.native_target_temperature != temperature:
-            await self.appliance.async_set_erd_value(self.target_temperature_erd_code, temperature)
+            await self._async_set_erd_value(self.target_temperature_erd_code, temperature)
 
     async def async_turn_on(self):
-        await self.appliance.async_set_erd_value(self.power_status_erd_code, ErdOnOff.ON)
+        await self._async_set_erd_value(self.power_status_erd_code, ErdOnOff.ON)
 
     async def async_turn_off(self):
-        await self.appliance.async_set_erd_value(self.power_status_erd_code, ErdOnOff.OFF)
+        await self._async_set_erd_value(self.power_status_erd_code, ErdOnOff.OFF)
 
     def _convert_temp(self, temperature_f: int):
         if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT:

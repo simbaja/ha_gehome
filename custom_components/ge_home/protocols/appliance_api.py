@@ -73,6 +73,10 @@ class ApplianceApiProtocol(Protocol):
         """Return True if the ERD code has a cached value."""
         ...
 
+    async def async_set_erd_value(self, erd_code: ErdCodeType, value: Any) -> None:
+        """Send a new ERD value to the appliance, raising HA exceptions on failure."""
+        ...
+
 
 @runtime_checkable
 class CoffeeMakerApiProtocol(ApplianceApiProtocol, Protocol):

@@ -7,8 +7,8 @@ from homeassistant.const import EntityCategory
 from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
-from .ge_erd_binary_sensor import GeErdEntity
 from .bool_converter import BoolConverter
+from .ge_erd_binary_sensor import GeErdEntity
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -62,12 +62,12 @@ class GeErdSwitch(GeErdEntity, SwitchEntity):
         """Turn the switch on."""
         _LOGGER.debug(f"Turning on {self.unique_id}")
 
-        await self.appliance.async_set_erd_value(self._writeable_erd_code, self._converter.true_value())
+        await self._async_set_erd_value(self._writeable_erd_code, self._converter.true_value())
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
         _LOGGER.debug(f"Turning off {self.unique_id}")
-        await self.appliance.async_set_erd_value(self._writeable_erd_code, self._converter.false_value())
+        await self._async_set_erd_value(self._writeable_erd_code, self._converter.false_value())
 
     def _get_icon(self):
         if self._icon_on_override and self.is_on:

@@ -61,4 +61,4 @@ class GeErdFan(GeErdEntity, FanEntity):
 
     async def async_set_percentage(self, percentage: int) -> None:
         """Set the speed percentage of the fan."""
-        await self.appliance.async_set_erd_value(self.erd_code, percentage)
+        await self._async_set_erd_value(self.erd_code, percentage)

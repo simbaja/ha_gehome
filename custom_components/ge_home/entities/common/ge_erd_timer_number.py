@@ -1,12 +1,12 @@
 import logging
 from datetime import timedelta
 
+from gehomesdk import ErdCodeType
 from homeassistant.components.number import NumberDeviceClass, NumberMode
 from homeassistant.const import EntityCategory, UnitOfTime
-from gehomesdk import ErdCodeType
 
-from .ge_erd_number import GeErdNumber
 from ...protocols import ApplianceApiProtocol
+from .ge_erd_number import GeErdNumber
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,7 +51,4 @@ class GeErdTimerNumber(GeErdNumber):
 
     async def async_set_native_value(self, value: float) -> None:
         td = timedelta(minutes=round(value))
-        try:
-            await self.appliance.async_set_erd_value(self.erd_code, td)
-        except Exception:
-            _LOGGER.warning(f"Could not set {self.name} to {value} minutes")
+        await self._async_set_erd_value(self.erd_code, td)
