@@ -469,6 +469,7 @@ class OvenApi(ApplianceApi):
                         data_type_override=ErdDataType.INT,
                         uom_override=UnitOfTemperature.FAHRENHEIT,
                         entity_category=EntityCategory.DIAGNOSTIC,
+                        entity_registry_enabled_default=False,
                     ),
                     GeErdPropertySensor(
                         self,
@@ -480,6 +481,7 @@ class OvenApi(ApplianceApi):
                         data_type_override=ErdDataType.INT,
                         uom_override=UnitOfTemperature.FAHRENHEIT,
                         entity_category=EntityCategory.DIAGNOSTIC,
+                        entity_registry_enabled_default=False,
                     ),
                 ]
             )

@@ -42,7 +42,8 @@ class GeErdEntity(GeEntity):
         erd_override: str | None = None,
         icon_override: str | None = None,
         device_class_override: str | None = None,
-        entity_category: EntityCategory | None = None
+        entity_category: EntityCategory | None = None,
+        entity_registry_enabled_default: bool = True,
     ):
         super().__init__(api)
         self._erd_code = api.appliance.translate_erd_code(erd_code)
@@ -51,6 +52,7 @@ class GeErdEntity(GeEntity):
         self._icon_override = icon_override
         self._device_class_override = device_class_override
         self._attr_entity_category = entity_category
+        self._attr_entity_registry_enabled_default = entity_registry_enabled_default
 
         if not self._erd_code_class:
             self._erd_code_class = ErdCodeClass.GENERAL

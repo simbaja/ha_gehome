@@ -32,9 +32,18 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         data_type_override: ErdDataType | None = None,
         entity_category: EntityCategory | None = None,
         suggested_uom: str | None = None,
-        suggested_precision: int | None = None
+        suggested_precision: int | None = None,
+        entity_registry_enabled_default: bool = True,
     ):
-        super().__init__(api, erd_code, erd_override, icon_override, device_class_override, entity_category)
+        super().__init__(
+            api,
+            erd_code,
+            erd_override,
+            icon_override,
+            device_class_override,
+            entity_category,
+            entity_registry_enabled_default=entity_registry_enabled_default,
+        )
         self._uom_override = uom_override
         self._state_class_override = state_class_override
         self._data_type_override = data_type_override

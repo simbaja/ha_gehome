@@ -76,8 +76,8 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 * [x] **`docs-troubleshooting`**: MFA/ToS errors, entity ID stability, and debug logging documented in `docs/troubleshooting.md`.
 * [x] **`docs-use-cases`**: Appliance control use cases and UI examples are included in `README.md`.
 * [x] **`dynamic-devices`**: Coordinator dynamically dispatches new appliances on initial/state updates after startup and removes stale appliances on roster updates (`_async_remove_stale_devices`).
-* [~] **`entity-category`**: `EntityCategory` is used in some entities; audit all diagnostic/config entities for consistent assignment.
-* [ ] **`entity-disabled-by-default`**: Audit noisy/compatibility entities (e.g., hood compatibility selects) to ensure consistent `entity_registry_enabled_default` usage.
+* [x] **`entity-category`**: `EntityCategory.DIAGNOSTIC` and `EntityCategory.CONFIG` are assigned across device modules for diagnostic sensors/alerts and configuration controls.
+* [x] **`entity-disabled-by-default`**: Legacy compatibility selects and noisy/internal diagnostic metadata entities default to `entity_registry_enabled_default = False`.
 * [~] **`entity-translations`**: Config/options/reauth strings exist in `translations/en.json`; entity names and states are not yet migrated to `translation_key`.
 * [~] **`exception-translations`**: Config flow errors are translated in `translations/en.json`; service/action exception translations are not yet added.
 * [ ] **`icon-translations`**: Move programmatic `icon` overrides to `icons.json` where appropriate.
