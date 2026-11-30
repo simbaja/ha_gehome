@@ -4,10 +4,10 @@ from gehomesdk import ErdApplianceType, ErdCode
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
 
-from .washer import WasherApi
-from .dryer import DryerApi
-from ..entities import GeErdSensor, GeErdBinarySensor
+from ..entities import GeErdBinarySensor, GeErdSensor
 from ..entities.laundry.ge_washer_cycle_button import GeWasherCycleButton
+from .dryer import DryerApi
+from .washer import WasherApi
 
 _LOGGER = logging.getLogger(__name__)
 

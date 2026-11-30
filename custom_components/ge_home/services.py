@@ -5,6 +5,7 @@ from datetime import timedelta
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
+
 # HA's VolSchemaType annotation includes unparametrized probatio.All[Unknown]
 from homeassistant.helpers.service import (
     async_register_platform_entity_service,  # pyright: ignore[reportUnknownVariableType]

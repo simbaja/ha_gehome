@@ -1,5 +1,5 @@
 from gehomesdk import ErdCodeType
-from homeassistant.components.button import ButtonEntity, ButtonDeviceClass
+from homeassistant.components.button import ButtonDeviceClass, ButtonEntity
 from homeassistant.const import EntityCategory
 from propcache.api import cached_property
 

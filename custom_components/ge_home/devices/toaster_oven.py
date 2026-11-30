@@ -1,16 +1,17 @@
+from gehomesdk import ErdApplianceType, ErdCode
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
-from gehomesdk import ErdApplianceType, ErdCode
 
-from .base import ApplianceApi
 from ..entities import (
-    GeToasterOvenLight,
-    GeErdSensor,
     GeErdBinarySensor,
     GeErdPropertySensor,
+    GeErdSensor,
     GeToasterOven,
     GeToasterOvenCrispFinishSensor,
+    GeToasterOvenLight,
 )
+from .base import ApplianceApi
+
 
 class ToasterOvenApi(ApplianceApi):
     """API class for toaster oven objects."""

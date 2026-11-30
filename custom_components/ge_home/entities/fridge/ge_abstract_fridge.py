@@ -57,7 +57,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
     def operation_list(self) -> list[str]:
         try:
             return [OP_MODE_NORMAL, OP_MODE_SABBATH, self.turbo_mode]
-        except:
+        except Exception:
             _LOGGER.debug("Turbo mode not supported.")
             return [OP_MODE_NORMAL, OP_MODE_SABBATH]
 
@@ -81,7 +81,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
             if current_temp is None:
                 _LOGGER.exception(f"{self.name} has None for current_temperature (available: {self.available})!")
             return current_temp
-        except:
+        except Exception:
             _LOGGER.debug("Device doesn't report current temperature.")
             return None
 
@@ -118,7 +118,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
         """Return the minimum temperature if available, otherwise use hardcoded limits."""
         try:
             return getattr(self.setpoint_limits, f"{self.heater_type}_min")
-        except:
+        except Exception:
             _LOGGER.debug("No temperature setpoint limits available. Using hardcoded limits.")
             return TemperatureConverter.convert(self.temp_limits[f"{self.heater_type}_min"], UnitOfTemperature.FAHRENHEIT, self.native_temperature_unit)
 
@@ -127,7 +127,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
         """Return the maximum temperature if available, otherwise use hardcoded limits."""
         try:
             return getattr(self.setpoint_limits, f"{self.heater_type}_max")
-        except:
+        except Exception:
             _LOGGER.debug("No temperature setpoint limits available. Using hardcoded limits.")
             return TemperatureConverter.convert(self.temp_limits[f"{self.heater_type}_max"], UnitOfTemperature.FAHRENHEIT, self.native_temperature_unit)
 
@@ -139,7 +139,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
         try:
             if self.appliance.get_erd_value(self.turbo_erd_code):
                 return self.turbo_mode
-        except:
+        except Exception:
             _LOGGER.debug("Turbo mode not supported.")
         return OP_MODE_NORMAL
 

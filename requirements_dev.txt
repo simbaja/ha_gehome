@@ -5,3 +5,4 @@ homeassistant>=2026.11.3
 gehomesdk==2026.11.0
 magicattr==0.1.6
 pyrefly>=1.5.0
+ruff>=0.15.0

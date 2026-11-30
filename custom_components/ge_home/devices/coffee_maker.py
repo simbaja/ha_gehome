@@ -13,19 +13,19 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity import Entity
 
 from ..entities import (
-    GeCcmPotNotPresentBinarySensor,
-    GeErdSensor,
-    GeErdBinarySensor,
-    GeErdButton,
-    GeErdSwitch,
-    GeCcmBrewStrengthSelect,
-    GeCcmBrewTemperatureNumber,
     GeCcmBrewCupsNumber,
     GeCcmBrewSettingsButton,
-    GeCcmGrindBrewStrengthSelect,
-    GeCcmGrindBrewTemperatureNumber,
+    GeCcmBrewStrengthSelect,
+    GeCcmBrewTemperatureNumber,
     GeCcmGrindBrewCupsNumber,
     GeCcmGrindBrewStartButton,
+    GeCcmGrindBrewStrengthSelect,
+    GeCcmGrindBrewTemperatureNumber,
+    GeCcmPotNotPresentBinarySensor,
+    GeErdBinarySensor,
+    GeErdButton,
+    GeErdSensor,
+    GeErdSwitch,
 )
 from ..protocols import GeCoordinatorProtocol
 from .base import ApplianceApi

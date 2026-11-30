@@ -1,9 +1,9 @@
 import logging
 from typing import Any
 
+from gehomesdk import ErdConvertableDrawerMode
 from homeassistant.const import UnitOfTemperature
 from homeassistant.util.unit_system import UnitSystem
-from gehomesdk import ErdConvertableDrawerMode
 
 from ..common import OptionsConverter
 
@@ -40,7 +40,7 @@ class ConvertableDrawerModeOptionsConverter(OptionsConverter):
         try:
             v = value.split(" ")[0]
             return ErdConvertableDrawerMode[v.upper()]
-        except:
+        except Exception:
             _LOGGER.warning(f"Could not set drawer mode to {value.upper()}")
             return ErdConvertableDrawerMode.NA
         
@@ -57,7 +57,7 @@ class ConvertableDrawerModeOptionsConverter(OptionsConverter):
                 if t:
                     return f"{v} ({t}{self._units.temperature_unit})"
                 return v
-        except:
+        except Exception:
             pass
         
         return ErdConvertableDrawerMode.NA.stringify()

@@ -4,6 +4,7 @@ from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect
 from .ge_hood_fan_options import detect_hood_fan_speed
 
+
 class GeHoodFanSpeedSelect(GeErdSelect):
     def __init__(
             self,

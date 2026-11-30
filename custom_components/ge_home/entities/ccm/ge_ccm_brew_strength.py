@@ -1,7 +1,7 @@
 import logging
 from typing import Any
 
-from gehomesdk import ErdCode, ErdCcmBrewStrength
+from gehomesdk import ErdCcmBrewStrength, ErdCode
 from homeassistant.const import EntityCategory
 
 from ...protocols import ApplianceApiProtocol
@@ -23,14 +23,14 @@ class GeCcmBrewStrengthOptionsConverter(OptionsConverter):
     def from_option_string(self, value: str) -> Any:
         try:
             return ErdCcmBrewStrength[value.upper()]
-        except:
+        except Exception:
             _LOGGER.warning(f"Could not set brew strength to {value.upper()}")
             return self._default
 
     def to_option_string(self, value: ErdCcmBrewStrength) -> str | None:
         try:
             return value.stringify()
-        except:
+        except Exception:
             return self._default.stringify()
 
 class GeCcmBrewStrengthSelect(GeErdSelect, GeCcmCachedValue[str]):

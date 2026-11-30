@@ -1,10 +1,11 @@
-from homeassistant.const import EntityCategory
-from homeassistant.components.number import NumberMode
 from gehomesdk import ErdCode
+from homeassistant.components.number import NumberMode
+from homeassistant.const import EntityCategory
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdNumber
 from .ge_ccm_cached_value import GeCcmCachedValue
+
 
 class GeCcmBrewCupsNumber(GeErdNumber, GeCcmCachedValue[float]):
     def __init__(self, api: ApplianceApiProtocol):

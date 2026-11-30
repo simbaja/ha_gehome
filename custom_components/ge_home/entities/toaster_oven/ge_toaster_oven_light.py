@@ -46,7 +46,7 @@ class GeToasterOvenLight(GeErdLight):
     def is_on(self) -> bool:
         """Return True if light is on."""
         try:
-            return self.appliance.get_erd_value(self.erd_code) == True
+            return self.appliance.get_erd_value(self.erd_code)
         except KeyError:
             return False
 

@@ -2,7 +2,10 @@ import abc
 import logging
 from typing import TYPE_CHECKING
 
-from homeassistant.components.water_heater import WaterHeaterEntity, WaterHeaterEntityFeature
+from homeassistant.components.water_heater import (
+    WaterHeaterEntity,
+    WaterHeaterEntityFeature,
+)
 from homeassistant.const import UnitOfTemperature
 from propcache.api import cached_property
 

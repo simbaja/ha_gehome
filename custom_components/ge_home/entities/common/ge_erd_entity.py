@@ -1,11 +1,11 @@
-import enum
 from collections.abc import Mapping
 from datetime import timedelta
+import enum
 from typing import Any
 
-from propcache.api import cached_property
+from gehomesdk import ErdCode, ErdCodeClass, ErdCodeType, ErdMeasurementUnits
 from homeassistant.const import EntityCategory
-from gehomesdk import ErdCode, ErdCodeType, ErdCodeClass, ErdMeasurementUnits
+from propcache.api import cached_property
 
 from ...const import DOMAIN
 from ...protocols import ApplianceApiProtocol
@@ -75,7 +75,7 @@ class GeErdEntity(GeEntity):
         erd_string = self.erd_string
 
         # override the name if specified
-        if self._erd_override != None:
+        if self._erd_override is not None:
             erd_string = self._erd_override
 
         erd_title = " ".join(erd_string.split("_")).title()

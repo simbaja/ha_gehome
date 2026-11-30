@@ -36,7 +36,7 @@ When deciding where a change belongs, apply this boundary rule:
 Before considering a change complete:
 
 * [ ] Offline `unittest` suite passes (`.venv\Scripts\python.exe -m unittest discover -s tests`).
-* [ ] `pyright` and `pyrefly` report no new type errors or warnings in modified or added files.
+* [ ] `ruff`, `pyright`, and `pyrefly` report no new lint or type errors/warnings in modified or added files.
 * [ ] Markdown documentation is clean against `.markdownlint.json` rules when editing docs.
 * [ ] SDK vs. integration boundary is respected (no raw ERD converters in `ha_gehome`).
 * [ ] Async code paths contain no blocking I/O (`time.sleep`, synchronous `requests`).

@@ -5,7 +5,7 @@ from gehomesdk import ErdCode, ErdOnOff, IceMakerControlStatus
 from homeassistant.const import EntityCategory
 
 from ...protocols import ApplianceApiProtocol
-from ..common import GeErdSwitch, BoolConverter
+from ..common import BoolConverter, GeErdSwitch
 
 _LOGGER = logging.getLogger(__name__)
 

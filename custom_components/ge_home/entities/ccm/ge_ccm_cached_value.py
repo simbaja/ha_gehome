@@ -1,9 +1,9 @@
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T")
 
 
-class GeCcmCachedValue(Generic[T]):
+class GeCcmCachedValue[T]:
     def __init__(self) -> None:
         self._set_value: T | None = None
         self._last_device_value: T | None = None

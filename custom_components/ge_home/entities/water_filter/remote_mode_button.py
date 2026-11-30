@@ -1,6 +1,6 @@
 import logging
 
-from gehomesdk import ErdCode, ErdWaterFilterValveState, ErdWaterFilterManualMode
+from gehomesdk import ErdCode, ErdWaterFilterManualMode, ErdWaterFilterValveState
 from homeassistant.const import EntityCategory
 
 from ...const import DOMAIN

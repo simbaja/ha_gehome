@@ -1,12 +1,12 @@
 import logging
 
-from gehomesdk import ErdCodeType, ErdCodeClass, ErdDataType
+from gehomesdk import ErdCodeClass, ErdCodeType, ErdDataType
 from homeassistant.components.number import (
+    NumberDeviceClass,
     NumberEntity,
     NumberMode,
-    NumberDeviceClass,
 )
-from homeassistant.const import UnitOfTemperature, EntityCategory
+from homeassistant.const import EntityCategory, UnitOfTemperature
 from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol

@@ -35,7 +35,7 @@ class GeDryerWrinkleCareButton(GeErdButton):
         """The button is only available if remote control is enabled on the appliance."""
         try:
             return bool(self.appliance.get_erd_value(ErdCode.LAUNDRY_REMOTE_STATUS))
-        except:
+        except Exception:
             return False
 
     async def async_press(self) -> None:

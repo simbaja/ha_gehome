@@ -1,26 +1,26 @@
 import logging
 
-from homeassistant.helpers.entity import Entity
 from gehomesdk import (
-    ErdCode, 
     ErdApplianceType,
-    ErdHoodFanSpeedAvailability,
-    ErdHoodLightLevelAvailability,
+    ErdCode,
     ErdHoodFanSpeed,
+    ErdHoodFanSpeedAvailability,
     ErdHoodLightLevel,
-    ErdOnOff
+    ErdHoodLightLevelAvailability,
+    ErdOnOff,
 )
+from homeassistant.helpers.entity import Entity
 
-from .base import ApplianceApi
 from ..entities import (
+    ErdOnOffBoolConverter,
+    GeErdSwitch,
+    GeErdTimerSensor,
     GeHoodFan,
+    GeHoodFanSpeedSelect,
     GeHoodLight,
-    GeHoodLightLevelSelect, 
-    GeHoodFanSpeedSelect, 
-    GeErdTimerSensor, 
-    GeErdSwitch, 
-    ErdOnOffBoolConverter
+    GeHoodLightLevelSelect,
 )
+from .base import ApplianceApi
 
 _LOGGER = logging.getLogger(__name__)
 

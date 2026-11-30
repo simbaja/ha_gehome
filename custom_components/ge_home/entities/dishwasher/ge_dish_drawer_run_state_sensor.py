@@ -1,6 +1,6 @@
-from homeassistant.const import EntityCategory
 from gehomesdk import ErdCodeType
 from gehomesdk.erd.values.dishwasher import ErdUserSetting, UserDryOptionSetting
+from homeassistant.const import EntityCategory
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdPropertySensor

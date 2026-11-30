@@ -1,11 +1,17 @@
 from gehomesdk import ErdCodeType, ErdEspressoDrinkParameters, ErdEspressoRange
 from homeassistant.components.number import NumberDeviceClass, NumberMode
-from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime, UnitOfVolume
+from homeassistant.const import (
+    EntityCategory,
+    UnitOfTemperature,
+    UnitOfTime,
+    UnitOfVolume,
+)
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdNumber
+
 
 class GeEspressoRangeNumber(GeErdNumber):
     """Number backed by an espresso range ERD (value/min/max), written through its requested ERD"""

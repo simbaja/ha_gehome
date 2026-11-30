@@ -1,6 +1,6 @@
+from gehomesdk import ErdCcmGrindBrewSettings, ErdCode
 from homeassistant.components.number import NumberMode
 from homeassistant.const import EntityCategory, UnitOfTemperature
-from gehomesdk import ErdCcmGrindBrewSettings, ErdCode
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdNumber

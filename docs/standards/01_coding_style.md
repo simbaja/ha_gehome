@@ -74,16 +74,17 @@ self.initial_update = False
   * Use Home Assistant's specific callback/data types (e.g., `AddEntitiesCallback`, `ConfigEntry`, `Mapping[str, str]`) instead of `Callable` or `dict[str, Any]`.
   * Only use `Any` at untyped external boundaries (such as Home Assistant overrides that require `Mapping[str, Any]` or raw JSON payloads before validation), and never let `Any` propagate into internal helpers.
 
-## 6. Type Checking (`pyright` & `pyrefly`)
+## 6. Linting & Type Checking (`ruff`, `pyright`, & `pyrefly`)
 
-Run workspace type checking when writing code:
+Run workspace linting and type checking when writing code:
 
 ```powershell
+.venv\Scripts\ruff.exe check custom_components tests
 pyright
 .venv\Scripts\pyrefly.exe check custom_components\ge_home --python-interpreter-path .venv\Scripts\python.exe
 ```
 
-Matches `pyrightconfig.json` and `.vscode/settings.json` (`typeCheckingMode: "strict"`, `pythonVersion: "3.14"`). Ensure modified and newly created files have zero new Pyright errors or Pyrefly errors/warnings (such as unnecessary type conversions), and clean up pre-existing errors in files you touch when practical—working toward full `strict-typing` compliance (see `06_ha_quality_scale.md`). Dev dependencies (including `pyrefly`) are tracked in `requirements_dev.txt`. Also ensure `gehomesdk` ships a `py.typed` marker.
+Matches `pyproject.toml`, `pyrightconfig.json`, and `.vscode/settings.json` (`typeCheckingMode: "strict"`, `pythonVersion: "3.14"`). Ensure modified and newly created files have zero new Ruff, Pyright, or Pyrefly errors/warnings (such as unsorted imports, bare `except:`, or unnecessary type conversions), and clean up pre-existing errors in files you touch when practical—working toward full `strict-typing` compliance (see `06_ha_quality_scale.md`). Dev dependencies (including `ruff` and `pyrefly`) are tracked in `requirements_dev.txt`. Also ensure `gehomesdk` ships a `py.typed` marker.
 
 ## 7. Hard Red Lines (Forbidden)
 

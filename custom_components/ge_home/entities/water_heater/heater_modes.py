@@ -104,6 +104,6 @@ class WhHeaterModeConverter(OptionsConverter):
         try:
             if value is not None:
                 return self._get_mode_name(value)
-        except:
+        except Exception:
             pass
         return self._get_mode_name(ErdWaterHeaterMode.UNKNOWN)

@@ -1,5 +1,5 @@
-import logging
 from datetime import timedelta
+import logging
 
 from gehomesdk import ErdCode
 from propcache.api import cached_property
@@ -36,7 +36,7 @@ class GeWasherCycleButton(GeErdButton):
         """The button is only available if remote start is enabled on the appliance."""
         try:
             return self.appliance.get_erd_value(ErdCode.LAUNDRY_REMOTE_STATUS)
-        except:
+        except Exception:
             return False
 
     async def async_press(self) -> None:

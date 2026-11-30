@@ -16,14 +16,14 @@ class OvenWarmingStateOptionsConverter(OptionsConverter):
     def from_option_string(self, value: str) -> Any:
         try:
             return ErdOvenWarmingState[value.upper()]
-        except:
+        except Exception:
             _LOGGER.warning(f"Could not set Oven warming state to {value.upper()}")
             return ErdOvenWarmingState.OFF
     def to_option_string(self, value: ErdOvenWarmingState | None) -> str | None:
         try:
             if value is not None:
                 return value.stringify()
-        except:
+        except Exception:
             pass
         return ErdOvenWarmingState.OFF.stringify()
 

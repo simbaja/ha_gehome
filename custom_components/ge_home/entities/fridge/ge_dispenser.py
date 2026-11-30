@@ -5,11 +5,11 @@ from typing import Any
 
 from gehomesdk import (
     ErdCode,
-    ErdHotWaterStatus,
-    ErdPresent,
-    ErdPodStatus,
     ErdFullNotFull,
-    HotWaterStatus
+    ErdHotWaterStatus,
+    ErdPodStatus,
+    ErdPresent,
+    HotWaterStatus,
 )
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.util.unit_conversion import TemperatureConverter
@@ -18,10 +18,10 @@ from propcache.api import cached_property
 from ...protocols import ApplianceApiProtocol
 from ..common import GeAbstractWaterHeater
 from .const import (
-    HEATER_TYPE_DISPENSER, 
+    GE_FRIDGE_SUPPORT,
+    HEATER_TYPE_DISPENSER,
     OP_MODE_NORMAL,
     OP_MODE_SABBATH,
-    GE_FRIDGE_SUPPORT
 )
 
 _LOGGER = logging.getLogger(__name__)

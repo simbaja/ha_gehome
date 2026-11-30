@@ -2,6 +2,7 @@ from typing import Any
 
 from gehomesdk import ErdOnOff
 
+
 class BoolConverter:
     def boolify(self, value: Any) -> bool:
         return bool(value)
