@@ -19,7 +19,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 | :--- | :--- | :--- |
 | **Bronze** | Partial | `has-entity-name` |
 | **Silver** | Partial | `test-coverage` (>95%) |
-| **Gold** | Partial | `diagnostics`, `entity-translations`, `icon-translations`, `reconfigure-flow`, `repair-issues` |
+| **Gold** | Partial | `entity-translations`, `icon-translations`, `reconfigure-flow`, `repair-issues` |
 | **Platinum** | Complete | None |
 
 ---
@@ -66,7 +66,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 ## 3. Gold Tier (Polish & Diagnostics)
 
 * [x] **`devices`**: `DeviceInfo` registered in `devices/base.py` with `identifiers`, `name`, `manufacturer`, `model`, `sw_version`, and validated `serial_number` (`hw_version` is not exposed by SmartHQ).
-* [ ] **`diagnostics`**: Add `diagnostics.py` with `async_redact_data` for passwords, `refresh_token`, and sensitive identifiers.
+* [x] **`diagnostics`**: `diagnostics.py` implements config-entry and per-device diagnostics using `async_redact_data` for credentials/tokens and partial redaction (`redact_identifier`) for MAC/serial numbers; `_dump_appliance` and `gehomesdk`/`websockets` log filters scrub identifiers and query-string tokens.
 * [-] **`discovery`**: N/A — Cloud-push SmartHQ integration without local mDNS/SSDP/zeroconf discovery.
 * [-] **`discovery-update-info`**: N/A — No local network discovery.
 * [x] **`docs-data-update`**: Cloud-push WebSocket behavior, initial roster timeout, periodic fallback, and reconnect backoff documented in `docs/troubleshooting.md`.

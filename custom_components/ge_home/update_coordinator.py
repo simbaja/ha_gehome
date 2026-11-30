@@ -15,6 +15,7 @@ from gehomesdk import (
     EVENT_DISCONNECTED,
     EVENT_GOT_APPLIANCE_LIST,
     ErdApplianceType,
+    ErdCode,
     ErdCodeType,
     GeAppliance,
     GeAuthFailedError,
@@ -22,6 +23,8 @@ from gehomesdk import (
     GeGeneralServerError,
     GeNotAuthenticatedError,
     GeWebsocketClient,
+    UrlRedactingFilter,
+    redact_identifier,
 )
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
@@ -52,6 +55,22 @@ PLATFORMS = [
     "humidifier"
 ]
 _LOGGER = logging.getLogger(__name__)
+_URL_REDACTING_FILTER = UrlRedactingFilter()
+
+
+def install_log_redaction_filters() -> None:
+    """Attach URL query-string redaction filter to SDK and websocket loggers."""
+    for logger_name in (
+        "gehomesdk",
+        "gehomesdk.clients.async_login_flows",
+        "gehomesdk.clients.base_client",
+        "gehomesdk.clients.websocket_client",
+        "websockets",
+        "websockets.client",
+    ):
+        logger = logging.getLogger(logger_name)
+        if _URL_REDACTING_FILTER not in logger.filters:
+            logger.addFilter(_URL_REDACTING_FILTER)
 
 type GeHomeConfigEntry = ConfigEntry[GeHomeUpdateCoordinator]
 
@@ -85,6 +104,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         self._was_unavailable: bool = False
 
         self._reset_sync_state()
+        install_log_redaction_filters()
 
     #region Public Properties
 
@@ -135,7 +155,12 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
 
     @property
     def initialized(self) -> bool:
-        return self._init_done 
+        return self._init_done
+
+    @property
+    def retry_count(self) -> int:
+        """Return the current reconnect retry count."""
+        return self._retry_count
 
     @property
     def online(self) -> bool:
@@ -308,6 +333,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         # Reset asynchronous and synchronous states
         await self._async_reset_state()
         self._reset_sync_state()
+        install_log_redaction_filters()
 
     def _reset_sync_state(self):
         """ Reset synchronous state """
@@ -733,36 +759,21 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
 
         import pprint
         try:
-            _LOGGER.debug(f"--- COMPREHENSIVE DUMP FOR APPLIANCE: {appliance.mac_addr} ---")
-            appliance_data: dict[str, object] = {}
-            # dir() gets all attrs, including properties and methods
-            for attr_name in dir(appliance):
-                # skip "magic" methods and "private" attributes to reduce noise
-                if attr_name.startswith('_'):
-                    continue                
-                try:
-                    value = getattr(appliance, attr_name)
-                    # for now skip methods - we only want data
-                    if callable(value):
-                        continue
-                    appliance_data[attr_name] = value
-                except Exception:
-                    # some props might fail if called out of context
-                    appliance_data[attr_name] = "Error: Could not read attribute"
-            
-            # add the internal property cache (i.e. current values)
-            appliance_data["property_cache"] = {
-                k: appliance.get_erd_value(k) for k in appliance.known_properties
-            }
+            redacted_mac = redact_identifier(appliance.mac_addr)
+            _LOGGER.debug("--- COMPREHENSIVE DUMP FOR APPLIANCE: %s ---", redacted_mac)
+            appliance_data: dict[str, object] = dict(appliance.to_diagnostic_dict())
 
-            # add the update data if available
+            # add the update data if available (redacting serial numbers)
             if update_data is not None:
-                appliance_data["update_data"] = update_data
-            
+                appliance_data["update_data"] = {
+                    k: redact_identifier(v) if k == ErdCode.SERIAL_NUMBER and isinstance(v, str) else v
+                    for k, v in update_data.items()
+                }
+
             _LOGGER.debug(pprint.pformat(appliance_data))
             _LOGGER.debug("--- END OF COMPREHENSIVE DUMP ---")
         except Exception as e:
-            _LOGGER.error(f"Could not dump appliance {appliance}: {e}")
+            _LOGGER.error("Could not dump appliance %s: %s", redact_identifier(appliance.mac_addr), e)
 
     #endregion
 
