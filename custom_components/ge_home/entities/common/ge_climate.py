@@ -1,5 +1,5 @@
 import logging
-from typing import TYPE_CHECKING, Any, List, Optional
+from typing import TYPE_CHECKING, Any
 
 from gehomesdk import ErdCode, ErdCodeType, ErdMeasurementUnits, ErdOnOff
 from homeassistant.components.climate import ClimateEntity
@@ -33,7 +33,7 @@ class GeClimate(GeEntity, ClimateEntity):
         api: ApplianceApiProtocol,
         hvac_mode_converter: OptionsConverter,
         fan_mode_converter: OptionsConverter,
-        fan_only_fan_mode_converter: Optional[OptionsConverter] = None,
+        fan_only_fan_mode_converter: OptionsConverter | None = None,
         power_status_erd_code: ErdCodeType = ErdCode.AC_POWER_STATUS,
         current_temperature_erd_code: ErdCodeType = ErdCode.AC_AMBIENT_TEMPERATURE,
         target_temperature_erd_code: ErdCodeType = ErdCode.AC_TARGET_TEMPERATURE,
@@ -63,7 +63,7 @@ class GeClimate(GeEntity, ClimateEntity):
         return f"{DOMAIN}_{self.entity_identifier}_climate"
 
     @cached_property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         return f"{self.entity_identifier} Climate"
 
     @property
@@ -166,7 +166,7 @@ class GeClimate(GeEntity, ClimateEntity):
             return None
 
     @cached_property
-    def hvac_modes(self) -> List[HVACMode]:
+    def hvac_modes(self) -> list[HVACMode]:
         return [HVACMode.OFF] + [HVACMode(m) for m in self._hvac_mode_converter.options]
 
     @property
@@ -176,7 +176,7 @@ class GeClimate(GeEntity, ClimateEntity):
         return self._fan_mode_converter.to_option_string(self.appliance.get_erd_value(self.fan_mode_erd_code))
 
     @cached_property
-    def fan_modes(self) -> List[str]:
+    def fan_modes(self) -> list[str]:
         if self.hvac_mode == HVACMode.FAN_ONLY:
             return self._fan_only_fan_mode_converter.options
         return self._fan_mode_converter.options
@@ -235,5 +235,5 @@ class GeClimate(GeEntity, ClimateEntity):
         else:
             return (temperature_f - 32.0) * (5/9)
 
-    def _get_icon(self) -> Optional[str]:
+    def _get_icon(self) -> str | None:
         return "mdi:air-conditioner"

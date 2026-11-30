@@ -1,19 +1,17 @@
 import logging
-from typing import List, Optional
 
-from homeassistant.components.binary_sensor import BinarySensorDeviceClass
-from homeassistant.const import EntityCategory
-from homeassistant.helpers.entity import Entity
 from gehomesdk import (
-    GeAppliance,
-    ErdCode, 
     ErdApplianceType,
     ErdCcmBrewSettings,
     ErdCcmGrindBrewSettings,
-    ErdCcmGrindBrewStrength,
+    ErdCode,
+    GeAppliance,
 )
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.const import EntityCategory
+from homeassistant.helpers.entity import Entity
 
+from ..protocols import GeCoordinatorProtocol
 from .base import ApplianceApi
 from ..entities import (
     GeCcmPotNotPresentBinarySensor,
@@ -38,7 +36,7 @@ class CcmApi(ApplianceApi):
     """API class for Cafe Coffee Maker objects"""
     APPLIANCE_TYPE = ErdApplianceType.CAFE_COFFEE_MAKER
 
-    def __init__(self, coordinator: DataUpdateCoordinator, appliance: GeAppliance):
+    def __init__(self, coordinator: GeCoordinatorProtocol, appliance: GeAppliance):
         super().__init__(coordinator, appliance)
 
         # Standard coffee maker entities (3-byte brew settings at 0x900b).
@@ -67,10 +65,10 @@ class CcmApi(ApplianceApi):
             self._grind_brew_temperature_entity = GeCcmGrindBrewTemperatureNumber(self)
             self._grind_brew_cups_entity = GeCcmGrindBrewCupsNumber(self)
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
-        ccm_entities = [
+        ccm_entities: list[Entity] = [
             GeErdBinarySensor(self, ErdCode.CCM_IS_BREWING, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdBinarySensor(self, ErdCode.CCM_OUT_OF_WATER, device_class_override=BinarySensorDeviceClass.PROBLEM, entity_category=EntityCategory.DIAGNOSTIC),
             GeCcmPotNotPresentBinarySensor(self, ErdCode.CCM_POT_PRESENT, device_class_override=BinarySensorDeviceClass.PROBLEM, entity_category=EntityCategory.DIAGNOSTIC),

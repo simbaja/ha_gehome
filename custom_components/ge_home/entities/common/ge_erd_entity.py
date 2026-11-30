@@ -1,9 +1,9 @@
 import enum
 from collections.abc import Mapping
 from datetime import timedelta
-from propcache.api import cached_property
-from typing import Optional, Any
+from typing import Any
 
+from propcache.api import cached_property
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdCodeType, ErdCodeClass, ErdMeasurementUnits
 
@@ -39,10 +39,10 @@ class GeErdEntity(GeEntity):
         self,
         api: ApplianceApiProtocol,
         erd_code: ErdCodeType,
-        erd_override: Optional[str] = None,
-        icon_override: Optional[str] = None,
-        device_class_override: Optional[str] = None,
-        entity_category: Optional[EntityCategory] = None
+        erd_override: str | None = None,
+        icon_override: str | None = None,
+        device_class_override: str | None = None,
+        entity_category: EntityCategory | None = None
     ):
         super().__init__(api)
         self._erd_code = api.appliance.translate_erd_code(erd_code)
@@ -71,7 +71,7 @@ class GeErdEntity(GeEntity):
         return str(erd_code)
 
     @cached_property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         erd_string = self.erd_string
 
         # override the name if specified
@@ -82,10 +82,10 @@ class GeErdEntity(GeEntity):
         return f"{self.entity_identifier} {erd_title}"
 
     @cached_property
-    def unique_id(self) -> Optional[str]:
+    def unique_id(self) -> str | None:
         return f"{DOMAIN}_{self.entity_identifier}_{self.erd_string.lower()}"
 
-    def _stringify(self, value: Any, **kwargs: Any) -> Optional[str]:
+    def _stringify(self, value: Any, **kwargs: Any) -> str | None:
         """Stringify a value"""
         # Compound SDK values (e.g. FridgeWaterFilterStatus, FridgeModelInfo)
         # should display the primary field, not the whole object repr.
@@ -107,7 +107,7 @@ class GeErdEntity(GeEntity):
         return self.appliance.stringify_erd_value(value, **kwargs)
 
     @property
-    def _measurement_system(self) -> Optional[ErdMeasurementUnits]:
+    def _measurement_system(self) -> ErdMeasurementUnits | None:
         """
         Get the measurement system this appliance is using.  For now, uses the
         temperature unit if available, otherwise assumes imperial.

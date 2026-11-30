@@ -1,7 +1,7 @@
 """GE Home toaster oven light."""
 
 import logging
-from typing import Any, Optional
+from typing import Any
 
 from homeassistant.components.light.const import ColorMode
 from propcache.api import cached_property
@@ -16,16 +16,16 @@ _LOGGER = logging.getLogger(__name__)
 class GeToasterOvenLight(GeErdLight):
     """Light entity for GE toaster oven light controls."""
 
-    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, control_erd_code: Optional[ErdCodeType] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, control_erd_code: ErdCodeType | None = None):
         super().__init__(api, erd_code, color_mode=ColorMode.ONOFF)
         self._control_erd_code = control_erd_code
 
     @cached_property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         return f"{self.entity_identifier} Toaster Oven Light"
 
     @cached_property
-    def unique_id(self) -> Optional[str]:
+    def unique_id(self) -> str | None:
         return f"{DOMAIN}_{self.entity_identifier}_toaster_oven_light"
 
     @property

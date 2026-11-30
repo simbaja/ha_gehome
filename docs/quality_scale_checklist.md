@@ -20,7 +20,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 | **Bronze** | Partial | `has-entity-name` |
 | **Silver** | Partial | `action-exceptions`, `log-when-unavailable`, `parallel-updates`, `test-coverage` (>95%) |
 | **Gold** | Partial | `diagnostics`, `entity-translations`, `icon-translations`, `reconfigure-flow`, `repair-issues` |
-| **Platinum** | Partial | `strict-typing` (16 Pyright errors in `ha_gehome`; `py.typed` check on `gehomesdk`) |
+| **Platinum** | Partial | `inject-websession` (`config_flow.py` shared session audit) |
 
 ---
 
@@ -91,6 +91,6 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 
 * [x] **`async-dependency`**: `gehomesdk` is `asyncio`-native.
 * [~] **`inject-websession`**: `update_coordinator.py` injects `async_get_clientsession(hass)`; `config_flow.py` currently uses `async_create_clientsession` for login—audit whether shared `async_get_clientsession` can be used everywhere.
-* [~] **`strict-typing`**:
-  * `ha_gehome`: `pyrightconfig.json` and `.vscode/settings.json` enforce `typeCheckingMode: "strict"` (0 errors in all touched files; 183 errors remaining in untouched `devices/<appliance>.py` / `entities/<appliance>/`).
-  * `gehomesdk`: PEP 561 `py.typed` marker added and packaged (`setup.py` / `MANIFEST.in`); public re-exports updated.
+* [x] **`strict-typing`**:
+  * `ha_gehome`: `pyrightconfig.json` and `.vscode/settings.json` enforce `typeCheckingMode: "strict"` with 0 Pyright errors, 0 warnings, and Python 3.14+ native typing across the integration.
+  * `gehomesdk`: PEP 561 `py.typed` marker added and packaged (`setup.py` / `MANIFEST.in`); public re-exports and strict typing pass with 0 Pyright errors.

@@ -1,6 +1,5 @@
 import logging
 from propcache.api import cached_property
-from typing import Optional
 
 from homeassistant.components.number import (
     NumberEntity,
@@ -22,16 +21,16 @@ class GeErdNumber(GeErdEntity, NumberEntity):
         self, 
         api: ApplianceApiProtocol, 
         erd_code: ErdCodeType, 
-        erd_override: Optional[str] = None, 
-        icon_override: Optional[str] = None, 
-        device_class_override: Optional[str] = None,
-        uom_override: Optional[str] = None,
-        data_type_override: Optional[ErdDataType] = None,
+        erd_override: str | None = None, 
+        icon_override: str | None = None, 
+        device_class_override: str | None = None,
+        uom_override: str | None = None,
+        data_type_override: ErdDataType | None = None,
         min_value: float = 1,
         max_value: float = 100,
         step_value: float = 1,
         mode: NumberMode = NumberMode.AUTO,
-        entity_category: Optional[EntityCategory] = None
+        entity_category: EntityCategory | None = None
     ):
         super().__init__(api, erd_code, erd_override, icon_override, device_class_override, entity_category)
         self._uom_override = uom_override
@@ -58,7 +57,7 @@ class GeErdNumber(GeErdEntity, NumberEntity):
             return None
 
     @cached_property
-    def native_unit_of_measurement(self) -> Optional[str]:
+    def native_unit_of_measurement(self) -> str | None:
         return self._get_uom()
 
     @property
@@ -123,7 +122,7 @@ class GeErdNumber(GeErdEntity, NumberEntity):
         
         return None
 
-    def _get_device_class(self) -> Optional[str]:
+    def _get_device_class(self) -> str | None:
         if self._device_class_override:
             return self._device_class_override
         

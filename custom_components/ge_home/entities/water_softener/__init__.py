@@ -1,1 +1,3 @@
-from .shutoff_position import GeErdShutoffPositionSelect
+from .shutoff_position import (
+    GeErdShutoffPositionSelect as GeErdShutoffPositionSelect,
+)

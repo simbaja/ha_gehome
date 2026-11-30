@@ -1,7 +1,7 @@
 import logging
-from propcache.api import cached_property
-from typing import Any, List, Optional
+from typing import Any
 
+from propcache.api import cached_property
 from homeassistant.components.climate.const import (
     HVACMode,
     PRESET_ECO,
@@ -17,11 +17,11 @@ from .fan_mode_options import AcFanModeOptionsConverter, AcFanOnlyFanModeOptions
 _LOGGER = logging.getLogger(__name__)
 
 class WacHvacModeOptionsConverter(OptionsConverter):
-    def __init__(self, available_modes: Optional[ErdAcAvailableModes] = None):
+    def __init__(self, available_modes: ErdAcAvailableModes | None = None):
         self._available_modes = available_modes
 
     @property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         modes = [HVACMode.AUTO, HVACMode.COOL, HVACMode.DRY, HVACMode.FAN_ONLY]
         if self._available_modes and self._available_modes.has_heat:
             modes.append(HVACMode.HEAT)
@@ -45,7 +45,7 @@ class WacHvacModeOptionsConverter(OptionsConverter):
             _LOGGER.warning(f"Could not set HVAC mode to {value.upper()}")
             return ErdAcOperationMode.COOL
         
-    def to_option_string(self, value: Any) -> Optional[str]:
+    def to_option_string(self, value: Any) -> str | None:
         mapped = {
                 ErdAcOperationMode.ENERGY_SAVER: HVACMode.AUTO,
                 ErdAcOperationMode.AUTO: HVACMode.AUTO,

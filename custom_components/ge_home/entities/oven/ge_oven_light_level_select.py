@@ -1,5 +1,5 @@
 import logging
-from typing import List, Any, Optional
+from typing import Any
 
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCodeType, ErdOvenLightLevelAvailability, ErdOvenLightLevel, ErdCode
@@ -10,7 +10,7 @@ from ..common import GeErdSelect, OptionsConverter
 _LOGGER = logging.getLogger(__name__)
 
 class OvenLightLevelOptionsConverter(OptionsConverter):
-    def __init__(self, availability: Optional[ErdOvenLightLevelAvailability]):
+    def __init__(self, availability: ErdOvenLightLevelAvailability | None):
         super().__init__()
         self.availability = availability
         self.excluded_levels = [ErdOvenLightLevel.NOT_AVAILABLE]
@@ -19,7 +19,7 @@ class OvenLightLevelOptionsConverter(OptionsConverter):
             self.excluded_levels.append(ErdOvenLightLevel.DIM)
         
     @property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         return [i.stringify() for i in ErdOvenLightLevel if i not in self.excluded_levels]
     def from_option_string(self, value: str) -> Any:
         try:
@@ -27,7 +27,7 @@ class OvenLightLevelOptionsConverter(OptionsConverter):
         except:
             _LOGGER.warning(f"Could not set Oven light level to {value.upper()}")
             return ErdOvenLightLevel.OFF
-    def to_option_string(self, value: ErdOvenLightLevel | None) -> Optional[str]:
+    def to_option_string(self, value: ErdOvenLightLevel | None) -> str | None:
         try:
             if value is not None:
                 return value.stringify()
@@ -37,7 +37,7 @@ class OvenLightLevelOptionsConverter(OptionsConverter):
 
 class GeOvenLightLevelSelect(GeErdSelect):
 
-    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, erd_override: Optional[str] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, erd_override: str | None = None):
         erd_name = erd_code.name if isinstance(erd_code, ErdCode) else str(erd_code)
         availability_code = ErdCode[f"{erd_name}_AVAILABILITY"]
         self._availability: ErdOvenLightLevelAvailability | None = api.try_get_erd_value(availability_code)

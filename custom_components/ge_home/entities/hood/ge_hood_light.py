@@ -1,5 +1,5 @@
 import logging
-from typing import List, Optional, Any
+from typing import Any
 
 from homeassistant.components.light import ATTR_BRIGHTNESS
 from propcache.api import cached_property
@@ -14,17 +14,17 @@ _LOGGER = logging.getLogger(__name__)
 class GeHoodLight(GeErdLight):
     """Light entity for GE hood light level controls."""
 
-    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, control_erd_code: Optional[ErdCodeType] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, control_erd_code: ErdCodeType | None = None):
         super().__init__(api, erd_code)
         self._availability, self._converter = detect_hood_light_level(api)
         self._control_erd_code = control_erd_code
 
     @cached_property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         return f"{self.entity_identifier} Hood Light"
 
     @cached_property
-    def unique_id(self) -> Optional[str]:
+    def unique_id(self) -> str | None:
         return f"{DOMAIN}_{self.entity_identifier}_hood_light"
 
     @property
@@ -74,7 +74,7 @@ class GeHoodLight(GeErdLight):
         )
 
     @cached_property
-    def _light_options(self) -> List[str]:
+    def _light_options(self) -> list[str]:
         return [
             option
             for option in self._converter.options

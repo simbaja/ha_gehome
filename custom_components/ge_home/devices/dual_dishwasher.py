@@ -1,9 +1,8 @@
 import logging
-from typing import List
 
+from gehomesdk import ErdApplianceType, ErdCode, ErdRemoteCommand
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
-from gehomesdk import ErdCode, ErdApplianceType, ErdRemoteCommand
 
 from .base import ApplianceApi
 from ..entities import (
@@ -23,10 +22,10 @@ class DualDishwasherApi(ApplianceApi):
     """API class for dual dishwasher objects"""
     APPLIANCE_TYPE = ErdApplianceType.DUAL_DISH_WASHER
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
-        lower_entities = [
+        lower_entities: list[Entity] = [
             GeErdSensor(self, ErdCode.DISHWASHER_CYCLE_STATE, erd_override="lower_cycle_state", icon_override="mdi:state-machine"),
             GeErdSensor(self, ErdCode.DISHWASHER_TIME_REMAINING, erd_override="lower_time_remaining", suggested_uom="h"),
             GeErdBinarySensor(self, ErdCode.DISHWASHER_DOOR_STATUS, erd_override="lower_door_status", entity_category=EntityCategory.DIAGNOSTIC),
@@ -58,7 +57,7 @@ class DualDishwasherApi(ApplianceApi):
             GeDishwasherErrorActiveBinarySensor(self, ErdCode.DISHWASHER_ERROR, erd_override="lower_error_active"),
         ]
 
-        upper_entities = [
+        upper_entities: list[Entity] = [
             GeErdSensor(self, ErdCode.DISHWASHER_UPPER_CYCLE_STATE, erd_override="upper_cycle_state", icon_override="mdi:state-machine"),
             GeErdSensor(self, ErdCode.DISHWASHER_UPPER_TIME_REMAINING, erd_override="upper_time_remaining", suggested_uom="h"),
             GeErdBinarySensor(self, ErdCode.DISHWASHER_UPPER_DOOR_STATUS, erd_override="upper_door_status", entity_category=EntityCategory.DIAGNOSTIC),

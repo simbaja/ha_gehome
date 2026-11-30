@@ -1,15 +1,18 @@
 import logging
-from propcache.api import cached_property
 
 from gehomesdk import ErdCode, ErdRemoteStartExtendedTumble
+from propcache.api import cached_property
+
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdButton
 
 _LOGGER = logging.getLogger(__name__)
 
+
 class GeDryerWrinkleCareButton(GeErdButton):
     """A button to start Wrinkle Care (a remote, no-heat extended tumble) on a dryer."""
 
-    def __init__(self, api):
+    def __init__(self, api: ApplianceApiProtocol) -> None:
         super().__init__(api, ErdCode.LAUNDRY_DRYER_REMOTE_START_EXTENDED_TUMBLE)
 
     @cached_property

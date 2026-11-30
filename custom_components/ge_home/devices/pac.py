@@ -1,9 +1,8 @@
 import logging
-from typing import List
 
+from gehomesdk import ErdApplianceType, ErdCode
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
-from gehomesdk import ErdCode, ErdApplianceType
 
 from .base import ApplianceApi
 from ..entities import GePacClimate, GeErdSensor, GeErdSwitch, GeErdSelect, ErdOnOffBoolConverter, TurboQuietModeOptionsConverter
@@ -15,10 +14,10 @@ class PacApi(ApplianceApi):
     """API class for Portable AC objects"""
     APPLIANCE_TYPE = ErdApplianceType.PORTABLE_AIR_CONDITIONER
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
-        pac_entities = [
+        pac_entities: list[Entity] = [
             GePacClimate(self),
             GeErdSensor(self, ErdCode.AC_TARGET_TEMPERATURE, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.AC_AMBIENT_TEMPERATURE, entity_category=EntityCategory.DIAGNOSTIC),

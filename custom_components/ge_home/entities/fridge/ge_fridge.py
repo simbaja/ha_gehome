@@ -1,6 +1,6 @@
 """GE Home Sensor Entities - Fridge"""
 import logging
-from typing import Any, Dict
+from typing import Any
 
 from gehomesdk import (
     ErdCode,
@@ -39,7 +39,7 @@ class GeFridge(GeAbstractFridge):
         return OP_MODE_TURBO_COOL
 
     @property
-    def other_state_attrs(self) -> Dict[str, Any]:
+    def other_state_attrs(self) -> dict[str, Any]:
         if(self.api.has_erd_code(ErdCode.WATER_FILTER_STATUS)):
             filter_value = self.appliance.get_erd_value(ErdCode.WATER_FILTER_STATUS)
             filter_status = getattr(filter_value, "status", filter_value)
@@ -49,10 +49,10 @@ class GeFridge(GeAbstractFridge):
         return {}
 
     @property
-    def door_state_attrs(self) -> Dict[str, Any]:
+    def door_state_attrs(self) -> dict[str, Any]:
         """Get state attributes for the doors."""
         try:
-            data = {}
+            data: dict[str, str] = {}
             door_status = self.door_status
             if not door_status:
                 return {}

@@ -1,8 +1,8 @@
 import abc
 import logging
-from propcache.api import cached_property
-from typing import Any, Optional
+from typing import Any
 
+from propcache.api import cached_property
 from homeassistant.components.humidifier import HumidifierEntity, HumidifierDeviceClass
 from homeassistant.components.humidifier.const import HumidifierEntityFeature
 
@@ -44,7 +44,7 @@ class GeHumidifier(GeEntity, HumidifierEntity, metaclass=abc.ABCMeta):
         return f"{DOMAIN}_{self.entity_identifier}_{self._device_class}"
 
     @cached_property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         return f"{self.entity_identifier} {self._device_class.title()}"
 
     @property

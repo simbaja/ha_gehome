@@ -1,6 +1,6 @@
 import abc
 import logging
-from typing import TYPE_CHECKING, List, Optional
+from typing import TYPE_CHECKING
 
 from homeassistant.components.water_heater import WaterHeaterEntity, WaterHeaterEntityFeature
 from homeassistant.const import UnitOfTemperature
@@ -28,7 +28,7 @@ class GeAbstractWaterHeater(GeEntity, WaterHeaterEntity, metaclass=abc.ABCMeta):
         raise NotImplementedError
 
     @cached_property
-    def operation_list(self) -> List[str]:
+    def operation_list(self) -> list[str]:
         raise NotImplementedError
 
     @cached_property
@@ -36,7 +36,7 @@ class GeAbstractWaterHeater(GeEntity, WaterHeaterEntity, metaclass=abc.ABCMeta):
         return f"{DOMAIN}_{self.entity_identifier}_{self.heater_type}"
 
     @cached_property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         return f"{self.entity_identifier} {self.heater_type.title()}"
 
     @cached_property

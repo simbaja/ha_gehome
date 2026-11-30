@@ -1,5 +1,4 @@
 from propcache.api import cached_property
-from typing import Optional
 
 from homeassistant.const import EntityCategory
 from homeassistant.components.button import ButtonEntity, ButtonDeviceClass
@@ -12,7 +11,7 @@ from .ge_erd_entity import GeErdEntity
 class GeErdButton(GeErdEntity, ButtonEntity):
     """GE Entity for buttons"""
         
-    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, erd_override: Optional[str] = None, entity_category: Optional[EntityCategory] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, erd_override: str | None = None, entity_category: EntityCategory | None = None):
         super().__init__(api, erd_code, erd_override=erd_override, entity_category=entity_category)
 
     @property

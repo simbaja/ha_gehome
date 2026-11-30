@@ -1,4 +1,4 @@
-from typing import Any, List, Optional
+from typing import Any
 
 from gehomesdk import ErdAcTurboQuietMode
 
@@ -15,7 +15,7 @@ class TurboQuietModeOptionsConverter(OptionsConverter):
         self._has_quiet = has_quiet
 
     @property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         opts = [TURBO_QUIET_MODE_NORMAL]
         if self._has_turbo:
             opts.append(TURBO_QUIET_MODE_TURBO)
@@ -30,7 +30,7 @@ class TurboQuietModeOptionsConverter(OptionsConverter):
             TURBO_QUIET_MODE_QUIET: ErdAcTurboQuietMode.QUIET,
         }.get(value, ErdAcTurboQuietMode.NORMAL)
 
-    def to_option_string(self, value: Any) -> Optional[str]:
+    def to_option_string(self, value: Any) -> str | None:
         return {
             ErdAcTurboQuietMode.NORMAL: TURBO_QUIET_MODE_NORMAL,
             ErdAcTurboQuietMode.TURBO: TURBO_QUIET_MODE_TURBO,

@@ -1,6 +1,6 @@
 """GE Home Sensor Entities - Freezer"""
 import logging
-from typing import Any, Dict
+from typing import Any
 
 from gehomesdk import (
     ErdCode,
@@ -37,7 +37,7 @@ class GeFreezer(GeAbstractFridge):
         return OP_MODE_TURBO_FREEZE  
 
     @property
-    def door_state_attrs(self) -> Dict[str, Any]:
+    def door_state_attrs(self) -> dict[str, Any]:
         try:
             door_status = self.door_status.freezer
             if door_status and door_status != ErdDoorStatus.NA:

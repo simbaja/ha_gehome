@@ -1,28 +1,27 @@
+import logging
+
+from gehomesdk import (
+    ErdApplianceType,
+    ErdCode,
+    ErdConvertableDrawerMode,
+    ErdDataType,
+    ErdDoorStatus,
+    ErdFilterStatus,
+    ErdHotWaterStatus,
+    ErdOnOff,
+    FridgeAlertNotifications,
+    FridgeDoorStatus,
+    FridgeIceBucketStatus,
+    FridgeModelInfo,
+    FridgeSetPointLimits,
+    FridgeSetPoints,
+    HotWaterStatus,
+    IceMakerControlStatus,
+)
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-import logging
-from typing import List
-
 from homeassistant.const import EntityCategory, PERCENTAGE, UnitOfTime, UnitOfVolume
 from homeassistant.helpers.entity import Entity
-from gehomesdk import (
-    ErdCode,
-    ErdApplianceType,
-    ErdOnOff,
-    ErdHotWaterStatus,
-    FridgeIceBucketStatus,
-    IceMakerControlStatus,
-    ErdFilterStatus,
-    HotWaterStatus,
-    FridgeModelInfo,
-    FridgeDoorStatus,
-    FridgeSetPoints,
-    FridgeSetPointLimits,
-    ErdDoorStatus,
-    FridgeAlertNotifications,
-    ErdConvertableDrawerMode,
-    ErdDataType
-)
 
 from .base import ApplianceApi
 # This block is now split to import from the correct sub-folders
@@ -54,12 +53,12 @@ class FridgeApi(ApplianceApi):
     """API class for fridge objects"""
     APPLIANCE_TYPE = ErdApplianceType.FRIDGE
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
-        fridge_entities: List[Entity] = []
-        freezer_entities: List[Entity] = []
-        dispenser_entities: List[Entity] = []
+        fridge_entities: list[Entity] = []
+        freezer_entities: list[Entity] = []
+        dispenser_entities: list[Entity] = []
 
         # Get the statuses used to determine presence
 
@@ -83,7 +82,7 @@ class FridgeApi(ApplianceApi):
         units = self.hass.config.units
 
         # Common entities
-        common_entities = [
+        common_entities: list[Entity] = [
             GeErdSensor(self, ErdCode.FRIDGE_MODEL_INFO, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.DOOR_STATUS, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdPropertyBinarySensor(self, ErdCode.DOOR_STATUS, "any_open", entity_category=EntityCategory.DIAGNOSTIC)

@@ -1,9 +1,9 @@
 """GE Home Sensor Entities - Dispenser"""
 
 import logging
-from propcache.api import cached_property
-from typing import List, Dict, Any
+from typing import Any
 
+from propcache.api import cached_property
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.util.unit_conversion import TemperatureConverter
 
@@ -63,7 +63,7 @@ class GeDispenser(GeAbstractWaterHeater):
         return status.pod_status != ErdPodStatus.NA and status.brew_module != ErdPresent.NA
 
     @cached_property
-    def operation_list(self) -> List[str]:
+    def operation_list(self) -> list[str]:
         """Supported Operations List"""
         ops_list = [OP_MODE_NORMAL, OP_MODE_SABBATH]
         return ops_list
@@ -124,7 +124,7 @@ class GeDispenser(GeAbstractWaterHeater):
         return TemperatureConverter.convert(self._max_temp, UnitOfTemperature.FAHRENHEIT, self.native_temperature_unit)
 
     @property
-    def extra_state_attributes(self) -> Dict[str, Any]: # type: ignore
+    def extra_state_attributes(self) -> dict[str, Any]: # type: ignore
         data: dict[str, Any] = {}
         
         data["target_temperature"] = self.native_target_temperature

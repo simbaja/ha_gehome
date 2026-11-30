@@ -1,7 +1,7 @@
 from datetime import timedelta
-from propcache.api import cached_property
-from typing import Optional, Any
+from typing import Any
 
+from propcache.api import cached_property
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from gehomesdk import GeAppliance
@@ -52,7 +52,7 @@ class GeEntity:
         return self.api.entity_identifier
 
     @cached_property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         raise NotImplementedError
 
     @property
@@ -60,7 +60,7 @@ class GeEntity:
         return self._get_icon()
 
     @cached_property
-    def device_class(self) -> Optional[str]:
+    def device_class(self) -> str | None:
         return self._get_device_class()    
 
     @property
@@ -75,18 +75,18 @@ class GeEntity:
         """Run when entity will be removed from hass."""
         self._added = False
 
-    def _stringify(self, value: object, **kwargs: Any) -> Optional[str]:
+    def _stringify(self, value: object, **kwargs: Any) -> str | None:
         if isinstance(value, timedelta):
             return str(value)[:-3] if value else ""
         if value is None:
             return None
         return self.appliance.stringify_erd_value(value, **kwargs)
 
-    def _boolify(self, value: Any) -> Optional[bool]:
+    def _boolify(self, value: Any) -> bool | None:
         return self.appliance.boolify_erd_value(value)
 
-    def _get_icon(self) -> Optional[str]:
+    def _get_icon(self) -> str | None:
         return None
 
-    def _get_device_class(self) -> Optional[str]:
+    def _get_device_class(self) -> str | None:
         return None

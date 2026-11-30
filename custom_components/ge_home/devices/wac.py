@@ -1,10 +1,9 @@
 import logging
-from typing import List
 
-from homeassistant.const import EntityCategory
+from gehomesdk import ErdApplianceType, ErdCode
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
-from gehomesdk import ErdCode, ErdApplianceType
 
 from .base import ApplianceApi
 from ..entities import GeWacClimate, GeErdSensor, GeErdBinarySensor, GeErdSwitch, GeErdSelect, ErdOnOffBoolConverter, TurboQuietModeOptionsConverter
@@ -16,10 +15,10 @@ class WacApi(ApplianceApi):
     """API class for Window AC objects"""
     APPLIANCE_TYPE = ErdApplianceType.AIR_CONDITIONER
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
-        wac_entities = [
+        wac_entities: list[Entity] = [
             GeWacClimate(self),
             GeErdSensor(self, ErdCode.AC_TARGET_TEMPERATURE, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.AC_AMBIENT_TEMPERATURE, entity_category=EntityCategory.DIAGNOSTIC),

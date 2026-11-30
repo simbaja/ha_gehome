@@ -1,10 +1,9 @@
 import logging
-from typing import List
 
+from gehomesdk import ErdApplianceType, ErdCode, ErdRemoteCommand
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
-from gehomesdk import ErdCode, ErdApplianceType, ErdRemoteCommand
 
 from .base import ApplianceApi
 from ..entities import GeErdSensor, GeErdBinarySensor, GeErdPropertySensor, GeErdNumber, GeErdTimerNumber, GeDishwasherCommandButton
@@ -16,10 +15,10 @@ class DishwasherApi(ApplianceApi):
     """API class for dishwasher objects"""
     APPLIANCE_TYPE = ErdApplianceType.DISH_WASHER
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
-        dishwasher_entities = [
+        dishwasher_entities: list[Entity] = [
             GeErdSensor(self, ErdCode.DISHWASHER_CYCLE_NAME),
             GeErdSensor(self, ErdCode.DISHWASHER_CYCLE_STATE, icon_override="mdi:state-machine"),
             GeErdSensor(self, ErdCode.DISHWASHER_OPERATING_MODE),

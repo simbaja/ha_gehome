@@ -1,8 +1,8 @@
 import asyncio
 import logging
-from propcache.api import cached_property
-from typing import Any, Dict, List, Optional
+from typing import Any
 
+from propcache.api import cached_property
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import Entity
@@ -27,7 +27,7 @@ from ..protocols import GeCoordinatorProtocol
 _LOGGER = logging.getLogger(__name__)
 
 
-def _is_valid_serial(serial: Optional[str]) -> bool:
+def _is_valid_serial(serial: str | None) -> bool:
     """Whether a serial number is usable as an identifier.
 
     Rejects blank/whitespace-only values, all-zero values, and values
@@ -43,7 +43,7 @@ def _is_valid_serial(serial: Optional[str]) -> bool:
     return serial.isprintable()
 
 
-def _is_valid_mac(mac: Optional[str]) -> bool:
+def _is_valid_mac(mac: str | None) -> bool:
     """Whether a MAC address is usable as an identifier."""
     return bool(mac) and not mac.isspace()
 
@@ -53,24 +53,24 @@ class ApplianceApi:
 
     Since a physical device can have many entities, we"ll pool common elements here
     """
-    APPLIANCE_TYPE: Optional[ErdApplianceType] = None
+    APPLIANCE_TYPE: ErdApplianceType | None = None
 
     def __init__(self, coordinator: GeCoordinatorProtocol, appliance: GeAppliance):
         if not appliance.initialized:
             raise RuntimeError("Appliance not ready")
         self._appliance = appliance
-        self._loop: Optional[asyncio.AbstractEventLoop] = appliance.client.loop
+        self._loop: asyncio.AbstractEventLoop | None = appliance.client.loop
         self._hass = coordinator.hass
         self.coordinator: GeCoordinatorProtocol = coordinator
         self.initial_update = False
-        self._entities: Dict[str, Entity] = {}
+        self._entities: dict[str, Entity] = {}
 
     @property
     def hass(self) -> HomeAssistant:
         return self._hass
 
     @property
-    def loop(self) -> Optional[asyncio.AbstractEventLoop]:
+    def loop(self) -> asyncio.AbstractEventLoop | None:
         if self._loop is None:
             self._loop = self._appliance.client.loop
         return self._loop
@@ -206,18 +206,18 @@ class ApplianceApi:
         )
 
     @property
-    def entities(self) -> List[Entity]:       
+    def entities(self) -> list[Entity]:       
         return list(self._entities.values())
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         """Create Entities for this device."""
         return self.get_base_entities()
 
-    def get_base_entities(self) -> List[Entity]:
+    def get_base_entities(self) -> list[Entity]:
         """Create base entities (i.e. common between all appliances)."""
         from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
         from ..entities import GeErdSensor, GeErdSwitch, GeErdPropertySensor
-        entities: List[Entity] = [
+        entities: list[Entity] = [
             GeErdSensor(self, ErdCode.CLOCK_TIME, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSwitch(self, ErdCode.SABBATH_MODE),
         ]
@@ -303,7 +303,7 @@ class ApplianceApi:
         except:
             return False
 
-    def _infer_brand_from_model(self, model: str) -> Optional[ErdBrand]:
+    def _infer_brand_from_model(self, model: str) -> ErdBrand | None:
         """
         Infer the appliance brand from model number using first-letter mapping
         and special prefix handling.

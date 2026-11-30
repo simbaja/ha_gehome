@@ -1,33 +1,34 @@
 import logging
-from typing import List
+from typing import Any, cast
 
-from homeassistant.const import EntityCategory
-from homeassistant.components.binary_sensor import BinarySensorDeviceClass
-from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.helpers.entity import Entity
 from gehomesdk import (
     CooktopStatus,
-    ErdCode,
     ErdApplianceType,
+    ErdCode,
     ErdCooktopConfig,
     ErdDataType,
 )
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.components.sensor import SensorDeviceClass
+from homeassistant.const import EntityCategory
+from homeassistant.helpers.entity import Entity
+
 from ..entities import (
     GeCooktopStatusBinarySensor,
-    GeErdPropertyBinarySensor,
-    GeErdPropertySensor,
     GeErdBinarySensor,
     GeErdButton,
+    GeErdPropertyBinarySensor,
+    GeErdPropertySensor,
     GeErdSensor,
+    GeErdTimerNumber,
     GeErdTimerSensor,
-    GeErdTimerNumber
 )
 from .base import ApplianceApi
 
 _LOGGER = logging.getLogger(__name__)
 
 
-def build_cooktop_entities(api: ApplianceApi) -> List[Entity]:
+def build_cooktop_entities(api: ApplianceApi) -> list[Entity]:
     """Create cooktop entities if this appliance reports a cooktop."""
 
     cooktop_config = ErdCooktopConfig.NONE
@@ -54,11 +55,12 @@ def build_cooktop_entities(api: ApplianceApi) -> List[Entity]:
     if cooktop_status is None:
         return []
 
-    cooktop_entities: List[Entity] = [
+    cooktop_entities: list[Entity] = [
         GeCooktopStatusBinarySensor(api, cooktop_status_erd)
     ]
 
-    for burner_name, burner_state in cooktop_status.burners.items():
+    burners = cast(dict[str, Any], cooktop_status.burners)  # pyright: ignore[reportUnknownMemberType]
+    for burner_name, burner_state in burners.items():
         if burner_state.exists:
             prop = _camel_to_snake(burner_name)
             cooktop_entities.append(
@@ -127,7 +129,7 @@ class CooktopApi(ApplianceApi):
 
     APPLIANCE_TYPE = ErdApplianceType.COOKTOP
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
         cooktop_entities = build_cooktop_entities(self)
 

@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from gehomesdk import ErdCode, ErdToasterOvenCookMode, ErdToasterOvenSize, ToasterOvenCookSetting
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
@@ -78,7 +78,7 @@ class GeToasterOven(GeAbstractWaterHeater):
         return setting.cook_mode.stringify()
 
     @cached_property
-    def operation_list(self) -> List[str]:
+    def operation_list(self) -> list[str]:
         return [m for mode in ErdToasterOvenCookMode if (m := mode.stringify()) is not None]
 
     @property
@@ -97,7 +97,7 @@ class GeToasterOven(GeAbstractWaterHeater):
         return self.MAX_TEMPERATURE
 
     @property
-    def extra_state_attributes(self) -> Optional[Dict[str, Any]]:  # type: ignore
+    def extra_state_attributes(self) -> dict[str, Any] | None:  # type: ignore
         setting = self._current_setting
         if setting is None:
             return None
@@ -131,7 +131,7 @@ class GeToasterOven(GeAbstractWaterHeater):
         await self._write_setting(new_setting)
 
     @property
-    def _current_setting(self) -> Optional[ToasterOvenCookSetting]:
+    def _current_setting(self) -> ToasterOvenCookSetting | None:
         try:
             setting = self.appliance.get_erd_value(self._setting_erd)
         except KeyError:

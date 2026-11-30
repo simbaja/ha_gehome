@@ -6,7 +6,7 @@ Changes are written to 0x20c1
 substance and flow bucket bytes the washer last reported.
 """
 import logging
-from typing import Any, List, Optional
+from typing import Any
 
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdCodeType
@@ -31,13 +31,13 @@ _PANEL_DOSAGES = [
 
 class SmartDispenseDosageOptionsConverter(OptionsConverter):
     @property
-    def options(self) -> List[str]:
+    def options(self) -> list[str]:
         return [d.name.replace("_", " ").title() for d in _PANEL_DOSAGES]
 
     def from_option_string(self, value: str) -> Any:
         return ErdSmartDispenseDosageType[value.upper().replace(" ", "_")]
 
-    def to_option_string(self, value: Any) -> Optional[str]:
+    def to_option_string(self, value: Any) -> str | None:
         if isinstance(value, ErdSmartDispenseAdjustabilityOption):
             return value.dosage.name.replace("_", " ").title()
         return None
@@ -59,7 +59,7 @@ class GeWasherSmartDispenseSelect(GeErdSelect):
         )
 
     @property
-    def options(self) -> List[str]:  # type: ignore
+    def options(self) -> list[str]:  # type: ignore
         options = list(self._converter.options)
         # Show a non-panel value (e.g. Regular) if the washer reports one, so the state is never blank.
         current = self.current_option

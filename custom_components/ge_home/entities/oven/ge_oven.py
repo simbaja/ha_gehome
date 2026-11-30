@@ -1,8 +1,8 @@
 """GE Home Sensor Entities - Oven"""
 import logging
-from propcache.api import cached_property
-from typing import Any, Dict, List, Optional, Set
+from typing import Any
 
+from propcache.api import cached_property
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 
 from gehomesdk import (
@@ -107,15 +107,15 @@ class GeOven(GeAbstractWaterHeater):
             return OP_MODE_COOK_UNK
 
     @cached_property
-    def operation_list(self) -> List[str]:
+    def operation_list(self) -> list[str]:
         #lookup all the available cook modes
         erd_code = self.get_erd_code("AVAILABLE_COOK_MODES")
-        cook_modes: Set[ErdOvenCookMode] = self.appliance.get_erd_value(erd_code)
+        cook_modes: set[ErdOvenCookMode] = self.appliance.get_erd_value(erd_code)
         _LOGGER.debug(f"Available Cook Modes: {cook_modes}")
 
         #get the extended cook modes and add them to the list
         ext_erd_code = self.get_erd_code("EXTENDED_COOK_MODES")
-        ext_cook_modes: Set[ErdOvenCookMode] | None = self.api.try_get_erd_value(ext_erd_code)
+        ext_cook_modes: set[ErdOvenCookMode] | None = self.api.try_get_erd_value(ext_erd_code)
         _LOGGER.debug(f"Extended Cook Modes: {ext_cook_modes}")
         if ext_cook_modes:
             cook_modes = cook_modes.union(ext_cook_modes)
@@ -242,13 +242,13 @@ class GeOven(GeAbstractWaterHeater):
         return value
 
     @property
-    def display_state(self) -> Optional[str]:
+    def display_state(self) -> str | None:
         erd_code = self.get_erd_code("CURRENT_STATE")
         erd_value = self.appliance.get_erd_value(erd_code)
         return self._stringify(erd_value, temp_units=self.native_temperature_unit)
 
     @property
-    def extra_state_attributes(self) -> Optional[Dict[str, Any]]: # type: ignore
+    def extra_state_attributes(self) -> dict[str, Any] | None: # type: ignore
         probe_present = False
         if self.api.has_erd_code(self.get_erd_code("PROBE_PRESENT")):
             probe_present: bool = self.get_erd_value("PROBE_PRESENT")

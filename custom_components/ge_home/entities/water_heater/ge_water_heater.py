@@ -1,6 +1,6 @@
 """GE Home Sensor Entities - Oven"""
 import logging
-from typing import Any, List
+from typing import Any
 
 from gehomesdk import ErdCode, ErdWaterHeaterMode
 from homeassistant.components.water_heater import WaterHeaterEntityFeature
@@ -46,7 +46,7 @@ class GeWaterHeater(GeAbstractWaterHeater):
         return self._modes_converter.to_option_string(erd_mode)
 
     @cached_property
-    def operation_list(self) -> List[str]:
+    def operation_list(self) -> list[str]:
         return self._modes_converter.options
 
     @property

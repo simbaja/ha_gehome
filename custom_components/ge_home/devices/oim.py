@@ -1,5 +1,4 @@
 import logging
-from typing import List
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
@@ -26,7 +25,7 @@ class OimApi(ApplianceApi):
     """API class for Opal Ice Maker objects"""
     APPLIANCE_TYPE = ErdApplianceType.OPAL_ICE_MAKER
 
-    def get_all_entities(self) -> List[Entity]:
+    def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
         oim_entities = [
