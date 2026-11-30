@@ -1,7 +1,6 @@
-"""Offline unit tests for Gold diagnostics and log/dump redaction."""
+"""Offline unit tests for Gold diagnostics redaction."""
 
 import json
-import logging
 from typing import cast
 import unittest
 from unittest.mock import MagicMock
@@ -13,10 +12,6 @@ from custom_components.ge_home.const import CONF_REFRESH_TOKEN, DOMAIN
 from custom_components.ge_home.diagnostics import (
     async_get_config_entry_diagnostics,
     async_get_device_diagnostics,
-)
-from custom_components.ge_home.update_coordinator import (
-    GeHomeUpdateCoordinator,
-    install_log_redaction_filters,
 )
 
 
@@ -93,37 +88,6 @@ class TestDiagnostics(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("****02C6", result["mac_addr"])
         self.assertEqual("****3456", result["serial_number"])
         self.assertEqual("JB645RKSS", result["model"])
-
-    def test_dump_appliance_redacts_mac_and_serial(self) -> None:
-        coordinator = GeHomeUpdateCoordinator.__new__(GeHomeUpdateCoordinator)
-        client = MagicMock()
-        client.client_priority = 1
-        appliance = cast(GeAppliance, GeAppliance("010000FB02C6", client))
-        appliance._property_cache[ErdCode.SERIAL_NUMBER] = "AB123456"  # pyright: ignore[reportPrivateUsage]
-
-        logger_name = "custom_components.ge_home.update_coordinator"
-        with self.assertLogs(logger_name, level=logging.DEBUG) as logs:
-            coordinator._dump_appliance(  # pyright: ignore[reportPrivateUsage]
-                appliance,
-                {ErdCode.SERIAL_NUMBER: "AB123456"},
-            )
-
-        joined = "\n".join(logs.output)
-        self.assertNotIn("010000FB02C6", joined)
-        self.assertNotIn("AB123456", joined)
-        self.assertIn("****02C6", joined)
-        self.assertIn("****3456", joined)
-
-    def test_log_redaction_filter_scrubs_websocket_query_token(self) -> None:
-        install_log_redaction_filters()
-        ws_logger = logging.getLogger("websockets.client")
-        with self.assertLogs("websockets.client", level=logging.DEBUG) as logs:
-            ws_logger.debug(
-                "Connecting to %s",
-                "wss://api.example.com/v1/ws?token=secret-jwt-value",
-            )
-        joined = "\n".join(logs.output)
-        self.assertNotIn("secret-jwt-value", joined)
 
 
 if __name__ == "__main__":

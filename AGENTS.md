@@ -43,7 +43,7 @@ Run all commands from the repository root using the project virtual environment:
 - **Run a single test file:**
 
   ```powershell
-  .venv\Scripts\python.exe -m unittest tests/test_oven_operation_modes.py
+  .venv\Scripts\python.exe -m unittest tests/entities/oven/test_oven_operation_modes.py
   ```
 
 - **Lint & type check (`ruff`, `pyright`, & `pyrefly` workspace validation):**
