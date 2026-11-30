@@ -18,7 +18,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 | Tier | Status | Key Remaining Gaps |
 | :--- | :--- | :--- |
 | **Bronze** | Partial | `has-entity-name` |
-| **Silver** | Partial | `log-when-unavailable`, `parallel-updates`, `test-coverage` (>95%) |
+| **Silver** | Partial | `test-coverage` (>95%) |
 | **Gold** | Partial | `diagnostics`, `entity-translations`, `icon-translations`, `reconfigure-flow`, `repair-issues` |
 | **Platinum** | Complete | None |
 
@@ -56,8 +56,8 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 * [x] **`docs-installation-parameters`**: Username, password, region, and MFA steps are documented in `README.md`.
 * [x] **`entity-unavailable`**: `GeEntity.available` reflects `appliance.available and coordinator.online`.
 * [x] **`integration-owner`**: `codeowners: ["@simbaja"]` set in `manifest.json`.
-* [ ] **`log-when-unavailable`**: Audit coordinator reconnect/offline logging so unavailability and recovery are logged once per transition.
-* [ ] **`parallel-updates`**: Define `PARALLEL_UPDATES` across platform modules (`sensor.py`, `switch.py`, `select.py`, etc.).
+* [x] **`log-when-unavailable`**: `GeHomeUpdateCoordinator._update_availability_logging` logs once at `WARNING` when `online` transitions to `False` and once at `INFO` when restored, avoiding retry log spam.
+* [x] **`parallel-updates`**: `PARALLEL_UPDATES = 0` defined across all 11 platform modules (`binary_sensor.py`, `button.py`, `climate.py`, `fan.py`, `humidifier.py`, `light.py`, `number.py`, `select.py`, `sensor.py`, `switch.py`, `water_heater.py`).
 * [x] **`reauthentication-flow`**: `async_step_reauth` (including MFA handling) implemented in `config_flow.py`.
 * [ ] **`test-coverage`**: Currently only `tests/test_oven_operation_modes.py` (5 tests); target >95% offline coverage across all modules.
 
