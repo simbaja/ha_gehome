@@ -209,7 +209,9 @@ class ApplianceApi:
 
         return DeviceInfo(
             identifiers={(DOMAIN, self.mac_addr)},
-            serial_number=self.serial_number,
+            serial_number=(
+                self.serial_number if _is_valid_serial(self.serial_number) else None
+            ),
             name=self.name,
             manufacturer=self.brand,
             model=self.model_number,

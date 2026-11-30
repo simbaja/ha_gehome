@@ -65,7 +65,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 
 ## 3. Gold Tier (Polish & Diagnostics)
 
-* [~] **`devices`**: `DeviceInfo` registered in `devices/base.py` with serial/MAC quirks; verify `serial_number` / `hw_version` / `sw_version` completeness.
+* [x] **`devices`**: `DeviceInfo` registered in `devices/base.py` with `identifiers`, `name`, `manufacturer`, `model`, `sw_version`, and validated `serial_number` (`hw_version` is not exposed by SmartHQ).
 * [ ] **`diagnostics`**: Add `diagnostics.py` with `async_redact_data` for passwords, `refresh_token`, and sensitive identifiers.
 * [-] **`discovery`**: N/A — Cloud-push SmartHQ integration without local mDNS/SSDP/zeroconf discovery.
 * [-] **`discovery-update-info`**: N/A — No local network discovery.
