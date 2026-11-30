@@ -96,6 +96,7 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._mfa_method: str = "email"
         self._last_error: str | None = None
         self._reauth_entry: config_entries.ConfigEntry | None = None
+        self._reconfigure_entry: config_entries.ConfigEntry | None = None
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the initial step."""
@@ -121,18 +122,43 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self._reauth_entry = self.hass.config_entries.async_get_entry(
                 self.context.get("entry_id", "")
             )
+        return await self._async_step_existing_entry(
+            user_input, entry=self._reauth_entry, step_id="reauth"
+        )
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Handle user-initiated reconfiguration of credentials and region."""
+        if self._reconfigure_entry is None:
+            self._reconfigure_entry = self.hass.config_entries.async_get_entry(
+                self.context.get("entry_id", "")
+            )
+        return await self._async_step_existing_entry(
+            user_input, entry=self._reconfigure_entry, step_id="reconfigure"
+        )
+
+    async def _async_step_existing_entry(
+        self,
+        user_input: dict[str, Any] | None,
+        *,
+        entry: config_entries.ConfigEntry | None,
+        step_id: str,
+    ) -> ConfigFlowResult:
+        """Render and process credential updates for reauth or reconfigure."""
         if user_input is None or not self._reauth_form_shown:
             self._reauth_form_shown = True
             prefill: dict[str, Any] = {}
-            if self._reauth_entry:
+            if entry:
                 prefill = {
-                    CONF_USERNAME: self._reauth_entry.data.get(CONF_USERNAME, ""),
-                    CONF_REGION: self._reauth_entry.data.get(CONF_REGION, ""),
+                    CONF_USERNAME: entry.data.get(CONF_USERNAME, ""),
+                    CONF_REGION: entry.data.get(CONF_REGION, ""),
                 }
-            return self.async_show_form(step_id="reauth", data_schema=_get_user_schema(prefill))
+            return self.async_show_form(
+                step_id=step_id, data_schema=_get_user_schema(prefill)
+            )
 
-        return await self._async_start_login(user_input, step_id="reauth")
+        return await self._async_start_login(user_input, step_id=step_id)
 
     async def async_step_mfa(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Prompt for the one-time verification code."""
@@ -265,11 +291,19 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         else:
             _LOGGER.warning("No refresh token returned; reconnects may require re-auth")
 
-        if self._reauth_entry:
-            self.hass.config_entries.async_update_entry(self._reauth_entry, data=data)
+        if target_entry := (self._reauth_entry or self._reconfigure_entry):
+            reason = (
+                "reauth_successful"
+                if self._reauth_entry is not None
+                else "reconfigure_successful"
+            )
+            self.hass.config_entries.async_update_entry(
+                target_entry, title=self._pending[CONF_USERNAME], data=data
+            )
             self.hass.async_create_task(
-                self.hass.config_entries.async_reload(self._reauth_entry.entry_id))
-            return self.async_abort(reason="reauth_successful")
+                self.hass.config_entries.async_reload(target_entry.entry_id)
+            )
+            return self.async_abort(reason=reason)
 
         return self.async_create_entry(
             title=self._pending[CONF_USERNAME],

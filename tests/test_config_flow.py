@@ -341,6 +341,48 @@ class TestGeHomeConfigFlow(unittest.IsolatedAsyncioTestCase):
         hass.config_entries.async_update_entry.assert_called_once()
         hass.config_entries.async_reload.assert_called_once_with("entry_1")
 
+    async def test_reconfigure_updates_entry_and_reloads(self) -> None:
+        existing = SimpleNamespace(
+            entry_id="entry_1",
+            data={CONF_USERNAME: "old@example.com", CONF_REGION: "US"},
+        )
+        hass = _make_mock_hass(existing)
+        flow = _new_flow(hass, entry_id="entry_1")
+
+        form = await flow.async_step_reconfigure(None)
+        self.assertEqual(FlowResultType.FORM, form.get("type"))
+        self.assertEqual("reconfigure", form.get("step_id"))
+
+        mock_login = MagicMock()
+        mock_login.async_login = AsyncMock(
+            return_value=GeLoginResult(
+                mfa_required=False,
+                token={"refresh_token": "reconf_tok"},
+            )
+        )
+        with (
+            patch(
+                "custom_components.ge_home.config_flow.async_create_clientsession",
+                return_value=_make_mock_session(),
+            ),
+            patch(
+                "custom_components.ge_home.config_flow.GeSmartHqLogin",
+                return_value=mock_login,
+            ),
+        ):
+            done = await flow.async_step_reconfigure(
+                {
+                    CONF_USERNAME: "new@example.com",
+                    CONF_PASSWORD: "new_password",
+                    CONF_REGION: "EU",
+                }
+            )
+
+        self.assertEqual(FlowResultType.ABORT, done.get("type"))
+        self.assertEqual("reconfigure_successful", done.get("reason"))
+        hass.config_entries.async_update_entry.assert_called_once()
+        hass.config_entries.async_reload.assert_called_once_with("entry_1")
+
 
 class TestGeHomeOptionsFlow(unittest.IsolatedAsyncioTestCase):
     """Tests for GeHomeOptionsFlow."""
