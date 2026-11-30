@@ -75,6 +75,7 @@ Home Assistant custom integration (`cloud_push`) for GE WiFi-enabled (SmartHQ) a
 {% if version_installed.split('.') | map('int') < '2026.11.0'.split('.') | map('int') %}
 
 * Migrated climate and water heater entities to `native_*` temperature properties and removed deprecated `CONNECTION_CLASS` from config flow (#576)
+* Added `protocols` layer, enforced strict Pyright typing with Python 3.14+ annotations, and expanded offline unit tests
 * Fixed MFA config and re-auth flows (isolated login cookies, re-auth form handling) [#561] (#574)
 * Fixed `_async_remove_stale_devices` performance and `device_registry.devices` deprecation [#568, #558] (#579)
 * Fixed oven Warm mode to send 170°F (#562) and reversed oven control lock via `gehomesdk` [#552]
@@ -135,7 +136,8 @@ Home Assistant custom integration (`cloud_push`) for GE WiFi-enabled (SmartHQ) a
 
 {% if version_installed.split('.') | map('int') < '2026.11.0'.split('.') | map('int') %}
 
-* Expanded espresso maker support (brewing/emptying status, problem sensors, last brew details, water hardness, standby/steam/rinse, and per-drink parameters) [#438] (#565)
+* Added configurable native Home Assistant entity naming (`has_entity_name`) via `use_legacy_naming` option [#452]
+* Expanded espresso maker support (brewing/emptying status, problem sensors, last brew details, water hardness, standby/steam durations, and per-drink parameters) [#438] (#565)
 * Added Café Speciality Grind and Brew coffee maker support and descale remaining cycles sensor [#251, #445, #547] (#572)
 * Added independent oven light entities and preferred oven cooking mode ordering (#564)
 * Added water heater mixing valve capacity, anode rod, hot water remaining, time-to-temperature, and T1/T2/T6/groundwater temperature sensors [#437] (#560)
