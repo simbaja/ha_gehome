@@ -4,7 +4,7 @@ from typing import List, Any, Optional
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCodeType, ErdOvenLightLevelAvailability, ErdOvenLightLevel, ErdCode
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect, OptionsConverter
 
 _LOGGER = logging.getLogger(__name__)
@@ -27,7 +27,7 @@ class OvenLightLevelOptionsConverter(OptionsConverter):
         except:
             _LOGGER.warning(f"Could not set Oven light level to {value.upper()}")
             return ErdOvenLightLevel.OFF
-    def to_option_string(self, value: ErdOvenLightLevel) -> Optional[str]:
+    def to_option_string(self, value: ErdOvenLightLevel | None) -> Optional[str]:
         try:
             if value is not None:
                 return value.stringify()
@@ -37,8 +37,9 @@ class OvenLightLevelOptionsConverter(OptionsConverter):
 
 class GeOvenLightLevelSelect(GeErdSelect):
 
-    def __init__(self, api: ApplianceApi, erd_code: ErdCodeType, erd_override: Optional[str] = None):
-        availability_code = ErdCode[f"{erd_code.name}_AVAILABILITY"]
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, erd_override: Optional[str] = None):
+        erd_name = erd_code.name if isinstance(erd_code, ErdCode) else str(erd_code)
+        availability_code = ErdCode[f"{erd_name}_AVAILABILITY"]
         self._availability: ErdOvenLightLevelAvailability | None = api.try_get_erd_value(availability_code)
 
         #check to see if we have a status

@@ -5,7 +5,7 @@ from typing import Any, List, Optional
 from homeassistant.components.climate.const import HVACMode
 from gehomesdk import ErdCode, ErdAcOperationMode, ErdAcAvailableModes, ErdSacTargetTemperatureRange
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeClimate, OptionsConverter
 from .fan_mode_options import AcFanOnlyFanModeOptionsConverter, AcFanModeOptionsConverter
 
@@ -60,7 +60,7 @@ class SacHvacModeOptionsConverter(OptionsConverter):
       
 class GeSacClimate(GeClimate):
     """Class for Split AC units"""
-    def __init__(self, api: ApplianceApi):
+    def __init__(self, api: ApplianceApiProtocol):
         #get a couple ERDs that shouldn't change if available
         self._modes: ErdAcAvailableModes | None = api.try_get_erd_value(ErdCode.AC_AVAILABLE_MODES)
         self._temp_range: ErdSacTargetTemperatureRange | None = api.try_get_erd_value(ErdCode.SAC_TARGET_TEMPERATURE_RANGE)

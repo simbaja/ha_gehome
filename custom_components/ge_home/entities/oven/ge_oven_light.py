@@ -2,19 +2,19 @@
 
 from typing import Any
 
+from gehomesdk import ErdCodeType, ErdOvenLightLevel
 from homeassistant.components.light.const import ColorMode
 from propcache.api import cached_property
-from gehomesdk import ErdOvenLightLevel
 
 from ...const import DOMAIN
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdLight
 
 
 class GeOvenLight(GeErdLight):
     """On/off light entity for a GE oven cavity."""
 
-    def __init__(self, api: ApplianceApi, erd_code):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType) -> None:
         super().__init__(api, erd_code, color_mode=ColorMode.ONOFF)
 
     @cached_property
@@ -23,7 +23,7 @@ class GeOvenLight(GeErdLight):
 
     @cached_property
     def unique_id(self) -> str:
-        return f"{DOMAIN}_{self.entity_identifier}_{self.erd_code.name.lower()}"
+        return f"{DOMAIN}_{self.entity_identifier}_{self.erd_string.lower()}"
 
     @cached_property
     def supported_color_modes(self) -> set[ColorMode]:

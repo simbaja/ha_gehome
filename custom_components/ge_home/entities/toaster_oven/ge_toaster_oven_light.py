@@ -8,7 +8,7 @@ from propcache.api import cached_property
 from gehomesdk import ErdCodeType
 
 from ...const import DOMAIN
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdLight
 
 _LOGGER = logging.getLogger(__name__)
@@ -16,7 +16,7 @@ _LOGGER = logging.getLogger(__name__)
 class GeToasterOvenLight(GeErdLight):
     """Light entity for GE toaster oven light controls."""
 
-    def __init__(self, api: ApplianceApi, erd_code: ErdCodeType, control_erd_code: Optional[ErdCodeType] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, control_erd_code: Optional[ErdCodeType] = None):
         super().__init__(api, erd_code, color_mode=ColorMode.ONOFF)
         self._control_erd_code = control_erd_code
 

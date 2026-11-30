@@ -1,12 +1,12 @@
-from propcache.api import cached_property
-from typing import Optional
-import magicattr
+from typing import Any, Optional, cast
 
+from gehomesdk import ErdCodeType, ErdDataType
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import EntityCategory
-from gehomesdk import ErdCodeType, ErdDataType
+import magicattr  # pyright: ignore[reportMissingTypeStubs]
+from propcache.api import cached_property
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from .ge_erd_sensor import GeErdSensor
 
 
@@ -14,7 +14,7 @@ class GeErdPropertySensor(GeErdSensor):
     """GE Entity for sensors"""
     def __init__(   
         self, 
-        api: ApplianceApi, 
+        api: ApplianceApiProtocol, 
         erd_code: ErdCodeType, 
         erd_property: str, 
         erd_override: Optional[str] = None, 
@@ -56,7 +56,12 @@ class GeErdPropertySensor(GeErdSensor):
     @property
     def native_value(self) -> str | float | int | None: # type: ignore
         try:
-            value = magicattr.get(self.appliance.get_erd_value(self.erd_code), self.erd_property)
+            value: Any = cast(
+                Any,
+                magicattr.get(  # pyright: ignore[reportUnknownMemberType]
+                    self.appliance.get_erd_value(self.erd_code), self.erd_property
+                ),
+            )
 
             # if it's a numeric data type, return it directly
             if self._data_type in [ErdDataType.INT, ErdDataType.FLOAT]:

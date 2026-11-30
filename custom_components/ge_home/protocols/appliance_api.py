@@ -1,0 +1,78 @@
+"""Protocol definitions for appliance API interfaces."""
+
+from typing import Any, Protocol, runtime_checkable
+
+from gehomesdk import ErdCodeType, GeAppliance
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
+from propcache.api import cached_property
+
+from .coordinator import GeCoordinatorProtocol
+
+
+class ApplianceApiProtocol(Protocol):
+    """Protocol describing the device API interface consumed by HA entities."""
+
+    coordinator: GeCoordinatorProtocol
+
+    @property
+    def hass(self) -> HomeAssistant:
+        """Return the Home Assistant instance."""
+        ...
+
+    @property
+    def appliance(self) -> GeAppliance:
+        """Return the underlying SDK appliance."""
+        ...
+
+    @property
+    def available(self) -> bool:
+        """Return True if the appliance and coordinator are available."""
+        ...
+
+    @cached_property
+    def serial_number(self) -> str:
+        """Return the appliance serial number."""
+        ...
+
+    @cached_property
+    def mac_addr(self) -> str:
+        """Return the appliance MAC address."""
+        ...
+
+    @cached_property
+    def serial_or_mac(self) -> str:
+        """Return the serial number, falling back to MAC address."""
+        ...
+
+    @property
+    def entity_identifier(self) -> str:
+        """Return the configured identifier for entity unique_ids and names."""
+        ...
+
+    @property
+    def is_fisher_paykel(self) -> bool:
+        """Return True if this appliance is Fisher & Paykel branded."""
+        ...
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """Return Home Assistant DeviceInfo metadata."""
+        ...
+
+    def try_get_erd_value(self, code: ErdCodeType) -> Any:
+        """Return the decoded ERD value or None if unavailable."""
+        ...
+
+    def has_erd_code(self, code: ErdCodeType) -> bool:
+        """Return True if the ERD code has a cached value."""
+        ...
+
+
+@runtime_checkable
+class CoffeeMakerApiProtocol(ApplianceApiProtocol, Protocol):
+    """Protocol for coffee maker APIs supporting remote brew start."""
+
+    async def start_brewing(self) -> None:
+        """Start brewing on the coffee maker."""
+        ...

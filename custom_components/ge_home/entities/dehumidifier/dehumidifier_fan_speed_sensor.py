@@ -4,14 +4,14 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCodeType, ErdDataType, ErdAcFanSetting
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSensor
 from .dehumidifier_fan_options import DehumidifierFanSettingOptionsConverter
 
 class GeDehumidifierFanSpeedSensor(GeErdSensor):
     def __init__(
         self, 
-        api: ApplianceApi, 
+        api: ApplianceApiProtocol, 
         erd_code: ErdCodeType, 
         erd_override: Optional[str] = None, 
         icon_override: Optional[str] = None, 

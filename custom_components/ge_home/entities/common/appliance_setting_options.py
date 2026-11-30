@@ -6,6 +6,7 @@ most Cafe/GE Profile ovens and ranges but the SDK enums do not implement
 "ErdSoundLevel.HIGH".  These converters give clean, writable select entities.
 """
 
+import enum
 import logging
 from typing import Any, List, Optional
 
@@ -20,7 +21,7 @@ class _EnumOptionsConverter(OptionsConverter):
     """Generic name<->title-case converter for simple SDK enums."""
 
     _enum: Any = None
-    _excluded: tuple = ()
+    _excluded: tuple[enum.Enum, ...] = ()
     _fallback: Any = None
 
     @property

@@ -16,7 +16,7 @@ from gehomesdk import (
     HotWaterStatus
 )
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeAbstractWaterHeater
 from .const import (
     HEATER_TYPE_DISPENSER, 
@@ -32,7 +32,7 @@ class GeDispenser(GeAbstractWaterHeater):
     
     def __init__(
         self,
-        api: ApplianceApi
+        api: ApplianceApiProtocol
     ):
         super().__init__(api)
 
@@ -68,7 +68,7 @@ class GeDispenser(GeAbstractWaterHeater):
         ops_list = [OP_MODE_NORMAL, OP_MODE_SABBATH]
         return ops_list
 
-    async def async_set_temperature(self, **kwargs):
+    async def async_set_temperature(self, **kwargs: Any) -> None:
         target_temp = kwargs.get(ATTR_TEMPERATURE)
         if target_temp is None:
             return
@@ -83,7 +83,7 @@ class GeDispenser(GeAbstractWaterHeater):
             return
         await self.appliance.async_set_erd_value(ErdCode.SABBATH_MODE, sabbath_on)
 
-    async def async_set_operation_mode(self, operation_mode):
+    async def async_set_operation_mode(self, operation_mode: str) -> None:
         """Set the operation mode."""
         if operation_mode not in self.operation_list:
             raise ValueError("Invalid operation mode")
@@ -125,7 +125,7 @@ class GeDispenser(GeAbstractWaterHeater):
 
     @property
     def extra_state_attributes(self) -> Dict[str, Any]: # type: ignore
-        data = {}
+        data: dict[str, Any] = {}
         
         data["target_temperature"] = self.native_target_temperature
         if self.hot_water_status.status in [ErdHotWaterStatus.FAULT_LOCKED_OUT, ErdHotWaterStatus.FAULT_NEED_CLEARED]:

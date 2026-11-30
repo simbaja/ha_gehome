@@ -5,7 +5,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.components.binary_sensor import BinarySensorEntity, BinarySensorDeviceClass
 from gehomesdk import ErdCodeType, ErdCodeClass
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from .ge_erd_entity import GeErdEntity
 
 
@@ -14,7 +14,7 @@ class GeErdBinarySensor(GeErdEntity, BinarySensorEntity):
 
     def __init__(
             self, 
-            api: ApplianceApi, 
+            api: ApplianceApiProtocol, 
             erd_code: ErdCodeType, 
             erd_override: Optional[str] = None, 
             icon_on_override: Optional[str] = None, 

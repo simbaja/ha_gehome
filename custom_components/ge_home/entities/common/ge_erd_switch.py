@@ -1,12 +1,12 @@
 import logging
-from propcache.api import cached_property
-from typing import Optional
+from typing import Any, Optional
 
-from homeassistant.const import EntityCategory
-from homeassistant.components.switch import SwitchEntity, SwitchDeviceClass
 from gehomesdk import ErdCodeType
+from homeassistant.components.switch import SwitchDeviceClass, SwitchEntity
+from homeassistant.const import EntityCategory
+from propcache.api import cached_property
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from .ge_erd_binary_sensor import GeErdEntity
 from .bool_converter import BoolConverter
 
@@ -17,7 +17,7 @@ class GeErdSwitch(GeErdEntity, SwitchEntity):
 
     def __init__(
             self, 
-            api: ApplianceApi, 
+            api: ApplianceApiProtocol, 
             erd_code: ErdCodeType, 
             bool_converter: BoolConverter = BoolConverter(), 
             erd_override: Optional[str] = None, 
@@ -47,29 +47,24 @@ class GeErdSwitch(GeErdEntity, SwitchEntity):
         return self._converter.boolify(self.appliance.get_erd_value(self.erd_code))
     
     @cached_property
-    def device_class(self) -> SwitchDeviceClass | None:       
+    def device_class(self) -> SwitchDeviceClass | None:
         dc = self._get_device_class()
 
         if dc is None:
             return None
-    
-        if isinstance(dc, str):
-            try:
-                return SwitchDeviceClass(dc)
-            except ValueError:
-                return None
-        if isinstance(dc, SwitchDeviceClass):
-            return dc
 
-        return None
-    
-    async def async_turn_on(self, **kwargs):
+        try:
+            return SwitchDeviceClass(dc)
+        except ValueError:
+            return None
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the switch on."""
         _LOGGER.debug(f"Turning on {self.unique_id}")
 
         await self.appliance.async_set_erd_value(self._writeable_erd_code, self._converter.true_value())
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
         _LOGGER.debug(f"Turning off {self.unique_id}")
         await self.appliance.async_set_erd_value(self._writeable_erd_code, self._converter.false_value())

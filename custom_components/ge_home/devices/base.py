@@ -1,12 +1,11 @@
 import asyncio
 import logging
 from propcache.api import cached_property
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import Entity
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.helpers.device_registry import DeviceInfo
 from gehomesdk import (
     GeAppliance,
@@ -23,6 +22,7 @@ from ..const import (
     DEVICE_IDENTIFIER_MAC_OR_SERIAL,
     DEFAULT_DEVICE_IDENTIFIER_EXISTING,
 )
+from ..protocols import GeCoordinatorProtocol
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -55,13 +55,13 @@ class ApplianceApi:
     """
     APPLIANCE_TYPE: Optional[ErdApplianceType] = None
 
-    def __init__(self, coordinator: DataUpdateCoordinator, appliance: GeAppliance):
+    def __init__(self, coordinator: GeCoordinatorProtocol, appliance: GeAppliance):
         if not appliance.initialized:
             raise RuntimeError("Appliance not ready")
         self._appliance = appliance
         self._loop: Optional[asyncio.AbstractEventLoop] = appliance.client.loop
         self._hass = coordinator.hass
-        self.coordinator = coordinator
+        self.coordinator: GeCoordinatorProtocol = coordinator
         self.initial_update = False
         self._entities: Dict[str, Entity] = {}
 
@@ -85,10 +85,7 @@ class ApplianceApi:
 
     @property
     def available(self) -> bool:
-        #Note - online will be there since we're using the GE coordinator
-        #Didn't want to deal with the circular references to get the type hints
-        #working.
-        return self.appliance.available and self.coordinator.online # type: ignore
+        return self.appliance.available and self.coordinator.online
 
     @cached_property
     def serial_number(self) -> str:
@@ -135,10 +132,7 @@ class ApplianceApi:
     @property
     def device_identifier_mode(self) -> str:
         """Resolve the configured device identifier mode from the coordinator."""
-        mode = getattr(
-            self.coordinator, "device_identifier_mode", None
-        )
-        return mode or DEFAULT_DEVICE_IDENTIFIER_EXISTING
+        return self.coordinator.device_identifier_mode or DEFAULT_DEVICE_IDENTIFIER_EXISTING
 
     @property
     def entity_identifier(self) -> str:
@@ -296,13 +290,13 @@ class ApplianceApi:
             if entity.unique_id is not None and entity.unique_id not in self._entities:
                 self._entities[entity.unique_id] = entity
 
-    def try_get_erd_value(self, code: ErdCodeType):
+    def try_get_erd_value(self, code: ErdCodeType) -> Any:
         try:
             return self.appliance.get_erd_value(code)
         except:
             return None
-    
-    def has_erd_code(self, code: ErdCodeType):
+
+    def has_erd_code(self, code: ErdCodeType) -> bool:
         try:
             self.appliance.get_erd_value(code)
             return True

@@ -11,7 +11,7 @@ from homeassistant.const import UnitOfTemperature, EntityCategory
 from gehomesdk import ErdCodeType, ErdCodeClass, ErdDataType
 
 from .ge_erd_entity import GeErdEntity
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -20,7 +20,7 @@ class GeErdNumber(GeErdEntity, NumberEntity):
 
     def __init__(
         self, 
-        api: ApplianceApi, 
+        api: ApplianceApiProtocol, 
         erd_code: ErdCodeType, 
         erd_override: Optional[str] = None, 
         icon_override: Optional[str] = None, 
@@ -97,14 +97,15 @@ class GeErdNumber(GeErdEntity, NumberEntity):
 
         return dc    
 
-    def _convert_value_from_device(self, value) -> float | None:
+    def _convert_value_from_device(self, value: object) -> float | None:
         """Convert to expected data type"""
         try:
+            if not isinstance(value, (int, float)):
+                return None
             if self._data_type == ErdDataType.INT:
                 return float(round(value))
-            else:
-                return float(value)
-        except:
+            return float(value)
+        except Exception:
             return None
 
     def _get_uom(self):
@@ -134,13 +135,11 @@ class GeErdNumber(GeErdEntity, NumberEntity):
 
         return None
 
-    async def async_set_native_value(self, value):
+    async def async_set_native_value(self, value: float) -> None:
         """Sets the ERD value, assumes that the data type is correct"""
-
-        if self._data_type == ErdDataType.INT:
-            value = int(round(value))
+        target: int | float = int(round(value)) if self._data_type == ErdDataType.INT else value
 
         try:
-            await self.appliance.async_set_erd_value(self.erd_code, value) 
-        except:
-            _LOGGER.warning(f"Could not set {self.name} to {value}")
+            await self.appliance.async_set_erd_value(self.erd_code, target)
+        except Exception:
+            _LOGGER.warning(f"Could not set {self.name} to {target}")

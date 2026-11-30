@@ -1,17 +1,17 @@
 import logging
-from propcache.api import cached_property
-from typing import TYPE_CHECKING, List, Optional
+from typing import TYPE_CHECKING, Any, List, Optional
 
+from gehomesdk import ErdCode, ErdCodeType, ErdMeasurementUnits, ErdOnOff
 from homeassistant.components.climate import ClimateEntity
 from homeassistant.components.climate.const import ClimateEntityFeature, HVACMode
 from homeassistant.const import (
     ATTR_TEMPERATURE,
     UnitOfTemperature,
 )
-from gehomesdk import ErdCode, ErdCodeType, ErdMeasurementUnits, ErdOnOff
+from propcache.api import cached_property
 
 from ...const import DOMAIN
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from .ge_erd_entity import GeEntity
 from .native_temperature import NATIVE_TEMPERATURES
 from .options_converter import OptionsConverter
@@ -30,7 +30,7 @@ class GeClimate(GeEntity, ClimateEntity):
     """GE Climate Base Entity (Window AC, Portable AC, etc)"""
     def __init__(
         self, 
-        api: ApplianceApi,
+        api: ApplianceApiProtocol,
         hvac_mode_converter: OptionsConverter,
         fan_mode_converter: OptionsConverter,
         fan_only_fan_mode_converter: Optional[OptionsConverter] = None,
@@ -210,7 +210,7 @@ class GeClimate(GeEntity, ClimateEntity):
                 converter.from_option_string(fan_mode)
             )
 
-    async def async_set_temperature(self, **kwargs) -> None:
+    async def async_set_temperature(self, **kwargs: Any) -> None:
         #get the temperature if available
         temperature = kwargs.get(ATTR_TEMPERATURE)
         if temperature is None:

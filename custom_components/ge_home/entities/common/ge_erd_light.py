@@ -1,34 +1,34 @@
 import logging
-from propcache.api import cached_property
-from typing import Optional
+from typing import Any, Optional
 
-from homeassistant.components.light import (
-    ATTR_BRIGHTNESS, 
-    LightEntity
-)
-from homeassistant.components.light.const import (
-    ColorMode
-)
-from homeassistant.const import EntityCategory
 from gehomesdk import ErdCodeType
+from homeassistant.components.light import (
+    ATTR_BRIGHTNESS,
+    LightEntity,
+)
+from homeassistant.components.light.const import ColorMode
+from homeassistant.const import EntityCategory
+from propcache.api import cached_property
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from .ge_erd_entity import GeErdEntity
 
 _LOGGER = logging.getLogger(__name__)
 
-def to_ge_level(level):
+
+def to_ge_level(level: float) -> int:
     """Convert the given Home Assistant light level (0-255) to GE (0-100)."""
     return int(round((level * 100) / 255))
 
-def to_hass_level(level):
+
+def to_hass_level(level: int) -> int:
     """Convert the given GE (0-100) light level to Home Assistant (0-255)."""
     return int((level * 255) // 100)
 
 class GeErdLight(GeErdEntity, LightEntity):
     """Lights for ERD codes."""
 
-    def __init__(self, api: ApplianceApi, erd_code: ErdCodeType, erd_override: Optional[str] = None, color_mode: ColorMode = ColorMode.BRIGHTNESS, entity_category: Optional[EntityCategory] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, erd_override: Optional[str] = None, color_mode: ColorMode = ColorMode.BRIGHTNESS, entity_category: Optional[EntityCategory] = None):
         super().__init__(api, erd_code, erd_override, entity_category=entity_category)
         self._color_mode = color_mode
 
@@ -60,18 +60,18 @@ class GeErdLight(GeErdEntity, LightEntity):
         """Return True if light is on."""
         return self.appliance.get_erd_value(self.erd_code) > 0
 
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the light on."""
-        brightness = kwargs.pop(ATTR_BRIGHTNESS, 255)
+        brightness = float(kwargs.pop(ATTR_BRIGHTNESS, 255))
 
         _LOGGER.debug(f"Turning on {self.unique_id}")
         await self._set_brightness(brightness, **kwargs)
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the light off."""
         _LOGGER.debug(f"Turning off {self.unique_id}")
         await self._set_brightness(0, **kwargs)
 
-    async def _set_brightness(self, brightness, **kwargs):
+    async def _set_brightness(self, brightness: float, **kwargs: Any) -> None:
         await self.appliance.async_set_erd_value(self.erd_code, to_ge_level(brightness))
 

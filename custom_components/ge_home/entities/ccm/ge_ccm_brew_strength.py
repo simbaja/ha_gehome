@@ -3,7 +3,7 @@ from typing import List, Any, Optional
 
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdCcmBrewStrength
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect, OptionsConverter
 from .ge_ccm_cached_value import GeCcmCachedValue
 
@@ -32,17 +32,17 @@ class GeCcmBrewStrengthOptionsConverter(OptionsConverter):
         except:
             return self._default.stringify()
 
-class GeCcmBrewStrengthSelect(GeErdSelect, GeCcmCachedValue):
-    def __init__(self, api: ApplianceApi):
+class GeCcmBrewStrengthSelect(GeErdSelect, GeCcmCachedValue[str]):
+    def __init__(self, api: ApplianceApiProtocol):
         GeErdSelect.__init__(self, api = api, erd_code = ErdCode.CCM_BREW_STRENGTH, converter = GeCcmBrewStrengthOptionsConverter(), entity_category=EntityCategory.CONFIG)
-        GeCcmCachedValue.__init__(self)
+        GeCcmCachedValue[str].__init__(self)
 
     @property
     def brew_strength(self) -> ErdCcmBrewStrength:
         return self._converter.from_option_string(self.current_option or DEFAULT_BREW_STRENGTH.name)
 
-    async def async_select_option(self, option):
-        GeCcmCachedValue.set_value(self, option)
+    async def async_select_option(self, option: str) -> None:
+        self.set_value(option)
         self.schedule_update_ha_state()
 
     @property

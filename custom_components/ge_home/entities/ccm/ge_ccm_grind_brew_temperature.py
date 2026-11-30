@@ -2,7 +2,7 @@ from homeassistant.components.number import NumberMode
 from homeassistant.const import EntityCategory, UnitOfTemperature
 from gehomesdk import ErdCcmGrindBrewSettings, ErdCode
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdNumber
 from .ge_ccm_cached_value import GeCcmCachedValue
 
@@ -10,8 +10,8 @@ MIN_TEMP = 185
 MAX_TEMP = 205
 
 
-class GeCcmGrindBrewTemperatureNumber(GeErdNumber, GeCcmCachedValue):
-    def __init__(self, api: ApplianceApi):
+class GeCcmGrindBrewTemperatureNumber(GeErdNumber, GeCcmCachedValue[float]):
+    def __init__(self, api: ApplianceApiProtocol):
         GeErdNumber.__init__(
             self,
             api=api,
@@ -24,10 +24,10 @@ class GeCcmGrindBrewTemperatureNumber(GeErdNumber, GeCcmCachedValue):
             uom_override=UnitOfTemperature.FAHRENHEIT,
             entity_category=EntityCategory.CONFIG,
         )
-        GeCcmCachedValue.__init__(self)
+        GeCcmCachedValue[float].__init__(self)
 
-    async def async_set_native_value(self, value):
-        GeCcmCachedValue.set_value(self, value)
+    async def async_set_native_value(self, value: float) -> None:
+        self.set_value(value)
         self.schedule_update_ha_state()
 
     @property

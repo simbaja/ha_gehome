@@ -15,7 +15,7 @@ from gehomesdk.erd.values.laundry import (
     ErdSmartDispenseDosageType,
 )
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect, OptionsConverter
 
 _LOGGER = logging.getLogger(__name__)
@@ -46,7 +46,7 @@ class SmartDispenseDosageOptionsConverter(OptionsConverter):
 class GeWasherSmartDispenseSelect(GeErdSelect):
     def __init__(
         self,
-        api: ApplianceApi,
+        api: ApplianceApiProtocol,
         erd_code: ErdCodeType = ErdCode.LAUNDRY_WASHER_SMART_DISPENSE_ADJUSTABILITY_OPTION,
     ):
         super().__init__(

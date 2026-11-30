@@ -1,11 +1,11 @@
 import abc
 import logging
-from propcache.api import cached_property
-from typing import TYPE_CHECKING, Any, Dict, List, Optional
+from typing import TYPE_CHECKING, List, Optional
 
-from homeassistant.components.water_heater import WaterHeaterEntity
+from homeassistant.components.water_heater import WaterHeaterEntity, WaterHeaterEntityFeature
 from homeassistant.const import UnitOfTemperature
-from gehomesdk import ErdCode, ErdMeasurementUnits
+from propcache.api import cached_property
+
 from ...const import DOMAIN
 from .ge_erd_entity import GeEntity
 from .native_temperature import NATIVE_TEMPERATURES
@@ -64,5 +64,5 @@ class GeAbstractWaterHeater(GeEntity, WaterHeaterEntity, metaclass=abc.ABCMeta):
             return self.native_target_temperature
 
     @property
-    def supported_features(self):
+    def supported_features(self) -> WaterHeaterEntityFeature:
         raise NotImplementedError

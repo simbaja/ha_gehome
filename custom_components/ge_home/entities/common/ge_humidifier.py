@@ -9,7 +9,7 @@ from homeassistant.components.humidifier.const import HumidifierEntityFeature
 from gehomesdk import ErdCodeType, ErdOnOff
 
 from ...const import DOMAIN
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from .ge_entity import GeEntity
 
 DEFAULT_TARGET_PRECISION = 5
@@ -21,14 +21,14 @@ class GeHumidifier(GeEntity, HumidifierEntity, metaclass=abc.ABCMeta):
 
     def __init__(
         self,
-        api: ApplianceApi,
+        api: ApplianceApiProtocol,
         device_class: HumidifierDeviceClass,
         power_status_erd_code: ErdCodeType,
         target_humidity_erd_code: ErdCodeType,
         current_humidity_erd_code: ErdCodeType,
         range_min: int,
         range_max: int,
-        target_precision = DEFAULT_TARGET_PRECISION
+        target_precision: int = DEFAULT_TARGET_PRECISION,
     ):
         super().__init__(api)
         self._device_class = device_class

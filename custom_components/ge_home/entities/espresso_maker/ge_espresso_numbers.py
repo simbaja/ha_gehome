@@ -6,7 +6,7 @@ from homeassistant.components.number import NumberDeviceClass, NumberMode
 from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime, UnitOfVolume
 from gehomesdk import ErdCodeType, ErdEspressoDrinkParameters, ErdEspressoRange
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdNumber
 
 _LOGGER = logging.getLogger(__name__)
@@ -16,7 +16,7 @@ class GeEspressoRangeNumber(GeErdNumber):
 
     def __init__(
         self,
-        api: ApplianceApi,
+        api: ApplianceApiProtocol,
         erd_code: ErdCodeType,
         requested_erd_code: ErdCodeType,
         erd_override: Optional[str] = None,
@@ -60,7 +60,7 @@ class GeEspressoRangeNumber(GeErdNumber):
         r = self._range
         return r.max / self._scale if r is not None else 0
 
-    async def async_set_native_value(self, value):
+    async def async_set_native_value(self, value: float) -> None:
         try:
             await self.appliance.async_set_erd_value(self._requested_erd_code, int(round(value * self._scale)))
         except:
@@ -75,7 +75,7 @@ _DRINK_FIELDS = {
 class GeEspressoDrinkNumber(GeErdNumber):
     """One field (temperature, volume or grind time) of a drink's stored parameters"""
 
-    def __init__(self, api: ApplianceApi, erd_code: ErdCodeType, requested_erd_code: ErdCodeType, field: str):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, requested_erd_code: ErdCodeType, field: str):
         device_class, uom, step, icon = _DRINK_FIELDS[field]
         super().__init__(
             api,
@@ -93,7 +93,7 @@ class GeEspressoDrinkNumber(GeErdNumber):
         self._field = field
 
     @staticmethod
-    def has_range(api: ApplianceApi, erd_code: ErdCodeType, field: str) -> bool:
+    def has_range(api: ApplianceApiProtocol, erd_code: ErdCodeType, field: str) -> bool:
         """Drinks report min == max for fields they don't use (e.g. hot water has no grind)"""
         value: Optional[ErdEspressoDrinkParameters] = api.try_get_erd_value(erd_code)
         if value is None:
@@ -127,7 +127,7 @@ class GeEspressoDrinkNumber(GeErdNumber):
         p = self._parameters
         return float(getattr(p, f"max_{self._field}")) if p is not None else 0
 
-    async def async_set_native_value(self, value):
+    async def async_set_native_value(self, value: float) -> None:
         p = self._parameters
         if p is None:
             _LOGGER.warning(f"Could not set {self.name}, current parameters unknown")

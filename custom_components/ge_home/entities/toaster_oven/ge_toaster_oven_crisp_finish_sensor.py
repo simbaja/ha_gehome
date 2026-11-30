@@ -6,14 +6,14 @@ from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdToasterOvenCookMode, ToasterOvenCookSetting
 
 from ...const import DOMAIN
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdBinarySensor
 
 
 class GeToasterOvenCrispFinishSensor(GeErdBinarySensor):
     """Sensor describing whether Crisp Finish is selected."""
 
-    def __init__(self, api: ApplianceApi):
+    def __init__(self, api: ApplianceApiProtocol):
         super().__init__(
             api,
             ErdCode.TOASTER_OVEN_COOK_SETTING,

@@ -1,7 +1,7 @@
 import logging
 from typing import List, Any, Optional, Tuple
 from gehomesdk import ErdHoodFanSpeedAvailability, ErdHoodFanSpeed, ErdCode
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import OptionsConverter
 
 _LOGGER = logging.getLogger(__name__)
@@ -41,7 +41,7 @@ class HoodFanSpeedOptionsConverter(OptionsConverter):
             pass
         return str(ErdHoodFanSpeed.OFF.stringify())
 
-def detect_hood_fan_speed(api: ApplianceApi) -> Tuple[ErdHoodFanSpeedAvailability, OptionsConverter]:
+def detect_hood_fan_speed(api: ApplianceApiProtocol) -> Tuple[ErdHoodFanSpeedAvailability, OptionsConverter]:
     if (a := api.try_get_erd_value(ErdCode.HOOD_FAN_SPEED_AVAILABILITY)) is not None:
         return a, HoodFanSpeedOptionsConverter(a)
 

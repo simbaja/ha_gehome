@@ -7,14 +7,13 @@ from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 
 from gehomesdk import (
     ErdCode,
-    ErdMeasurementUnits,
     ErdOvenCookMode,
     OVEN_COOK_MODE_MAP,
-    OvenCookSetting
+    OvenCookSetting,
 )
 
 from ...const import DOMAIN
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeAbstractWaterHeater
 from .const import *
 from .operation_modes import order_operation_modes
@@ -24,7 +23,7 @@ _LOGGER = logging.getLogger(__name__)
 class GeOven(GeAbstractWaterHeater):
     """GE Appliance Oven"""
 
-    def __init__(self, api: ApplianceApi, oven_select: str = UPPER_OVEN, two_cavity: bool = False, temperature_erd_code: str = "RAW_TEMPERATURE"):
+    def __init__(self, api: ApplianceApiProtocol, oven_select: str = UPPER_OVEN, two_cavity: bool = False, temperature_erd_code: str = "RAW_TEMPERATURE"):
         if oven_select not in (UPPER_OVEN, LOWER_OVEN):
             raise ValueError(f"Invalid `oven_select` value ({oven_select})")
 
@@ -205,7 +204,7 @@ class GeOven(GeAbstractWaterHeater):
         erd_code = self.get_erd_code("COOK_MODE")
         await self.appliance.async_set_erd_value(erd_code, new_cook_mode)
 
-    async def async_set_temperature(self, **kwargs):
+    async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set the cook temperature"""
 
         target_temp = kwargs.get(ATTR_TEMPERATURE)

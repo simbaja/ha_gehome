@@ -5,7 +5,7 @@ from homeassistant.components.light import ATTR_BRIGHTNESS
 from propcache.api import cached_property
 from gehomesdk import ErdCodeType, ErdHoodLightLevel
 from ...const import DOMAIN
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdLight
 from .ge_hood_light_options import detect_hood_light_level
 
@@ -14,7 +14,7 @@ _LOGGER = logging.getLogger(__name__)
 class GeHoodLight(GeErdLight):
     """Light entity for GE hood light level controls."""
 
-    def __init__(self, api: ApplianceApi, erd_code: ErdCodeType, control_erd_code: Optional[ErdCodeType] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, control_erd_code: Optional[ErdCodeType] = None):
         super().__init__(api, erd_code)
         self._availability, self._converter = detect_hood_light_level(api)
         self._control_erd_code = control_erd_code

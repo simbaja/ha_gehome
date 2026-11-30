@@ -1,15 +1,14 @@
 import logging
-from typing import Optional, Any
-from propcache.api import cached_property
+from typing import Any, Optional
 
+from gehomesdk import ErdCodeType
 from homeassistant.components.fan import (
     FanEntity,
     FanEntityFeature
 )
 from homeassistant.const import EntityCategory
-from gehomesdk import ErdCodeType
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from .ge_erd_entity import GeErdEntity
 
 _LOGGER = logging.getLogger(__name__)
@@ -17,7 +16,7 @@ _LOGGER = logging.getLogger(__name__)
 class GeErdFan(GeErdEntity, FanEntity):
     """Fans for ERD codes."""
 
-    def __init__(self, api: ApplianceApi, erd_code: ErdCodeType, erd_override: Optional[str] = None, entity_category: Optional[EntityCategory] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, erd_override: Optional[str] = None, entity_category: Optional[EntityCategory] = None):
         super().__init__(api, erd_code, erd_override, entity_category=entity_category)
 
     @property
