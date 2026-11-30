@@ -19,6 +19,7 @@ from gehomesdk import (
     ErdCodeType,
     GeAppliance,
     GeAuthFailedError,
+    GeAuthTermsRequiredError,
     GeClientState,
     GeGeneralServerError,
     GeNotAuthenticatedError,
@@ -30,7 +31,11 @@ from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_REGION, CONF_USERNAME
 from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import (
+    device_registry as dr,
+    entity_registry as er,
+    issue_registry as ir,
+)
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entity import Entity
@@ -403,10 +408,17 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
 
                 try:
                     await self._async_start_client()
+                except GeAuthTermsRequiredError:
+                    self._create_repair_issue("terms_required")
+                    self._show_persistent_notification(
+                        "Terms of service acceptance required: please accept the SmartHQ terms in the SmartHQ app and reload."
+                    )
+                    return
                 except (GeNotAuthenticatedError, GeAuthFailedError):
                     # Refresh token is no longer valid (revoked / password change /
                     # MFA re-required). Surface HA's reauth flow so the user can
                     # re-authenticate (and complete MFA) instead of silently retrying.
+                    self._create_repair_issue("auth_failed")
                     self._show_persistent_notification("Authentication failure: please re-authenticate the GE Home integration.")
                     try:
                         self._config_entry.async_start_reauth(self.hass)
@@ -440,6 +452,31 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
     #endregion
 
     #region Persistent Notifications
+
+    def _create_repair_issue(self, issue_key: str) -> None:
+        """Register an actionable Home Assistant repair issue for this entry."""
+        try:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                f"{issue_key}_{self._config_entry.entry_id}",
+                is_fixable=False,
+                severity=ir.IssueSeverity.ERROR,
+                translation_key=issue_key,
+                translation_placeholders={"username": self._username},
+            )
+        except Exception:
+            _LOGGER.debug("Failed to create repair issue %s", issue_key, exc_info=True)
+
+    def _clear_repair_issues(self) -> None:
+        """Clear any resolved repair issues for this entry once connected."""
+        for issue_key in ("auth_failed", "terms_required"):
+            try:
+                ir.async_delete_issue(
+                    self.hass, DOMAIN, f"{issue_key}_{self._config_entry.entry_id}"
+                )
+            except Exception:
+                _LOGGER.debug("Failed to delete repair issue %s", issue_key, exc_info=True)
 
     def _show_persistent_notification(self, message: str, title: str = "GE Home Connection"):
         try:
@@ -542,6 +579,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         """Set state upon connection."""
         self.last_update_success = True
         await self._stop_reconnect_worker()
+        self._clear_repair_issues()
         self._update_availability_logging()
 
     #endregion  

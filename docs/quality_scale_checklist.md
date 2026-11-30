@@ -19,7 +19,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 | :--- | :--- | :--- |
 | **Bronze** | Partial | `has-entity-name` |
 | **Silver** | Partial | `test-coverage` (>95%) |
-| **Gold** | Partial | `entity-translations`, `icon-translations`, `reconfigure-flow`, `repair-issues` |
+| **Gold** | Partial | `entity-translations`, `exception-translations`, `icon-translations` |
 | **Platinum** | Complete | None |
 
 ---
@@ -81,8 +81,8 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 * [~] **`entity-translations`**: Config/options/reauth strings exist in `translations/en.json`; entity names and states are not yet migrated to `translation_key`.
 * [~] **`exception-translations`**: Config flow errors are translated in `translations/en.json`; service/action exception translations are not yet added.
 * [ ] **`icon-translations`**: Move programmatic `icon` overrides to `icons.json` where appropriate.
-* [ ] **`reconfigure-flow`**: Add `async_step_reconfigure` in `config_flow.py`.
-* [ ] **`repair-issues`**: Add `issue_registry` repair flows for persistent actionable errors (e.g., terms-of-use acceptance or repeated auth failures).
+* [x] **`reconfigure-flow`**: `async_step_reconfigure` in `config_flow.py` supports updating credentials/region (with MFA) and reloading the entry.
+* [x] **`repair-issues`**: `GeHomeUpdateCoordinator` registers `issue_registry` repair issues for `terms_required` and `auth_failed` and clears them on reconnect.
 * [x] **`stale-devices`**: Coordinator syncs device/entity registries in `update_coordinator.py`.
 
 ---

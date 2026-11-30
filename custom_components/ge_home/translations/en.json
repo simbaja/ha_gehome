@@ -30,6 +30,20 @@
           "region": "Choose US for North America or EU for Europe."
         }
       },
+      "reconfigure": {
+        "title": "Reconfigure SmartHQ",
+        "description": "Update the SmartHQ email, password, or region for this integration.\n\nIf two-factor authentication (2FA) is turned on, a verification code will be emailed to you and requested on the next screen.",
+        "data": {
+          "username": "Email",
+          "password": "Password",
+          "region": "Region"
+        },
+        "data_description": {
+          "username": "The email address for your SmartHQ account.",
+          "password": "Your SmartHQ account password (this is not your Home Assistant password).",
+          "region": "Choose US for North America or EU for Europe."
+        }
+      },
       "mfa": {
         "title": "Enter your verification code",
         "description": "SmartHQ emailed a verification code to the address on your account. Enter it below to finish signing in.\n\nThe code expires after a few minutes. If it expired or never arrived, leave the code blank, tick **Resend code**, and submit to get a new one.",
@@ -53,7 +67,8 @@
     },    
     "abort": {
       "already_configured": "Account already configured!",
-      "reauth_successful": "Re-authentication was successful!"
+      "reauth_successful": "Re-authentication was successful!",
+      "reconfigure_successful": "Reconfiguration was successful!"
     }
   },
   "options": {
@@ -72,6 +87,16 @@
           "use_legacy_naming": "Prefix entity names with the device identifier instead of using Home Assistant's native device-relative naming (default on for existing installs, off for new installs). Changing this reloads the integration."
         }
       }
+    }
+  },
+  "issues": {
+    "auth_failed": {
+      "title": "SmartHQ authentication failed for {username}",
+      "description": "Home Assistant could not sign in to SmartHQ for {username}. Re-authenticate the GE Home integration from Devices & Services to restore appliance updates."
+    },
+    "terms_required": {
+      "title": "SmartHQ terms of service acceptance required for {username}",
+      "description": "SmartHQ requires accepting updated terms of service for {username}. Sign in to the SmartHQ app or portal to accept the terms, then reload the GE Home integration."
     }
   }
 }
