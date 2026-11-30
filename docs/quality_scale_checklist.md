@@ -75,7 +75,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 * [x] **`docs-supported-functions`**: Supported devices and per-appliance functions documented in `docs/supported_devices.md`.
 * [x] **`docs-troubleshooting`**: MFA/ToS errors, entity ID stability, and debug logging documented in `docs/troubleshooting.md`.
 * [x] **`docs-use-cases`**: Appliance control use cases and UI examples are included in `README.md`.
-* [~] **`dynamic-devices`**: Coordinator handles initial appliance roster; verify runtime appliance add/remove behavior.
+* [x] **`dynamic-devices`**: Coordinator dynamically dispatches new appliances on initial/state updates after startup and removes stale appliances on roster updates (`_async_remove_stale_devices`).
 * [~] **`entity-category`**: `EntityCategory` is used in some entities; audit all diagnostic/config entities for consistent assignment.
 * [ ] **`entity-disabled-by-default`**: Audit noisy/compatibility entities (e.g., hood compatibility selects) to ensure consistent `entity_registry_enabled_default` usage.
 * [~] **`entity-translations`**: Config/options/reauth strings exist in `translations/en.json`; entity names and states are not yet migrated to `translation_key`.
