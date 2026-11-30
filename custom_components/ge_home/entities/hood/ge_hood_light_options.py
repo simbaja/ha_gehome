@@ -22,7 +22,7 @@ class HoodLightLevelOptionsConverter(OptionsConverter):
 
     @property
     def options(self) -> list[str]:
-        return [str(i.stringify()) for i in ErdHoodLightLevel if i not in self.excluded_levels]
+        return [i.stringify() for i in ErdHoodLightLevel if i not in self.excluded_levels]
 
     def from_option_string(self, value: str) -> Any:
         try:
@@ -37,7 +37,7 @@ class HoodLightLevelOptionsConverter(OptionsConverter):
                 return str(value.stringify())
         except Exception:
             pass
-        return str(ErdHoodLightLevel.OFF.stringify())
+        return ErdHoodLightLevel.OFF.stringify()
     
 class HoodLightLevelNewOptionsConverter(OptionsConverter):
     def __init__(self, availability: ErdHoodLightLevelAvailability):
@@ -55,7 +55,7 @@ class HoodLightLevelNewOptionsConverter(OptionsConverter):
 
     @property
     def options(self) -> list[str]:
-        return [str(i.stringify()) for i in ErdHoodLightLevelNew if i not in self.excluded_levels]
+        return [i.stringify() for i in ErdHoodLightLevelNew if i not in self.excluded_levels]
 
     def from_option_string(self, value: str) -> Any:
         try:
@@ -70,7 +70,7 @@ class HoodLightLevelNewOptionsConverter(OptionsConverter):
                 return str(value.stringify())
         except Exception:
             pass
-        return str(ErdHoodLightLevelNew.OFF.stringify())
+        return ErdHoodLightLevelNew.OFF.stringify()
 
 def detect_hood_light_level(api: ApplianceApiProtocol) -> tuple[ErdHoodLightLevelAvailability, OptionsConverter]:
     if (a := api.try_get_erd_value(ErdCode.HOOD_LIGHT_LEVEL_AVAILABILITY)) is not None:

@@ -38,7 +38,7 @@ class OvenLightLevelOptionsConverter(OptionsConverter):
 class GeOvenLightLevelSelect(GeErdSelect):
 
     def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, erd_override: str | None = None):
-        erd_name = erd_code.name if isinstance(erd_code, ErdCode) else str(erd_code)
+        erd_name = erd_code.name if isinstance(erd_code, ErdCode) else erd_code
         availability_code = ErdCode[f"{erd_name}_AVAILABILITY"]
         self._availability: ErdOvenLightLevelAvailability | None = api.try_get_erd_value(availability_code)
 

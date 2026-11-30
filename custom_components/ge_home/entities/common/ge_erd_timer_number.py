@@ -50,7 +50,7 @@ class GeErdTimerNumber(GeErdNumber):
             return None
 
     async def async_set_native_value(self, value: float) -> None:
-        td = timedelta(minutes=int(round(value)))
+        td = timedelta(minutes=round(value))
         try:
             await self.appliance.async_set_erd_value(self.erd_code, td)
         except Exception:

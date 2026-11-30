@@ -24,7 +24,7 @@ class HoodFanSpeedOptionsConverter(OptionsConverter):
 
     @property
     def options(self) -> list[str]:
-        return [str(i.stringify()) for i in ErdHoodFanSpeed if i not in self.excluded_speeds]
+        return [i.stringify() for i in ErdHoodFanSpeed if i not in self.excluded_speeds]
 
     def from_option_string(self, value: str) -> Any:
         try:
@@ -39,7 +39,7 @@ class HoodFanSpeedOptionsConverter(OptionsConverter):
                 return str(value.stringify())
         except Exception:
             pass
-        return str(ErdHoodFanSpeed.OFF.stringify())
+        return ErdHoodFanSpeed.OFF.stringify()
 
 def detect_hood_fan_speed(api: ApplianceApiProtocol) -> tuple[ErdHoodFanSpeedAvailability, OptionsConverter]:
     if (a := api.try_get_erd_value(ErdCode.HOOD_FAN_SPEED_AVAILABILITY)) is not None:

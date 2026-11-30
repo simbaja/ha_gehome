@@ -120,7 +120,8 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Handle re-auth if login is invalid (may require MFA)."""
         if self._reauth_entry is None:
             self._reauth_entry = self.hass.config_entries.async_get_entry(
-                str(self.context.get("entry_id", "")))
+                self.context.get("entry_id", "")
+            )
 
         if user_input is None or not self._reauth_form_shown:
             self._reauth_form_shown = True
