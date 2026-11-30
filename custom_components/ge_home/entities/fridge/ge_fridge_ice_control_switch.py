@@ -1,14 +1,16 @@
 import logging
-from homeassistant.const import EntityCategory
-from gehomesdk import ErdCode, IceMakerControlStatus, ErdOnOff
+from typing import Any
 
-from ...devices import ApplianceApi
+from gehomesdk import ErdCode, ErdOnOff, IceMakerControlStatus
+from homeassistant.const import EntityCategory
+
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSwitch, BoolConverter
 
 _LOGGER = logging.getLogger(__name__)
 
 class GeFridgeIceControlSwitch(GeErdSwitch):    
-    def __init__(self, api: ApplianceApi, control_type: str):
+    def __init__(self, api: ApplianceApiProtocol, control_type: str):
         super().__init__(api, ErdCode.ICE_MAKER_CONTROL, BoolConverter(), entity_category=EntityCategory.CONFIG)
         self._control_type = control_type
     
@@ -23,7 +25,7 @@ class GeFridgeIceControlSwitch(GeErdSwitch):
         else:
             return self.control_status.status_freezer == ErdOnOff.ON
  
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the switch on."""
         _LOGGER.debug(f"Turning on {self.unique_id}")
 
@@ -35,7 +37,7 @@ class GeFridgeIceControlSwitch(GeErdSwitch):
 
         await self.appliance.async_set_erd_value(self.erd_code, new_status)
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
         _LOGGER.debug(f"Turning off {self.unique_id}")
 

@@ -4,7 +4,7 @@ from typing import Any, List, Optional
 from homeassistant.components.climate.const import HVACMode
 from gehomesdk import ErdAcOperationMode
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeClimate, OptionsConverter
 from .fan_mode_options import AcFanModeOptionsConverter, AcFanOnlyFanModeOptionsConverter
 
@@ -44,5 +44,5 @@ class BiacHvacModeOptionsConverter(OptionsConverter):
   
 class GeBiacClimate(GeClimate):
     """Class for Built-In AC units"""
-    def __init__(self, api: ApplianceApi):
+    def __init__(self, api: ApplianceApiProtocol):
         super().__init__(api, BiacHvacModeOptionsConverter(), AcFanModeOptionsConverter(), AcFanOnlyFanModeOptionsConverter())

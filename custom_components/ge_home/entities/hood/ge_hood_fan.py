@@ -5,7 +5,7 @@ from homeassistant.components.fan import FanEntityFeature
 from propcache.api import cached_property
 from gehomesdk import ErdCodeType, ErdHoodFanSpeed
 from ...const import DOMAIN
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdFan
 from .ge_hood_fan_options import detect_hood_fan_speed
 
@@ -14,7 +14,7 @@ _LOGGER = logging.getLogger(__name__)
 class GeHoodFan(GeErdFan):
     """Fan entity for GE hood fan speed controls."""
 
-    def __init__(self, api: ApplianceApi, erd_code: ErdCodeType, control_erd_code: Optional[ErdCodeType] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, control_erd_code: Optional[ErdCodeType] = None):
         self._availability, self._converter = detect_hood_fan_speed(api)
         super().__init__(api, erd_code)
         self._control_erd_code = control_erd_code

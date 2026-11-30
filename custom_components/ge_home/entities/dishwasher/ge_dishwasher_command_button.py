@@ -2,11 +2,11 @@ from propcache.api import cached_property
 from typing import Optional
 
 from gehomesdk import ErdCode, ErdRemoteCommand
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdButton
 
 class GeDishwasherCommandButton(GeErdButton):
-    def __init__(self, api: ApplianceApi, erd_code: ErdCode, command: ErdRemoteCommand, erd_override: Optional[str] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCode, command: ErdRemoteCommand, erd_override: Optional[str] = None):
         super().__init__(api, erd_code=erd_code, erd_override=erd_override)
         self._command = command
         self._command_cleansed = self._command.name.replace(".","_").replace("[","_").replace("]","_")

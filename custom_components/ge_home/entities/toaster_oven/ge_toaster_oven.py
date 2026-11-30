@@ -1,16 +1,15 @@
 """GE Home water-heater-style entity for toaster ovens."""
 
-from gehomesdk import ErdToasterOvenSize
 from datetime import timedelta
 import logging
-from propcache.api import cached_property
 from typing import Any, Dict, List, Optional
 
+from gehomesdk import ErdCode, ErdToasterOvenCookMode, ErdToasterOvenSize, ToasterOvenCookSetting
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
-from gehomesdk import ErdCode, ErdToasterOvenCookMode, ToasterOvenCookSetting
+from propcache.api import cached_property
 
 from ...const import DOMAIN
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeAbstractWaterHeater
 from .const import GE_TOASTER_OVEN_SUPPORT
 
@@ -24,7 +23,7 @@ class GeToasterOven(GeAbstractWaterHeater):
     MIN_TEMPERATURE = 80
     MAX_TEMPERATURE = 450
 
-    def __init__(self, api: ApplianceApi):
+    def __init__(self, api: ApplianceApiProtocol):
         self._setting_erd = api.appliance.translate_erd_code(
             ErdCode.TOASTER_OVEN_COOK_SETTING
         )
@@ -120,7 +119,7 @@ class GeToasterOven(GeAbstractWaterHeater):
         new_setting = setting._replace(cook_mode=mode)
         await self._write_setting(new_setting)
 
-    async def async_set_temperature(self, **kwargs):
+    async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set the cook temperature."""
         target_temp = kwargs.get(ATTR_TEMPERATURE)
         if target_temp is None:

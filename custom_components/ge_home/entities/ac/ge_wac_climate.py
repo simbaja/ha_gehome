@@ -10,7 +10,7 @@ from homeassistant.components.climate.const import (
 )
 from gehomesdk import ErdAcOperationMode, ErdCode, ErdAcAvailableModes
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeClimate, OptionsConverter
 from .fan_mode_options import AcFanModeOptionsConverter, AcFanOnlyFanModeOptionsConverter
 
@@ -63,7 +63,7 @@ class WacHvacModeOptionsConverter(OptionsConverter):
   
 class GeWacClimate(GeClimate):
     """Class for Window AC units"""
-    def __init__(self, api: ApplianceApi):
+    def __init__(self, api: ApplianceApiProtocol):
         #get the available modes
         self._modes: ErdAcAvailableModes | None = api.try_get_erd_value(ErdCode.AC_AVAILABLE_MODES)
 

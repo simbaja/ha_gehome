@@ -1,9 +1,9 @@
 import logging
-from typing import List, Any, Optional
+from typing import Any, List, Optional
 
-from gehomesdk import ErdCodeType, ErdOimLightLevel, ErdCode
-from ...devices import ApplianceApi
-from ..common import GeErdSelect, OptionsConverter
+from gehomesdk import ErdOimLightLevel
+
+from ..common import OptionsConverter
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -17,7 +17,7 @@ class OimLightLevelOptionsConverter(OptionsConverter):
         except:
             _LOGGER.warning(f"Could not set hood light level to {value.upper()}")
             return ErdOimLightLevel.OFF
-    def to_option_string(self, value: ErdOimLightLevel) -> Optional[str]:
+    def to_option_string(self, value: ErdOimLightLevel | None) -> Optional[str]:
         try:
             if value is not None:
                 return value.stringify()

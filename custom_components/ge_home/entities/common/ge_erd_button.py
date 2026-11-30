@@ -5,14 +5,14 @@ from homeassistant.const import EntityCategory
 from homeassistant.components.button import ButtonEntity, ButtonDeviceClass
 
 from gehomesdk import ErdCodeType
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from .ge_erd_entity import GeErdEntity
 
 
 class GeErdButton(GeErdEntity, ButtonEntity):
     """GE Entity for buttons"""
         
-    def __init__(self, api: ApplianceApi, erd_code: ErdCodeType, erd_override: Optional[str] = None, entity_category: Optional[EntityCategory] = None):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType, erd_override: Optional[str] = None, entity_category: Optional[EntityCategory] = None):
         super().__init__(api, erd_code, erd_override=erd_override, entity_category=entity_category)
 
     @property

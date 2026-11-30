@@ -2,31 +2,31 @@ import logging
 
 from gehomesdk.erd import ErdApplianceType
 
-from .base import ApplianceApi
-from .oven import OvenApi
-from .toaster_oven import ToasterOvenApi
-from .cooktop import CooktopApi
-from .fridge import FridgeApi
-from .dishwasher import DishwasherApi
-from .washer import WasherApi
-from .dryer import DryerApi
-from .washer_dryer import WasherDryerApi
-from .water_filter import WaterFilterApi
-from .advantium import AdvantiumApi
-from .wac import WacApi
-from .sac import SacApi
-from .pac import PacApi
-from .biac import BiacApi
-from .hood import HoodApi
-from .microwave import MicrowaveApi
-from .water_softener import WaterSoftenerApi
-from .water_heater import WaterHeaterApi
-from .oim import OimApi
-from .ucim import UcimApi
-from .coffee_maker import CcmApi
-from .dual_dishwasher import DualDishwasherApi
-from .espresso_maker import EspressoMakerApi
-from .dehumidifier import DehumidifierApi
+from .base import ApplianceApi as ApplianceApi
+from .oven import OvenApi as OvenApi
+from .toaster_oven import ToasterOvenApi as ToasterOvenApi
+from .cooktop import CooktopApi as CooktopApi
+from .fridge import FridgeApi as FridgeApi
+from .dishwasher import DishwasherApi as DishwasherApi
+from .washer import WasherApi as WasherApi
+from .dryer import DryerApi as DryerApi
+from .washer_dryer import WasherDryerApi as WasherDryerApi
+from .water_filter import WaterFilterApi as WaterFilterApi
+from .advantium import AdvantiumApi as AdvantiumApi
+from .wac import WacApi as WacApi
+from .sac import SacApi as SacApi
+from .pac import PacApi as PacApi
+from .biac import BiacApi as BiacApi
+from .hood import HoodApi as HoodApi
+from .microwave import MicrowaveApi as MicrowaveApi
+from .water_softener import WaterSoftenerApi as WaterSoftenerApi
+from .water_heater import WaterHeaterApi as WaterHeaterApi
+from .oim import OimApi as OimApi
+from .ucim import UcimApi as UcimApi
+from .coffee_maker import CcmApi as CcmApi
+from .dual_dishwasher import DualDishwasherApi as DualDishwasherApi
+from .espresso_maker import EspressoMakerApi as EspressoMakerApi
+from .dehumidifier import DehumidifierApi as DehumidifierApi
 
 _LOGGER = logging.getLogger(__name__)
 

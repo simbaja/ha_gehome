@@ -1,13 +1,13 @@
 
 import logging
-from propcache.api import cached_property
-from typing import Any, List, Optional
+from typing import List, Optional
 
-from homeassistant.const import EntityCategory
-from homeassistant.components.select import SelectEntity
 from gehomesdk import ErdCodeType
+from homeassistant.components.select import SelectEntity
+from homeassistant.const import EntityCategory
+from propcache.api import cached_property
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from .ge_erd_entity import GeErdEntity
 from .options_converter import OptionsConverter
 
@@ -18,7 +18,7 @@ class GeErdSelect(GeErdEntity, SelectEntity):
 
     def __init__(
             self, 
-            api: ApplianceApi, 
+            api: ApplianceApiProtocol, 
             erd_code: ErdCodeType, 
             converter: OptionsConverter, 
             erd_override: Optional[str] = None, 

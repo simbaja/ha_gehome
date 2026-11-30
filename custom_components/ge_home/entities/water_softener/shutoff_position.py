@@ -3,7 +3,7 @@ from typing import List, Any, Optional
 
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCodeType, ErdWaterSoftenerShutoffValveState, ErdCode
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect, OptionsConverter
 
 _LOGGER = logging.getLogger(__name__)
@@ -29,7 +29,7 @@ class FilterPositionOptionsConverter(OptionsConverter):
         return ErdWaterSoftenerShutoffValveState.UNKNOWN.name.title()
 
 class GeErdShutoffPositionSelect(GeErdSelect):
-    def __init__(self, api: ApplianceApi, erd_code: ErdCodeType):
+    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType):
         super().__init__(api, erd_code, FilterPositionOptionsConverter(), icon_override="mdi:valve", entity_category=EntityCategory.CONFIG)
 
     @property

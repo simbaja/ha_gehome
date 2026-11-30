@@ -20,7 +20,7 @@ from gehomesdk import (
 )
 
 from ...const import DOMAIN
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeAbstractWaterHeater
 from .const import *
 
@@ -29,7 +29,7 @@ _LOGGER = logging.getLogger(__name__)
 class GeAdvantium(GeAbstractWaterHeater):
     """GE Appliance Advantium"""
 
-    def __init__(self, api: ApplianceApi):
+    def __init__(self, api: ApplianceApiProtocol):
         super().__init__(api)
         self._current_operation_mode = None
 
@@ -81,7 +81,7 @@ class GeAdvantium(GeAbstractWaterHeater):
 
     @cached_property
     def operation_list(self) -> List[str]:
-        invalid = []
+        invalid: list[AdvantiumCookMode] = []
         if not self._remote_config.broil_enable:
             invalid.append(AdvantiumCookMode.BROIL)
         if not self._remote_config.convection_bake_enable:
@@ -162,7 +162,7 @@ class GeAdvantium(GeAbstractWaterHeater):
 
     @property
     def extra_state_attributes(self) -> Mapping[str, Any] | None: # type: ignore
-        data = {}
+        data: dict[str, Any] = {}
 
         cook_time_remaining = self.appliance.get_erd_value(ErdCode.ADVANTIUM_COOK_TIME_REMAINING)
         kitchen_timer = self.appliance.get_erd_value(ErdCode.ADVANTIUM_KITCHEN_TIME_REMAINING)
@@ -220,7 +220,7 @@ class GeAdvantium(GeAbstractWaterHeater):
 
         await self.appliance.async_set_erd_value(ErdCode.ADVANTIUM_COOK_SETTING, new_cook_mode)
 
-    async def async_set_temperature(self, **kwargs):
+    async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set the cook temperature"""
 
         target_temp = kwargs.get(ATTR_TEMPERATURE)

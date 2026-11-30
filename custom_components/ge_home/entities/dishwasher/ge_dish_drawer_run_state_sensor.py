@@ -2,7 +2,7 @@ from homeassistant.const import EntityCategory
 from gehomesdk import ErdCodeType
 from gehomesdk.erd.values.dishwasher import ErdUserSetting, UserDryOptionSetting
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdPropertySensor
 
 _FP_RUN_STATE_MAP = {
@@ -22,7 +22,7 @@ class GeDishDrawerRunStateSensor(GeErdPropertySensor):
 
     def __init__(
         self,
-        api: ApplianceApi,
+        api: ApplianceApiProtocol,
         erd_code: ErdCodeType,
         erd_override: str,
         entity_category: EntityCategory = EntityCategory.DIAGNOSTIC,

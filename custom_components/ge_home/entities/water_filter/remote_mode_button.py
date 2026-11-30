@@ -5,7 +5,7 @@ from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdWaterFilterValveState, ErdWaterFilterManualMode
 
 from ...const import DOMAIN
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdButton
 
 _LOGGER = logging.getLogger(__name__)
@@ -17,7 +17,7 @@ class GeWaterFilterRemoteModeButton(GeErdButton):
     (the SmartHQ app's "Back to remote mode" action).
     """
 
-    def __init__(self, api: ApplianceApi, icon: str = "mdi:remote"):
+    def __init__(self, api: ApplianceApiProtocol, icon: str = "mdi:remote"):
         super().__init__(
             api,
             ErdCode.WH_FILTER_MANUAL_MODE,

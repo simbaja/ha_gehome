@@ -1,19 +1,19 @@
-from propcache.api import cached_property
-from typing import Optional
+from typing import Any, Optional, cast
 
-import magicattr
+from gehomesdk import ErdCodeType
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
-from gehomesdk import ErdCodeType
+import magicattr  # pyright: ignore[reportMissingTypeStubs]
+from propcache.api import cached_property
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from .ge_erd_binary_sensor import GeErdBinarySensor
 
 class GeErdPropertyBinarySensor(GeErdBinarySensor):
     """GE Entity for property binary sensors"""
     def __init__(
             self, 
-            api: ApplianceApi, 
+            api: ApplianceApiProtocol, 
             erd_code: ErdCodeType, 
             erd_property: str, erd_override: Optional[str] = None, 
             icon_on_override: Optional[str] = None, 
@@ -39,7 +39,12 @@ class GeErdPropertyBinarySensor(GeErdBinarySensor):
     def is_on(self) -> Optional[bool]:
         """Return True if entity is on."""
         try:
-            value = magicattr.get(self.appliance.get_erd_value(self.erd_code), self.erd_property)
+            value: Any = cast(
+                Any,
+                magicattr.get(  # pyright: ignore[reportUnknownMemberType]
+                    self.appliance.get_erd_value(self.erd_code), self.erd_property
+                ),
+            )
             
             """
             Handle the property 'wifi_enabled'

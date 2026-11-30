@@ -1,15 +1,15 @@
 import logging
 from collections.abc import Mapping
 from datetime import timedelta
-from propcache.api import cached_property
-from typing import Any, Optional
+from typing import Any, Optional, cast
 
+from gehomesdk import ErdCodeClass, ErdCodeType, ErdDataType
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import UnitOfTemperature, EntityCategory
-from gehomesdk import ErdCodeType, ErdCodeClass, ErdDataType
+from homeassistant.const import EntityCategory, UnitOfTemperature
+from propcache.api import cached_property
 
 from .ge_erd_entity import GeErdEntity, compound_state_field
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -18,7 +18,7 @@ class GeErdSensor(GeErdEntity, SensorEntity):
 
     def __init__(
         self, 
-        api: ApplianceApi, 
+        api: ApplianceApiProtocol, 
         erd_code: ErdCodeType, 
         erd_override: Optional[str] = None, 
         icon_override: Optional[str] = None, 
@@ -81,9 +81,10 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         if not state_field or not callable(asdict):
             return None
 
-        fields = asdict()
-        if not isinstance(fields, Mapping):
+        raw_fields = asdict()
+        if not isinstance(raw_fields, Mapping):
             return None
+        fields = cast(Mapping[str, Any], raw_fields)
 
         return {
             name: field_value
@@ -138,7 +139,7 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         #    return UnitOfTemperature.CELSIUS
         #return UnitOfTemperature.FAHRENHEIT
 
-    def _convert_timespan_value_from_device(self, value):
+    def _convert_timespan_value_from_device(self, value: object) -> float:
         """Convert to expected data type"""
 
         if value is None:
@@ -146,8 +147,8 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         if not isinstance(value, timedelta):
             raise ValueError(f"Expected timedelta, got {type(value)}")
         return value.total_seconds()
-    
-    def _convert_numeric_value_from_device(self, value):
+
+    def _convert_numeric_value_from_device(self, value: int | float) -> int | float:
         """Convert to expected data type"""
 
         if self._data_type == ErdDataType.INT:

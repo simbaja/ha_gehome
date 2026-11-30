@@ -3,7 +3,7 @@ from typing import List, Any, Optional
 
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdEspressoWaterHardness
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect, OptionsConverter
 
 _LOGGER = logging.getLogger(__name__)
@@ -11,7 +11,12 @@ _LOGGER = logging.getLogger(__name__)
 class GeEspressoWaterHardnessOptionsConverter(OptionsConverter):
     @property
     def options(self) -> List[str]:
-        return [i.stringify() for i in ErdEspressoWaterHardness if i != ErdEspressoWaterHardness.UNKNOWN]
+        return [
+            s
+            for i in ErdEspressoWaterHardness
+            if i != ErdEspressoWaterHardness.UNKNOWN
+            if (s := i.stringify()) is not None
+        ]
 
     def from_option_string(self, value: str) -> Any:
         return ErdEspressoWaterHardness[value.upper().replace(" ", "_")]
@@ -22,7 +27,7 @@ class GeEspressoWaterHardnessOptionsConverter(OptionsConverter):
         return value.stringify()
 
 class GeEspressoWaterHardnessSelect(GeErdSelect):
-    def __init__(self, api: ApplianceApi):
+    def __init__(self, api: ApplianceApiProtocol):
         super().__init__(
             api,
             ErdCode.ESPRESSO_WATER_HARDNESS,

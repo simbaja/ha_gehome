@@ -2,7 +2,7 @@ from homeassistant.components.number import NumberMode
 from homeassistant.const import EntityCategory
 from gehomesdk import ErdCcmGrindBrewSettings, ErdCode
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeErdNumber
 from .ge_ccm_cached_value import GeCcmCachedValue
 
@@ -10,8 +10,8 @@ MIN_CUPS = 4
 MAX_CUPS = 10
 
 
-class GeCcmGrindBrewCupsNumber(GeErdNumber, GeCcmCachedValue):
-    def __init__(self, api: ApplianceApi):
+class GeCcmGrindBrewCupsNumber(GeErdNumber, GeCcmCachedValue[float]):
+    def __init__(self, api: ApplianceApiProtocol):
         GeErdNumber.__init__(
             self,
             api=api,
@@ -22,10 +22,10 @@ class GeCcmGrindBrewCupsNumber(GeErdNumber, GeCcmCachedValue):
             mode=NumberMode.BOX,
             entity_category=EntityCategory.CONFIG,
         )
-        GeCcmCachedValue.__init__(self)
+        GeCcmCachedValue[float].__init__(self)
 
-    async def async_set_native_value(self, value):
-        GeCcmCachedValue.set_value(self, value)
+    async def async_set_native_value(self, value: float) -> None:
+        self.set_value(value)
         self.schedule_update_ha_state()
 
     @property

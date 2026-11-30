@@ -5,13 +5,13 @@ from typing import Optional, Any
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from gehomesdk import GeAppliance
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 
 class GeEntity:
     """Base class for all GE Entities"""
     should_poll = False
 
-    def __init__(self, api: ApplianceApi):
+    def __init__(self, api: ApplianceApiProtocol):
         self._api = api
         self._added = False
 
@@ -20,7 +20,7 @@ class GeEntity:
         raise NotImplementedError
 
     @property
-    def api(self) -> ApplianceApi:
+    def api(self) -> ApplianceApiProtocol:
         return self._api
 
     @cached_property

@@ -1,7 +1,7 @@
 import logging
 from typing import List, Any, Optional, Tuple
 from gehomesdk import ErdHoodLightLevelAvailability, ErdHoodLightLevel, ErdHoodLightLevelNew, ErdCode
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import OptionsConverter
 
 _LOGGER = logging.getLogger(__name__)
@@ -72,7 +72,7 @@ class HoodLightLevelNewOptionsConverter(OptionsConverter):
             pass
         return str(ErdHoodLightLevelNew.OFF.stringify())
 
-def detect_hood_light_level(api: ApplianceApi) -> Tuple[ErdHoodLightLevelAvailability, OptionsConverter]:
+def detect_hood_light_level(api: ApplianceApiProtocol) -> Tuple[ErdHoodLightLevelAvailability, OptionsConverter]:
     if (a := api.try_get_erd_value(ErdCode.HOOD_LIGHT_LEVEL_AVAILABILITY)) is not None:
         return a, HoodLightLevelOptionsConverter(a)
 

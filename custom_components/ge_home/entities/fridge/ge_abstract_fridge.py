@@ -1,23 +1,23 @@
 """GE Home Sensor Entities - Abstract Fridge"""
 import logging
-from propcache.api import cached_property
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
-from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
-from homeassistant.util.unit_conversion import TemperatureConverter
 from gehomesdk import (
     ErdCode,
     ErdCodeType,
-    ErdOnOff,
     ErdFullNotFull,
+    ErdOnOff,
     FridgeDoorStatus,
+    FridgeIceBucketStatus,
     FridgeSetPointLimits,
     FridgeSetPoints,
-    FridgeIceBucketStatus,
-    IceMakerControlStatus
+    IceMakerControlStatus,
 )
+from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
+from homeassistant.util.unit_conversion import TemperatureConverter
+from propcache.api import cached_property
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeAbstractWaterHeater
 from .const import *
 
@@ -28,17 +28,18 @@ class GeAbstractFridge(GeAbstractWaterHeater):
 
     def __init__(
         self,
-        api: ApplianceApi
+        api: ApplianceApiProtocol
     ):
         super().__init__(api)
 
         # These values are from the Fisher & Paykel RF610AA in imperial units
         # They're to be used as hardcoded limits when ErdCode.SETPOINT_LIMITS is unavailable.
-        self.temp_limits = {}
-        self.temp_limits["fridge_min"] = 32
-        self.temp_limits["fridge_max"] = 46
-        self.temp_limits["freezer_min"] = -6
-        self.temp_limits["freezer_max"] = 7
+        self.temp_limits: dict[str, int] = {
+            "fridge_min": 32,
+            "fridge_max": 46,
+            "freezer_min": -6,
+            "freezer_max": 7,
+        }
 
     @property
     def heater_type(self) -> str:
@@ -84,7 +85,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
             _LOGGER.debug("Device doesn't report current temperature.")
             return None
 
-    async def async_set_temperature(self, **kwargs):
+    async def async_set_temperature(self, **kwargs: Any) -> None:
         target_temp = kwargs.get(ATTR_TEMPERATURE)
         if target_temp is None:
             return
@@ -148,7 +149,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
             return
         await self.appliance.async_set_erd_value(ErdCode.SABBATH_MODE, sabbath_on)
 
-    async def async_set_operation_mode(self, operation_mode):
+    async def async_set_operation_mode(self, operation_mode: str) -> None:
         """Set the operation mode."""
         if operation_mode not in self.operation_list:
             raise ValueError("Invalid operation mode")
@@ -167,7 +168,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
     @property
     def ice_maker_state_attrs(self) -> Dict[str, Any]:
         """Get state attributes for the ice maker, if applicable."""
-        data = {}
+        data: dict[str, Any] = {}
 
         if self.api.has_erd_code(ErdCode.ICE_MAKER_BUCKET_STATUS):
             erd_imbs: FridgeIceBucketStatus = self.appliance.get_erd_value(ErdCode.ICE_MAKER_BUCKET_STATUS)

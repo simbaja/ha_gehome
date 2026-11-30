@@ -7,7 +7,7 @@ from homeassistant.const import EntityCategory, UnitOfTime
 from gehomesdk import ErdCodeType
 
 from .ge_erd_number import GeErdNumber
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -17,7 +17,7 @@ class GeErdTimerNumber(GeErdNumber):
 
     def __init__(
         self,
-        api: ApplianceApi,
+        api: ApplianceApiProtocol,
         erd_code: ErdCodeType,
         erd_override: Optional[str] = None,
         min_value: float = 0,
@@ -38,13 +38,15 @@ class GeErdTimerNumber(GeErdNumber):
             entity_category=entity_category,
         )
 
-    def _convert_value_from_device(self, value) -> Optional[float]:
+    def _convert_value_from_device(self, value: object) -> Optional[float]:
         if value is None:
             return None
         try:
             if isinstance(value, timedelta):
                 return float(round(value.total_seconds() / 60))
-            return float(round(value))
+            if isinstance(value, (int, float)):
+                return float(round(value))
+            return None
         except Exception:
             return None
 

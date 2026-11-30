@@ -17,7 +17,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 
 | Tier | Status | Key Remaining Gaps |
 | :--- | :--- | :--- |
-| **Bronze** | Partial | `has-entity-name`, `config-flow-test-coverage` |
+| **Bronze** | Partial | `has-entity-name` |
 | **Silver** | Partial | `action-exceptions`, `log-when-unavailable`, `parallel-updates`, `test-coverage` (>95%) |
 | **Gold** | Partial | `diagnostics`, `entity-translations`, `icon-translations`, `reconfigure-flow`, `repair-issues` |
 | **Platinum** | Partial | `strict-typing` (16 Pyright errors in `ha_gehome`; `py.typed` check on `gehomesdk`) |
@@ -31,7 +31,7 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 * [x] **`brands`**: Custom integration / HACS; brand assets are outside core `manifest.json` scope (or managed via Home Assistant Brands).
 * [~] **`common-modules`**: Uses `update_coordinator.py`, `devices/base.py`, `entities/common/ge_entity.py`; naming differs slightly from core's `coordinator.py` / `entity.py`.
 * [x] **`config-flow`**: UI `GeHomeConfigFlow` and `GeHomeOptionsFlow` implemented in `custom_components/ge_home/config_flow.py`.
-* [ ] **`config-flow-test-coverage`**: Add offline unit tests covering `user`, `reauth`, `mfa`, `options`, and all abort/error paths.
+* [x] **`config-flow-test-coverage`**: Offline unit tests in `tests/test_config_flow.py` cover `user`, `reauth`, `mfa`, `options`, and all abort/error paths.
 * [x] **`dependency-transparency`**: Depends on `gehomesdk` and `magicattr` pinned in `manifest.json`.
 * [x] **`docs-actions`**: All services (`set_timer`, `clear_timer`, `set_int_value`) documented in `docs/actions_and_examples.md`.
 * [-] **`docs-conditions`**: N/A — No custom automation conditions provided.
@@ -92,5 +92,5 @@ See [docs/standards/06_ha_quality_scale.md](standards/06_ha_quality_scale.md) fo
 * [x] **`async-dependency`**: `gehomesdk` is `asyncio`-native.
 * [~] **`inject-websession`**: `update_coordinator.py` injects `async_get_clientsession(hass)`; `config_flow.py` currently uses `async_create_clientsession` for login—audit whether shared `async_get_clientsession` can be used everywhere.
 * [~] **`strict-typing`**:
-  * `ha_gehome`: `pyrightconfig.json` and `.vscode/settings.json` now enforce `typeCheckingMode: "strict"` (currently 404 errors remaining across `devices/` and `entities/`; all core files and all 11 platform modules are at 0 errors).
+  * `ha_gehome`: `pyrightconfig.json` and `.vscode/settings.json` enforce `typeCheckingMode: "strict"` (0 errors in all touched files; 183 errors remaining in untouched `devices/<appliance>.py` / `entities/<appliance>/`).
   * `gehomesdk`: PEP 561 `py.typed` marker added and packaged (`setup.py` / `MANIFEST.in`); public re-exports updated.

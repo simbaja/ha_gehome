@@ -16,19 +16,19 @@ from .const import (
     SERVICE_SET_INT_VALUE,
     SERVICE_SET_TIMER,
 )
-from .entities import GeErdSensor, GeErdTimerSensor
+from .protocols import IntValueEntityProtocol, TimerEntityProtocol
 
 ATTR_DURATION = "duration"
 ATTR_VALUE = "value"
 
 
-async def async_set_timer(entity: GeErdTimerSensor, service_call: ServiceCall) -> None:
+async def async_set_timer(entity: TimerEntityProtocol, service_call: ServiceCall) -> None:
     """Set a timer duration on a GE timer sensor entity."""
     ts = timedelta(minutes=int(service_call.data[ATTR_DURATION]))
     await entity.set_timer(ts)
 
 
-async def async_set_int_value(entity: GeErdSensor, service_call: ServiceCall) -> None:
+async def async_set_int_value(entity: IntValueEntityProtocol, service_call: ServiceCall) -> None:
     """Set an integer value on a GE sensor entity."""
     await entity.set_value(int(service_call.data[ATTR_VALUE]))
 

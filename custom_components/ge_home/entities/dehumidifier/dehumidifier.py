@@ -1,13 +1,12 @@
 """GE Home Dehumidifier"""
 import logging
-from propcache.api import cached_property
-from typing import Optional
 
+from gehomesdk import DehumidifierTargetRange, ErdCode
 from homeassistant.components.humidifier import HumidifierDeviceClass
 from homeassistant.components.humidifier.const import HumidifierEntityFeature
-from gehomesdk import ErdCode, DehumidifierTargetRange
+from propcache.api import cached_property
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeHumidifier
 from .const import *
 from .dehumidifier_fan_options import DehumidifierFanSettingOptionsConverter
@@ -17,7 +16,7 @@ _LOGGER = logging.getLogger(__name__)
 class GeDehumidifier(GeHumidifier):
     """GE Dehumidifier"""
 
-    def __init__(self, api: ApplianceApi):        
+    def __init__(self, api: ApplianceApiProtocol):        
         
         #try to get the range
         range: DehumidifierTargetRange | None = api.try_get_erd_value(ErdCode.DHUM_TARGET_HUMIDITY_RANGE)

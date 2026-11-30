@@ -1,16 +1,13 @@
 """GE Home Sensor Entities - Oven"""
 import logging
-from propcache.api import cached_property
-from typing import List
+from typing import Any, List
 
+from gehomesdk import ErdCode, ErdWaterHeaterMode
 from homeassistant.components.water_heater import WaterHeaterEntityFeature
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
-from gehomesdk import (
-    ErdCode,
-    ErdWaterHeaterMode
-)
+from propcache.api import cached_property
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from ..common import GeAbstractWaterHeater
 from .heater_modes import WhHeaterModeConverter
 
@@ -19,7 +16,7 @@ _LOGGER = logging.getLogger(__name__)
 class GeWaterHeater(GeAbstractWaterHeater):
     """GE Whole Home Water Heater"""
 
-    def __init__(self, api: ApplianceApi):
+    def __init__(self, api: ApplianceApiProtocol):
         super().__init__(api)
         self._modes_converter = WhHeaterModeConverter(api)
 
@@ -77,7 +74,7 @@ class GeWaterHeater(GeAbstractWaterHeater):
         if (erd_mode != ErdWaterHeaterMode.UNKNOWN):
             await self.appliance.async_set_erd_value(ErdCode.WH_HEATER_MODE, erd_mode)
 
-    async def async_set_temperature(self, **kwargs):
+    async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set the water temperature"""
 
         target_temp = kwargs.get(ATTR_TEMPERATURE)

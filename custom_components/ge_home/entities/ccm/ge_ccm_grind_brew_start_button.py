@@ -1,18 +1,16 @@
 from gehomesdk import ErdCode
 
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol, CoffeeMakerApiProtocol
 from ..common import GeErdButton
 
 
 class GeCcmGrindBrewStartButton(GeErdButton):
-    def __init__(self, api: ApplianceApi):
+    def __init__(self, api: ApplianceApiProtocol):
         super().__init__(api, erd_code=ErdCode.CCM_GRIND_BREW_SETTINGS, erd_override="Start Brewing")
 
     async def async_press(self) -> None:
         """Handle the button press."""
-        from ...devices import CcmApi
-
-        if isinstance(self.api, CcmApi):
+        if isinstance(self.api, CoffeeMakerApiProtocol):
             await self.api.start_brewing()
 
     @property

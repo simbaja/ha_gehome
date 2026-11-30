@@ -8,7 +8,7 @@ from homeassistant.const import EntityCategory
 from gehomesdk import ErdCode, ErdCodeType, ErdCodeClass, ErdMeasurementUnits
 
 from ...const import DOMAIN
-from ...devices import ApplianceApi
+from ...protocols import ApplianceApiProtocol
 from .ge_entity import GeEntity
 
 # Preferred state field on compound SDK namedtuples. Remaining fields
@@ -37,7 +37,7 @@ class GeErdEntity(GeEntity):
 
     def __init__(
         self,
-        api: ApplianceApi,
+        api: ApplianceApiProtocol,
         erd_code: ErdCodeType,
         erd_override: Optional[str] = None,
         icon_override: Optional[str] = None,
