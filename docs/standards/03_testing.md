@@ -14,7 +14,7 @@ These standards optimize for:
 
 * **Runner:** Standard-library `unittest` (no extra test-runner dependency required in `.venv`).
 * **Command:** `.venv\Scripts\python.exe -m unittest discover -s tests`
-* **Single Test File:** `.venv\Scripts\python.exe -m unittest tests/test_oven_operation_modes.py`
+* **Single Test File:** `.venv\Scripts\python.exe -m unittest tests/entities/oven/test_oven_operation_modes.py`
 * **Async Tests:** Use `unittest.IsolatedAsyncioTestCase` or wrap coroutines with `asyncio.run(...)`.
 
 ```python
@@ -34,19 +34,32 @@ class TestExampleAsync(unittest.TestCase):
 
 ## 2. Directory Structure & Naming
 
-Place unit tests under `tests/` mirroring the area under `custom_components/ge_home/`:
+Place unit tests under `tests/` mirroring the layout of `custom_components/ge_home/`. Every `tests/` subdirectory **must** include an `__init__.py` so `unittest discover -s tests` recurses into it:
 
 ```text
 tests/
-├── test_oven_operation_modes.py
+├── __init__.py
+├── test_config_flow.py
+├── test_diagnostics.py
+├── test_init.py
+├── test_platforms.py
+├── test_services.py
+├── test_update_coordinator.py
 ├── devices/
-│   └── test_<appliance_or_quirk>.py
-├── entities/
-│   └── test_<entity_or_common>.py
-└── test_<coordinator_or_migration>.py
+│   ├── __init__.py
+│   ├── test_base.py
+│   └── test_<appliance>.py
+└── entities/
+    ├── __init__.py
+    ├── common/
+    │   ├── __init__.py
+    │   └── test_ge_entity.py
+    └── <appliance>/
+        ├── __init__.py
+        └── test_<entity_or_feature>.py
 ```
 
-When importing isolated helper modules directly (to avoid pulling in full Home Assistant runtime dependencies when unnecessary), `importlib.util.spec_from_file_location` may be used as shown in `tests/test_oven_operation_modes.py`.
+Organize tests by **module under test** (not by rule or PR), and keep mock helpers small and local to each test file. When importing isolated helper modules directly (to avoid pulling in full Home Assistant runtime dependencies when unnecessary), `importlib.util.spec_from_file_location` may be used as shown in `tests/entities/oven/test_oven_operation_modes.py`.
 
 ---
 

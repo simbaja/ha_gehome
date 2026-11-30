@@ -1,4 +1,4 @@
-"""Offline unit tests for Gold entity-disabled-by-default defaults."""
+"""Offline unit tests for GeOvenLightLevelSelect defaults."""
 
 import unittest
 from unittest.mock import MagicMock
@@ -19,6 +19,9 @@ def _make_api() -> ApplianceApi:
     appliance.mac_addr = "AA:BB:CC:DD:EE:FF"
     appliance.appliance_type = ErdApplianceType.OVEN
 
+    def _translate(code: ErdCodeType) -> ErdCodeType:
+        return code
+
     def _get_erd(code: ErdCode) -> object:
         return {
             ErdCode.SERIAL_NUMBER: "AB123456",
@@ -26,34 +29,13 @@ def _make_api() -> ApplianceApi:
             ErdCode.BRAND: ErdBrand.GE,
         }.get(code)
 
-    def _translate(code: ErdCodeType) -> ErdCodeType:
-        return code
-
     appliance.translate_erd_code.side_effect = _translate
     appliance.get_erd_value.side_effect = _get_erd
     return ApplianceApi(coordinator, appliance)
 
 
-class TestDisabledByDefault(unittest.TestCase):
-    """Ensure noisy/compatibility entities default to disabled in entity registry."""
-
-    def test_base_entities_disable_clock_and_demand_response(self) -> None:
-        api = _make_api()
-        base_entities = {
-            getattr(e, "erd_code", None): e for e in api.get_base_entities()
-        }
-
-        self.assertFalse(
-            base_entities[ErdCode.CLOCK_TIME].entity_registry_enabled_default
-        )
-        self.assertFalse(
-            base_entities[
-                ErdCode.RESOURCE_DEMAND_RESPONSE_STATE
-            ].entity_registry_enabled_default
-        )
-        self.assertTrue(
-            base_entities[ErdCode.SABBATH_MODE].entity_registry_enabled_default
-        )
+class TestOvenLightLevelSelect(unittest.TestCase):
+    """Ensure legacy oven light select defaults to disabled."""
 
     def test_oven_light_select_disabled_by_default(self) -> None:
         api = _make_api()
