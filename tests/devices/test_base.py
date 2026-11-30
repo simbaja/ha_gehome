@@ -56,16 +56,16 @@ class TestDeviceInfo(unittest.TestCase):
     def test_valid_serial_included(self) -> None:
         api = _make_api(serial="AB123456")
         info = api.device_info
-        self.assertEqual("AB123456", info.get("serial_number"))
-        self.assertEqual("GE", info.get("manufacturer"))
-        self.assertEqual("JB645RKSS", info.get("model"))
+        self.assertEqual("AB123456", info.serial_number)
+        self.assertEqual("GE", info.manufacturer)
+        self.assertEqual("JB645RKSS", info.model)
 
     def test_invalid_serial_omitted(self) -> None:
         api = _make_api(serial="00000000")
-        self.assertIsNone(api.device_info.get("serial_number"))
+        self.assertIsNone(api.device_info.serial_number)
 
         api_cert = _make_api(serial="\x01\x02\x03")
-        self.assertIsNone(api_cert.device_info.get("serial_number"))
+        self.assertIsNone(api_cert.device_info.serial_number)
 
 
 class TestBaseEntitiesDisabledByDefault(unittest.TestCase):

@@ -140,9 +140,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: GeHomeConfigEntry) -> bo
             
     hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, coordinator.shutdown)
 
-    # Reload the entry when options change (e.g. device identifier mode)
-    entry.async_on_unload(entry.add_update_listener(async_update_options))
-
     _LOGGER.debug("Coordinator setup complete")
     return True
 
@@ -150,8 +147,3 @@ async def async_setup_entry(hass: HomeAssistant, entry: GeHomeConfigEntry) -> bo
 async def async_unload_entry(hass: HomeAssistant, entry: GeHomeConfigEntry) -> bool:
     """Unload a config entry."""
     return await entry.runtime_data.async_reset()
-
-
-async def async_update_options(hass: HomeAssistant, entry: GeHomeConfigEntry) -> None:
-    """Update options."""
-    await hass.config_entries.async_reload(entry.entry_id)

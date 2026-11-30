@@ -42,6 +42,7 @@ def _make_mock_hass(existing_entry: object | None = None) -> MagicMock:
     hass.config_entries = MagicMock()
     hass.config_entries.async_get_entry = MagicMock(return_value=existing_entry)
     hass.config_entries.async_update_entry = MagicMock()
+    hass.config_entries.async_schedule_reload = MagicMock()
     hass.config_entries.async_reload = AsyncMock(return_value=True)
     hass.async_create_task = MagicMock(side_effect=_close_coro)
     return hass
@@ -300,6 +301,7 @@ class TestGeHomeConfigFlow(unittest.IsolatedAsyncioTestCase):
             entry_id="entry_1",
             data={CONF_USERNAME: "user@example.com", CONF_REGION: "US"},
             options={},
+            update_listeners=[],
         )
         hass = _make_mock_hass(existing_entry=existing_entry)
         flow = _new_flow(hass=hass, entry_id="entry_1")
@@ -339,12 +341,13 @@ class TestGeHomeConfigFlow(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(FlowResultType.ABORT, done.get("type"))
         self.assertEqual("reauth_successful", done.get("reason"))
         hass.config_entries.async_update_entry.assert_called_once()
-        hass.config_entries.async_reload.assert_called_once_with("entry_1")
+        hass.config_entries.async_schedule_reload.assert_called_once_with("entry_1")
 
     async def test_reconfigure_updates_entry_and_reloads(self) -> None:
         existing = SimpleNamespace(
             entry_id="entry_1",
             data={CONF_USERNAME: "old@example.com", CONF_REGION: "US"},
+            update_listeners=[],
         )
         hass = _make_mock_hass(existing)
         flow = _new_flow(hass, entry_id="entry_1")
@@ -381,7 +384,7 @@ class TestGeHomeConfigFlow(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(FlowResultType.ABORT, done.get("type"))
         self.assertEqual("reconfigure_successful", done.get("reason"))
         hass.config_entries.async_update_entry.assert_called_once()
-        hass.config_entries.async_reload.assert_called_once_with("entry_1")
+        hass.config_entries.async_schedule_reload.assert_called_once_with("entry_1")
 
 
 class TestGeHomeOptionsFlow(unittest.IsolatedAsyncioTestCase):

@@ -297,13 +297,12 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if self._reauth_entry is not None
                 else "reconfigure_successful"
             )
-            self.hass.config_entries.async_update_entry(
-                target_entry, title=self._pending[CONF_USERNAME], data=data
+            return self.async_update_reload_and_abort(
+                target_entry,
+                title=self._pending[CONF_USERNAME],
+                data=data,
+                reason=reason,
             )
-            self.hass.async_create_task(
-                self.hass.config_entries.async_reload(target_entry.entry_id)
-            )
-            return self.async_abort(reason=reason)
 
         return self.async_create_entry(
             title=self._pending[CONF_USERNAME],
@@ -314,7 +313,7 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     # endregion
 
 
-class GeHomeOptionsFlow(config_entries.OptionsFlow):
+class GeHomeOptionsFlow(config_entries.OptionsFlowWithReload):
     """Handle options for GE Home (post-install configuration)."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
