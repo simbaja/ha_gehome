@@ -82,6 +82,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         self._last_persistent_log: float = 0.0
         self._retry_count: int = 0
         self._last_ha_refresh: float = 0.0
+        self._was_unavailable: bool = False
 
         self._reset_sync_state()
 
@@ -364,6 +365,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
                     return
 
                 self._retry_count += 1
+                self._update_availability_logging()
                 sleep_time = self._get_retry_delay()
 
                 _LOGGER.info(f"Retrying in {sleep_time:.1f}s (attempt {self._retry_count})")
@@ -386,7 +388,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
                         _LOGGER.debug("Could not start reauth flow", exc_info=True)
                     return
                 except Exception as err:
-                    _LOGGER.warning(f"Reconnect attempt failed: {err}")
+                    _LOGGER.debug("Reconnect attempt %s failed: %s", self._retry_count, err)
 
                 if self._client and self._client.state != GeClientState.DISCONNECTED:
                     return
@@ -490,16 +492,31 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         await self._async_maybe_trigger_all_ready()
         await self._start_periodic_updates()
 
+    def _update_availability_logging(self) -> None:
+        """Log once on online/unavailable transitions without spamming retries."""
+        if not self.online and not self._was_unavailable:
+            self._was_unavailable = True
+            _LOGGER.warning(
+                "GE Home SmartHQ connection is unavailable; entities are marked unavailable while reconnecting"
+            )
+        elif self.online and self._was_unavailable:
+            self._was_unavailable = False
+            _LOGGER.info(
+                "GE Home SmartHQ connection restored; entities are available again"
+            )
+
     async def _on_disconnect(self, _: object) -> None:
         """Handle disconnection."""
         _LOGGER.debug("Client has been disconnected, starting reconnection attempts.")
         self.last_update_success = False
+        self._update_availability_logging()
         await self._start_reconnect_worker()
 
     async def _on_connect(self, _: object) -> None:
         """Set state upon connection."""
         self.last_update_success = True
         await self._stop_reconnect_worker()
+        self._update_availability_logging()
 
     #endregion  
 

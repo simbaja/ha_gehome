@@ -13,6 +13,7 @@ from .entities import GeErdSwitch
 from .update_coordinator import GeHomeConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
+PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(
