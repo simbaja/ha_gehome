@@ -232,14 +232,24 @@ class ApplianceApi:
 
         from ..entities import GeErdPropertySensor, GeErdSensor, GeErdSwitch
         entities: list[Entity] = [
-            GeErdSensor(self, ErdCode.CLOCK_TIME, entity_category=EntityCategory.DIAGNOSTIC),
+            GeErdSensor(
+                self,
+                ErdCode.CLOCK_TIME,
+                entity_category=EntityCategory.DIAGNOSTIC,
+                entity_registry_enabled_default=False,
+            ),
             GeErdSwitch(self, ErdCode.SABBATH_MODE),
         ]
 
         # Resource monitoring sensors - available on supported appliances
         # build_entities_list filters these against known_properties automatically
         entities += [
-            GeErdSensor(self, ErdCode.RESOURCE_DEMAND_RESPONSE_STATE, entity_category=EntityCategory.DIAGNOSTIC),
+            GeErdSensor(
+                self,
+                ErdCode.RESOURCE_DEMAND_RESPONSE_STATE,
+                entity_category=EntityCategory.DIAGNOSTIC,
+                entity_registry_enabled_default=False,
+            ),
             GeErdSensor(self, ErdCode.RESOURCE_CUMULATIVE_ENERGY,
                 uom_override="Wh",
                 device_class_override=SensorDeviceClass.ENERGY,

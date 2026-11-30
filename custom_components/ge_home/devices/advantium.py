@@ -34,7 +34,12 @@ class AdvantiumApi(ApplianceApi):
         base_entities = super().get_all_entities()
 
         advantium_entities = [
-            GeErdSensor(self, ErdCode.PERSONALITY, entity_category=EntityCategory.DIAGNOSTIC),
+            GeErdSensor(
+                self,
+                ErdCode.PERSONALITY,
+                entity_category=EntityCategory.DIAGNOSTIC,
+                entity_registry_enabled_default=False,
+            ),
             GeErdBinarySensor(self, ErdCode.UPPER_OVEN_REMOTE_ENABLED, self._single_name(ErdCode.UPPER_OVEN_REMOTE_ENABLED), entity_category=EntityCategory.DIAGNOSTIC),
             GeErdBinarySensor(self, ErdCode.MICROWAVE_REMOTE_ENABLE, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.UPPER_OVEN_DISPLAY_TEMPERATURE, self._single_name(ErdCode.UPPER_OVEN_DISPLAY_TEMPERATURE), entity_category=EntityCategory.DIAGNOSTIC),

@@ -74,7 +74,12 @@ class EspressoMakerApi(ApplianceApi):
             # maintenance and counters
             GeErdSensor(self, ErdCode.ESPRESSO_VOLUME_UNTIL_DESCALE, icon_override="mdi:water-sync", device_class_override=SensorDeviceClass.VOLUME, uom_override=UnitOfVolume.MILLILITERS, entity_category=EntityCategory.DIAGNOSTIC, suggested_uom=UnitOfVolume.LITERS, suggested_precision=1),
             GeErdSensor(self, ErdCode.ESPRESSO_LIFETIME_COFFEE_GROUND, icon_override="mdi:grain", suggested_precision=0, device_class_override=SensorDeviceClass.WEIGHT, state_class_override=SensorStateClass.TOTAL_INCREASING, uom_override=UnitOfMass.GRAMS, entity_category=EntityCategory.DIAGNOSTIC),
-            GeErdSensor(self, ErdCode.ESPRESSO_SUPPORTED_BREW_TYPES, entity_category=EntityCategory.DIAGNOSTIC),
+            GeErdSensor(
+                self,
+                ErdCode.ESPRESSO_SUPPORTED_BREW_TYPES,
+                entity_category=EntityCategory.DIAGNOSTIC,
+                entity_registry_enabled_default=False,
+            ),
 
             # settings
             GeEspressoWaterHardnessSelect(self),

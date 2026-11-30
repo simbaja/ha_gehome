@@ -23,9 +23,17 @@ class GeErdSelect(GeErdEntity, SelectEntity):
             erd_override: str | None = None, 
             icon_override: str | None = None,
             control_erd_code: ErdCodeType | None = None,
-            entity_category: EntityCategory | None = None
+            entity_category: EntityCategory | None = None,
+            entity_registry_enabled_default: bool = True,
         ):
-        super().__init__(api, erd_code, erd_override=erd_override, icon_override=icon_override, entity_category=entity_category)
+        super().__init__(
+            api,
+            erd_code,
+            erd_override=erd_override,
+            icon_override=icon_override,
+            entity_category=entity_category,
+            entity_registry_enabled_default=entity_registry_enabled_default,
+        )
         self._converter = converter
         self._control_erd_code = control_erd_code
 

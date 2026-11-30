@@ -52,7 +52,14 @@ class GeOvenLightLevelSelect(GeErdSelect):
         self._has_status = value is not None and value != ErdOvenLightLevel.NOT_AVAILABLE
         self._assumed_state = ErdOvenLightLevel.OFF
 
-        super().__init__(api, erd_code, OvenLightLevelOptionsConverter(self._availability), erd_override=erd_override, entity_category=EntityCategory.CONFIG)
+        super().__init__(
+            api,
+            erd_code,
+            OvenLightLevelOptionsConverter(self._availability),
+            erd_override=erd_override,
+            entity_category=EntityCategory.CONFIG,
+            entity_registry_enabled_default=False,
+        )
 
     @property
     def assumed_state(self) -> bool: # type: ignore

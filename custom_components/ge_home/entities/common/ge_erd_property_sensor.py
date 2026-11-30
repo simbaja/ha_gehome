@@ -25,7 +25,8 @@ class GeErdPropertySensor(GeErdSensor):
         data_type_override: ErdDataType | None = None,
         entity_category: EntityCategory | None = None,
         suggested_uom: str | None = None,
-        suggested_precision: int | None = None
+        suggested_precision: int | None = None,
+        entity_registry_enabled_default: bool = True,
     ):
         super().__init__(
             api, 
@@ -38,7 +39,8 @@ class GeErdPropertySensor(GeErdSensor):
             data_type_override=data_type_override,
             entity_category=entity_category,
             suggested_uom=suggested_uom,
-            suggested_precision=suggested_precision
+            suggested_precision=suggested_precision,
+            entity_registry_enabled_default=entity_registry_enabled_default,
         )
         self.erd_property = erd_property
         self._erd_property_cleansed = erd_property.replace(".","_").replace("[","_").replace("]","_")
