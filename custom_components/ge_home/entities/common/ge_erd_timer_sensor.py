@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from .ge_erd_sensor import GeErdSensor
 
+
 class GeErdTimerSensor(GeErdSensor):
     """GE Entity for timer sensors"""
 

@@ -1,10 +1,15 @@
 """GE Home water-heater-style entity for toaster ovens."""
 
-import logging
 from datetime import timedelta
+import logging
 from typing import Any
 
-from gehomesdk import ErdCode, ErdToasterOvenCookMode, ErdToasterOvenSize, ToasterOvenCookSetting
+from gehomesdk import (
+    ErdCode,
+    ErdToasterOvenCookMode,
+    ErdToasterOvenSize,
+    ToasterOvenCookSetting,
+)
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from propcache.api import cached_property
 
@@ -62,7 +67,7 @@ class GeToasterOven(GeAbstractWaterHeater):
     @property
     def remote_enabled(self) -> bool:
         try:
-            return self.appliance.get_erd_value(self._remote_enabled_erd) == True
+            return self.appliance.get_erd_value(self._remote_enabled_erd)
         except KeyError:
             return False
 

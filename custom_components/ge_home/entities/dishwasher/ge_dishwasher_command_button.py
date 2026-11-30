@@ -4,6 +4,7 @@ from propcache.api import cached_property
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdButton
 
+
 class GeDishwasherCommandButton(GeErdButton):
     def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCode, command: ErdRemoteCommand, erd_override: str | None = None):
         super().__init__(api, erd_code=erd_code, erd_override=erd_override)

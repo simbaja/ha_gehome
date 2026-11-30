@@ -1,7 +1,7 @@
-from homeassistant.components.binary_sensor import BinarySensorDeviceClass
-from homeassistant.const import EntityCategory
 from gehomesdk import ErdCodeType
 from gehomesdk.erd.values.dishwasher import ErdErrorState
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.const import EntityCategory
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdBinarySensor

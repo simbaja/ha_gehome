@@ -5,9 +5,16 @@ from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
 
+from ..entities import (
+    ErdOnOffBoolConverter,
+    GeErdBinarySensor,
+    GeErdSelect,
+    GeErdSensor,
+    GeErdSwitch,
+    GeSacClimate,
+    TurboQuietModeOptionsConverter,
+)
 from .base import ApplianceApi
-from ..entities import GeSacClimate, GeErdSensor, GeErdSwitch, GeErdSelect, ErdOnOffBoolConverter, GeErdBinarySensor, TurboQuietModeOptionsConverter
-
 
 _LOGGER = logging.getLogger(__name__)
 

@@ -46,14 +46,15 @@ Run all commands from the repository root using the project virtual environment:
   .venv\Scripts\python.exe -m unittest tests/test_oven_operation_modes.py
   ```
 
-- **Type check (pyright & pyrefly workspace validation):**
+- **Lint & type check (`ruff`, `pyright`, & `pyrefly` workspace validation):**
 
   ```powershell
+  .venv\Scripts\ruff.exe check custom_components tests
   pyright
   .venv\Scripts\pyrefly.exe check custom_components\ge_home --python-interpreter-path .venv\Scripts\python.exe
   ```
 
-  Verify that any modified or newly added files introduce zero new Pyright or Pyrefly errors/warnings (dev dependencies are listed in `requirements_dev.txt`).
+  Verify that any modified or newly added files introduce zero new Ruff, Pyright, or Pyrefly errors/warnings (dev dependencies are listed in `requirements_dev.txt`; Ruff config lives in `pyproject.toml`).
 
 ## Governance & Standards
 
@@ -84,5 +85,5 @@ When designing or reviewing changes, apply the standards in this order:
 - **No network calls in tests:** Unit tests must run 100% offline without live SmartHQ accounts or network I/O.
 - **Async-only I/O:** Never use blocking calls (`time.sleep`, synchronous `requests`) on Home Assistant's event loop.
 - **Respect the SDK boundary:** Put ERDs and hex converters in `gehomesdk`; put HA entity mappings and device/firmware quirks in `ha_gehome`.
-- **Lint & type-check gate:** Run `pyright`, `pyrefly`, and `unittest` when writing code; ensure all tests pass and no new type errors or warnings are introduced. When editing documentation, ensure Markdown passes `.markdownlint.json` rules.
+- **Lint & type-check gate:** Run `ruff`, `pyright`, `pyrefly`, and `unittest` when writing code; ensure all tests pass and no new lint/type errors or warnings are introduced. When editing documentation, ensure Markdown passes `.markdownlint.json` rules.
 - **Scratchpad rule:** Write any temporary scripts, payload dumps, or throwaway analysis to `.scratchpad/` (git-ignored), never to the repository root or `custom_components/`.

@@ -2,19 +2,14 @@
 import logging
 from typing import Any
 
-from gehomesdk import (
-    ErdCode,
-    ErdCodeType,
-    ErdDoorStatus,
-    ErdFilterStatus
-)
+from gehomesdk import ErdCode, ErdCodeType, ErdDoorStatus, ErdFilterStatus
 
 from .const import *
 from .ge_abstract_fridge import (
     ATTR_DOOR_STATUS,
-    HEATER_TYPE_FRIDGE, 
+    HEATER_TYPE_FRIDGE,
     OP_MODE_TURBO_COOL,
-    GeAbstractFridge
+    GeAbstractFridge,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -72,6 +67,6 @@ class GeFridge(GeAbstractFridge):
                 data[ATTR_DOOR_STATUS] = "Closed" if all_closed else "Open"
 
             return data
-        except:
+        except Exception:
             _LOGGER.debug("Device does not report door status.")
             return {}

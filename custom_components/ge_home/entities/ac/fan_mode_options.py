@@ -18,7 +18,7 @@ class AcFanModeOptionsConverter(OptionsConverter):
     def from_option_string(self, value: str) -> Any:
         try:
             return ErdAcFanSetting[value.upper().replace(" ","_")]
-        except:
+        except Exception:
             _LOGGER.warning(f"Could not set fan mode to {value}")
             return self._default
 

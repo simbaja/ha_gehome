@@ -29,6 +29,6 @@ class MixingValveTankCapacityOptionsConverter(OptionsConverter):
         try:
             if value is not None:
                 return value.stringify()
-        except:
+        except Exception:
             pass
         return ErdWaterHeaterMixingValveTankCapacity.NORMAL.stringify()

@@ -1,27 +1,27 @@
 import logging
 
+from gehomesdk import (
+    ErdApplianceType,
+    ErdCode,
+    ErdDataType,
+    ErdHoodFanSpeedAvailability,
+    ErdHoodLightLevelAvailability,
+)
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
-from gehomesdk import (
-    ErdCode, 
-    ErdApplianceType,
-    ErdDataType,
-    ErdHoodFanSpeedAvailability,
-    ErdHoodLightLevelAvailability
-)
 
-from .base import ApplianceApi
 from ..entities import (
-    GeErdSensor,
-    GeHoodLightLevelSelect, 
-    GeHoodFanSpeedSelect, 
-    GeErdPropertySensor,
-    GeErdPropertyBinarySensor,
     GeErdBinarySensor,
+    GeErdPropertyBinarySensor,
+    GeErdPropertySensor,
+    GeErdSensor,
+    GeErdTimerNumber,
     GeErdTimerSensor,
-    GeErdTimerNumber
+    GeHoodFanSpeedSelect,
+    GeHoodLightLevelSelect,
 )
+from .base import ApplianceApi
 
 _LOGGER = logging.getLogger(__name__)
 

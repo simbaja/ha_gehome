@@ -162,7 +162,7 @@ class GeClimate(GeEntity, ClimateEntity):
         try:
             hm = self._hvac_mode_converter.to_option_string(self.appliance.get_erd_value(self.hvac_mode_erd_code))
             return HVACMode(hm)
-        except:
+        except Exception:
             return None
 
     @cached_property

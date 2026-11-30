@@ -7,6 +7,7 @@ from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
 
+
 class GeEntity:
     """Base class for all GE Entities"""
     should_poll = False

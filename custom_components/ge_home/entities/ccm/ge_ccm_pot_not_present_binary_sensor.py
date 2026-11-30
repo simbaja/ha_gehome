@@ -1,5 +1,6 @@
 from ..common import GeErdBinarySensor
 
+
 class GeCcmPotNotPresentBinarySensor(GeErdBinarySensor):
     @property
     def is_on(self) -> bool: # type: ignore

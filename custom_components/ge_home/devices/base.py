@@ -4,15 +4,15 @@ from typing import Any
 
 import aiohttp
 from gehomesdk import (
+    ERD_BRAND_NAME_MAP,
+    ErdApplianceType,
+    ErdBrand,
+    ErdCode,
+    ErdCodeType,
     GeAppliance,
     GeAuthFailedError,
     GeGeneralServerError,
     GeNotAuthenticatedError,
-    ErdCode, 
-    ErdCodeType, 
-    ErdApplianceType,
-    ERD_BRAND_NAME_MAP,
-    ErdBrand
 )
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
@@ -22,9 +22,9 @@ from homeassistant.helpers.entity import Entity
 from propcache.api import cached_property
 
 from ..const import (
-    DOMAIN,
-    DEVICE_IDENTIFIER_MAC_OR_SERIAL,
     DEFAULT_DEVICE_IDENTIFIER_EXISTING,
+    DEVICE_IDENTIFIER_MAC_OR_SERIAL,
+    DOMAIN,
 )
 from ..exceptions import HaAuthError, HaCannotConnect
 from ..protocols import GeCoordinatorProtocol
@@ -227,7 +227,8 @@ class ApplianceApi:
     def get_base_entities(self) -> list[Entity]:
         """Create base entities (i.e. common between all appliances)."""
         from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-        from ..entities import GeErdSensor, GeErdSwitch, GeErdPropertySensor
+
+        from ..entities import GeErdPropertySensor, GeErdSensor, GeErdSwitch
         entities: list[Entity] = [
             GeErdSensor(self, ErdCode.CLOCK_TIME, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSwitch(self, ErdCode.SABBATH_MODE),
@@ -291,7 +292,7 @@ class ApplianceApi:
 
     def build_entities_list(self) -> None:
         """Build the entities list, adding anything new."""
-        from ..entities import GeErdEntity, GeErdButton
+        from ..entities import GeErdButton, GeErdEntity
         entities = [
             e for e in self.get_all_entities()
             if not isinstance(e, GeErdEntity) or isinstance(e, GeErdButton) or e.erd_code in self.appliance.known_properties
@@ -304,14 +305,14 @@ class ApplianceApi:
     def try_get_erd_value(self, code: ErdCodeType) -> Any:
         try:
             return self.appliance.get_erd_value(code)
-        except:
+        except Exception:
             return None
 
     def has_erd_code(self, code: ErdCodeType) -> bool:
         try:
             self.appliance.get_erd_value(code)
             return True
-        except:
+        except Exception:
             return False
 
     async def async_set_erd_value(self, erd_code: ErdCodeType, value: Any) -> None:

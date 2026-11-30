@@ -1,5 +1,6 @@
 from typing import Any
 
+
 class OptionsConverter:
     @property
     def options(self) -> list[str]:

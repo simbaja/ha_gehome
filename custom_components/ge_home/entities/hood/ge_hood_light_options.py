@@ -1,7 +1,12 @@
 import logging
 from typing import Any
 
-from gehomesdk import ErdHoodLightLevelAvailability, ErdHoodLightLevel, ErdHoodLightLevelNew, ErdCode
+from gehomesdk import (
+    ErdCode,
+    ErdHoodLightLevel,
+    ErdHoodLightLevelAvailability,
+    ErdHoodLightLevelNew,
+)
 
 from ...protocols import ApplianceApiProtocol
 from ..common import OptionsConverter

@@ -5,8 +5,15 @@ from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
 
+from ..entities import (
+    GeDishwasherCommandButton,
+    GeErdBinarySensor,
+    GeErdNumber,
+    GeErdPropertySensor,
+    GeErdSensor,
+    GeErdTimerNumber,
+)
 from .base import ApplianceApi
-from ..entities import GeErdSensor, GeErdBinarySensor, GeErdPropertySensor, GeErdNumber, GeErdTimerNumber, GeDishwasherCommandButton
 
 _LOGGER = logging.getLogger(__name__)
 

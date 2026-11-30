@@ -1,7 +1,12 @@
 import logging
 from typing import Any
 
-from gehomesdk import ErdCodeType, ErdOvenLightLevelAvailability, ErdOvenLightLevel, ErdCode
+from gehomesdk import (
+    ErdCode,
+    ErdCodeType,
+    ErdOvenLightLevel,
+    ErdOvenLightLevelAvailability,
+)
 from homeassistant.const import EntityCategory
 
 from ...protocols import ApplianceApiProtocol
@@ -24,14 +29,14 @@ class OvenLightLevelOptionsConverter(OptionsConverter):
     def from_option_string(self, value: str) -> Any:
         try:
             return ErdOvenLightLevel[value.upper()]
-        except:
+        except Exception:
             _LOGGER.warning(f"Could not set Oven light level to {value.upper()}")
             return ErdOvenLightLevel.OFF
     def to_option_string(self, value: ErdOvenLightLevel | None) -> str | None:
         try:
             if value is not None:
                 return value.stringify()
-        except:
+        except Exception:
             pass
         return ErdOvenLightLevel.OFF.stringify()
 

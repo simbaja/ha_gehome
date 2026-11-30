@@ -2,17 +2,13 @@
 import logging
 from typing import Any
 
-from gehomesdk import (
-    ErdCode,
-    ErdCodeType,
-    ErdDoorStatus
-)
+from gehomesdk import ErdCode, ErdCodeType, ErdDoorStatus
 
 from .ge_abstract_fridge import (
-    ATTR_DOOR_STATUS, 
-    HEATER_TYPE_FREEZER, 
+    ATTR_DOOR_STATUS,
+    HEATER_TYPE_FREEZER,
     OP_MODE_TURBO_FREEZE,
-    GeAbstractFridge
+    GeAbstractFridge,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -42,6 +38,6 @@ class GeFreezer(GeAbstractFridge):
             door_status = self.door_status.freezer
             if door_status and door_status != ErdDoorStatus.NA:
                 return {ATTR_DOOR_STATUS: self._stringify(door_status)}
-        except:
+        except Exception:
             _LOGGER.debug("Device does not report door status.")
         return {}

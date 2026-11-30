@@ -4,7 +4,6 @@ import importlib.util
 from pathlib import Path
 import unittest
 
-
 MODULE_PATH = (
     Path(__file__).parents[1]
     / "custom_components/ge_home/entities/oven/operation_modes.py"

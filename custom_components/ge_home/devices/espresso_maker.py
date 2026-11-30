@@ -13,16 +13,16 @@ from homeassistant.const import (
 )
 from homeassistant.helpers.entity import Entity
 
-from .base import ApplianceApi
 from ..entities import (
     GeErdBinarySensor,
     GeErdButton,
-    GeErdSensor,
     GeErdPropertySensor,
-    GeEspressoRangeNumber,
+    GeErdSensor,
     GeEspressoDrinkNumber,
-    GeEspressoWaterHardnessSelect
+    GeEspressoRangeNumber,
+    GeEspressoWaterHardnessSelect,
 )
+from .base import ApplianceApi
 
 _LOGGER = logging.getLogger(__name__)
 

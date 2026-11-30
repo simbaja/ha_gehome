@@ -2,10 +2,7 @@ import logging
 from typing import Any
 
 from gehomesdk import ErdCodeType
-from homeassistant.components.fan import (
-    FanEntity,
-    FanEntityFeature
-)
+from homeassistant.components.fan import FanEntity, FanEntityFeature
 from homeassistant.const import EntityCategory
 
 from ...protocols import ApplianceApiProtocol

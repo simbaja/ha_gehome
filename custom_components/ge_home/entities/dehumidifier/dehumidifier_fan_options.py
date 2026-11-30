@@ -27,6 +27,6 @@ class DehumidifierFanSettingOptionsConverter(OptionsConverter):
         try:
             if value is not None:
                 return SMART_DRY if value == ErdAcFanSetting.DEFAULT else value.stringify()
-        except:
+        except Exception:
             pass
         return SMART_DRY

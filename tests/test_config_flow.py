@@ -1,6 +1,5 @@
 """Offline unit tests for GE Home config, reauth, MFA, and options flows."""
 
-import asyncio
 from collections.abc import Coroutine
 from types import SimpleNamespace
 import unittest
@@ -177,7 +176,7 @@ class TestGeHomeConfigFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_user_step_login_error_mappings(self) -> None:
         cases: list[tuple[Exception, str]] = [
-            (asyncio.TimeoutError(), "cannot_connect"),
+            (TimeoutError(), "cannot_connect"),
             (GeGeneralServerError(500, "srv"), "cannot_connect"),
             (GeAuthTermsRequiredError("terms"), "terms_required"),
             (GeAuthFailedError("bad"), "invalid_auth"),
@@ -257,7 +256,7 @@ class TestGeHomeConfigFlow(unittest.IsolatedAsyncioTestCase):
         mock_login.async_login = AsyncMock(
             return_value=GeLoginResult(mfa_required=True, mfa_methods=["sms"])
         )
-        mock_login.async_send_code = AsyncMock(side_effect=asyncio.TimeoutError())
+        mock_login.async_send_code = AsyncMock(side_effect=TimeoutError())
 
         with (
             patch(
@@ -277,7 +276,7 @@ class TestGeHomeConfigFlow(unittest.IsolatedAsyncioTestCase):
 
         # Direct MFA submit errors
         for exc, expected_err in [
-            (asyncio.TimeoutError(), "cannot_connect"),
+            (TimeoutError(), "cannot_connect"),
             (GeGeneralServerError(502, "bad"), "cannot_connect"),
             (GeAuthFailedError("wrong"), "invalid_mfa_code"),
             (RuntimeError("boom"), "unknown"),

@@ -1,12 +1,19 @@
 import logging
 
+from gehomesdk.erd import ErdApplianceType, ErdCode, ErdDataType
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
-from gehomesdk.erd import ErdCode, ErdApplianceType, ErdDataType
 
+from ..entities import (
+    UPPER_OVEN,
+    GeAdvantium,
+    GeErdBinarySensor,
+    GeErdPropertyBinarySensor,
+    GeErdPropertySensor,
+    GeErdSensor,
+)
 from .base import ApplianceApi
-from ..entities import GeAdvantium, GeErdSensor, GeErdBinarySensor, GeErdPropertySensor, GeErdPropertyBinarySensor, UPPER_OVEN
 
 _LOGGER = logging.getLogger(__name__)
 

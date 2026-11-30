@@ -19,7 +19,10 @@ from .const import (
 )
 from .exceptions import HaAuthError, HaCannotConnect
 from .services import async_setup_services
-from .update_coordinator import GeHomeConfigEntry as GeHomeConfigEntry, GeHomeUpdateCoordinator
+from .update_coordinator import (
+    GeHomeConfigEntry as GeHomeConfigEntry,
+    GeHomeUpdateCoordinator,
+)
 
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({})}, extra=vol.ALLOW_EXTRA)

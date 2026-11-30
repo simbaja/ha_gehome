@@ -1,11 +1,12 @@
 """Data update coordinator for GE Home (SmartHQ) Appliances"""
 
 import asyncio
+from collections.abc import Callable, Iterable
+from contextlib import suppress
 import logging
 import random
 import time
-from contextlib import suppress
-from typing import Any, Callable, Iterable
+from typing import Any
 
 from gehomesdk import (
     EVENT_APPLIANCE_INITIAL_UPDATE,
@@ -13,23 +14,25 @@ from gehomesdk import (
     EVENT_CONNECTED,
     EVENT_DISCONNECTED,
     EVENT_GOT_APPLIANCE_LIST,
+    ErdApplianceType,
     ErdCodeType,
     GeAppliance,
+    GeAuthFailedError,
+    GeClientState,
+    GeGeneralServerError,
+    GeNotAuthenticatedError,
     GeWebsocketClient,
-    ErdApplianceType,
-    GeClientState
 )
-from gehomesdk import GeAuthFailedError, GeGeneralServerError, GeNotAuthenticatedError
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, CONF_REGION
+from homeassistant.const import CONF_PASSWORD, CONF_REGION, CONF_USERNAME
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
-from homeassistant.util.ssl import get_default_context 
+from homeassistant.util.ssl import get_default_context
 
 from .const import *
 from .devices import ApplianceApi, get_appliance_api_type
@@ -459,7 +462,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
 
         try:
             await asyncio.wait_for(self._all_initial_updates_received.wait(), timeout=INITIAL_UPDATE_TIMEOUT)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             _LOGGER.warning("Timeout waiting for initial appliance updates")
         finally:
             # Remove stale devices/entities after everything is ready
@@ -489,7 +492,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
 
     async def _on_disconnect(self, _: object) -> None:
         """Handle disconnection."""
-        _LOGGER.debug(f"Client has been disconnected, starting reconnection attempts.")
+        _LOGGER.debug("Client has been disconnected, starting reconnection attempts.")
         self.last_update_success = False
         await self._start_reconnect_worker()
 
@@ -690,7 +693,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
                 try:
                     _LOGGER.debug(f"Refreshing state for {entity} ({entity.unique_id}, {entity.entity_id}), state: {entity.state}")
                     entity.async_write_ha_state()
-                except:
+                except Exception:
                     _LOGGER.warning(f"Could not refresh state for {entity} ({entity.unique_id}, {entity.entity_id}", exc_info=True)
 
     async def _throttled_refresh_ha_state(self):

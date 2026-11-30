@@ -9,6 +9,7 @@ from propcache.api import cached_property
 from ...protocols import ApplianceApiProtocol
 from .ge_erd_binary_sensor import GeErdBinarySensor
 
+
 class GeErdPropertyBinarySensor(GeErdBinarySensor):
     """GE Entity for property binary sensors"""
     def __init__(

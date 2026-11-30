@@ -20,32 +20,31 @@ from gehomesdk import (
 )
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import EntityCategory, PERCENTAGE, UnitOfTime, UnitOfVolume
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime, UnitOfVolume
 from homeassistant.helpers.entity import Entity
 
-from .base import ApplianceApi
 # This block is now split to import from the correct sub-folders
 from ..entities import (
     ErdOnOffBoolConverter,
-    GeErdSensor,
     GeErdBinarySensor,
-    GeErdSwitch,
-    GeErdSelect,
     GeErdLight,
+    GeErdPropertyBinarySensor,
     GeErdPropertySensor,
-    GeErdPropertyBinarySensor
+    GeErdSelect,
+    GeErdSensor,
+    GeErdSwitch,
 )
 from ..entities.fridge import (
-    GeFridge,
-    GeFreezer,
-    GeDispenser,
     ConvertableDrawerModeOptionsConverter,
+    GeDispenser,
+    GeFreezer,
+    GeFridge,
     GeFridgeIceControlSwitch,
-    GeKCupSwitch,
     GeFridgeWaterFilterPropertySensor,
     GeFridgeWaterFilterStatusSensor,
+    GeKCupSwitch,
 )
-
+from .base import ApplianceApi
 
 _LOGGER = logging.getLogger(__name__)
 

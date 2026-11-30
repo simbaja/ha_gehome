@@ -3,9 +3,9 @@ import logging
 from typing import Any
 
 from gehomesdk import (
+    OVEN_COOK_MODE_MAP,
     ErdCode,
     ErdOvenCookMode,
-    OVEN_COOK_MODE_MAP,
     OvenCookSetting,
 )
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
@@ -75,7 +75,7 @@ class GeOven(GeAbstractWaterHeater):
     def remote_enabled(self) -> bool:
         """Returns whether the oven is remote enabled"""
         value = self.get_erd_value("REMOTE_ENABLED")
-        return value == True
+        return value
 
     @property
     def native_current_temperature(self) -> int | None: # type: ignore

@@ -10,15 +10,15 @@ from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
 
 from ..entities import (
+    ErdOnOffBoolConverter,
+    GeErdPropertyBinarySensor,
+    GeErdSelect,
     GeErdSensor,
     GeErdSwitch,
-    GeErdSelect,
-    GeErdPropertyBinarySensor,
-    ErdOnOffBoolConverter,
-    MixingValveTankCapacityOptionsConverter
+    GeWaterHeater,
+    MixingValveTankCapacityOptionsConverter,
 )
 from .base import ApplianceApi
-from custom_components.ge_home.entities.water_heater.ge_water_heater import GeWaterHeater
 
 _LOGGER = logging.getLogger(__name__)
 

@@ -1,6 +1,6 @@
-from homeassistant.const import EntityCategory
-from homeassistant.components.number import NumberMode
 from gehomesdk import ErdCode
+from homeassistant.components.number import NumberMode
+from homeassistant.const import EntityCategory
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdNumber
@@ -13,7 +13,7 @@ class GeCcmBrewTemperatureNumber(GeErdNumber, GeCcmCachedValue[float]):
     def __init__(self, api: ApplianceApiProtocol):
         try:
             min_temp, max_temp, _ = api.appliance.get_erd_value(ErdCode.CCM_BREW_TEMPERATURE_RANGE)
-        except:
+        except Exception:
             min_temp = DEFAULT_MIN_TEMP
             max_temp = DEFAULT_MAX_TEMP
  

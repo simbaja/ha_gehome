@@ -3,7 +3,7 @@ import logging
 from typing import Any
 
 from gehomesdk import ErdCodeType, ErdOnOff
-from homeassistant.components.humidifier import HumidifierEntity, HumidifierDeviceClass
+from homeassistant.components.humidifier import HumidifierDeviceClass, HumidifierEntity
 from homeassistant.components.humidifier.const import HumidifierEntityFeature
 from propcache.api import cached_property
 

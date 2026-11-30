@@ -1,7 +1,7 @@
 import logging
 from typing import Any
 
-from gehomesdk import ErdHoodFanSpeedAvailability, ErdHoodFanSpeed, ErdCode
+from gehomesdk import ErdCode, ErdHoodFanSpeed, ErdHoodFanSpeedAvailability
 
 from ...protocols import ApplianceApiProtocol
 from ..common import OptionsConverter

@@ -1,7 +1,7 @@
 """Offline unit tests for Silver action-exceptions handling."""
 
-import unittest
 from datetime import timedelta
+import unittest
 from unittest.mock import AsyncMock, MagicMock
 
 import aiohttp

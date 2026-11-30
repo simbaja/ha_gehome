@@ -1,20 +1,21 @@
 """GE Home Sensor Entities - Advantium"""
+from collections.abc import Mapping
 import logging
 from random import randrange
-from typing import Any, Mapping
+from typing import Any
 
 from gehomesdk import (
+    ADVANTIUM_OPERATION_MODE_COOK_SETTING_MAPPING,
+    AdvantiumCookAction,
+    AdvantiumCookMode,
+    AdvantiumCookSetting,
+    AdvantiumOperationMode,
+    AdvantiumWarmStatus,
+    ErdAdvantiumCookSetting,
+    ErdAdvantiumCookStatus,
+    ErdAdvantiumRemoteCookModeConfig,
     ErdCode,
     ErdPersonality,
-    ErdAdvantiumCookStatus, 
-    ErdAdvantiumCookSetting, 
-    AdvantiumOperationMode, 
-    AdvantiumCookSetting,
-    AdvantiumCookAction, 
-    AdvantiumCookMode, 
-    AdvantiumWarmStatus,
-    ErdAdvantiumRemoteCookModeConfig,
-    ADVANTIUM_OPERATION_MODE_COOK_SETTING_MAPPING     
 )
 from homeassistant.const import ATTR_TEMPERATURE
 from propcache.api import cached_property
@@ -56,14 +57,14 @@ class GeAdvantium(GeAbstractWaterHeater):
     def personality(self) -> ErdPersonality | None:
         try:
             return self.appliance.get_erd_value(ErdCode.PERSONALITY)
-        except:
+        except Exception:
             return None
 
     @property
     def remote_enabled(self) -> bool:
         """Returns whether the oven is remote enabled"""
         value = self.appliance.get_erd_value(ErdCode.UPPER_OVEN_REMOTE_ENABLED)
-        return value == True
+        return value
 
     @property
     def native_current_temperature(self) -> int | None: # type: ignore
@@ -76,7 +77,7 @@ class GeAdvantium(GeAbstractWaterHeater):
         
         try:
             return self.current_operation_mode.stringify()
-        except:
+        except Exception:
             return None
 
     @cached_property
@@ -118,7 +119,7 @@ class GeAdvantium(GeAbstractWaterHeater):
             return None
         try:
             return ADVANTIUM_OPERATION_MODE_COOK_SETTING_MAPPING[self.current_operation_mode]
-        except:
+        except Exception:
             _LOGGER.warning(f"Unable to determine operation setting, mode = {self.current_operation_mode}")
             return None
             
@@ -130,7 +131,7 @@ class GeAdvantium(GeAbstractWaterHeater):
             return False       
         try:           
             return self.current_operation_setting.allow_temperature_set
-        except:
+        except Exception:
             return False
 
     @property
@@ -144,7 +145,7 @@ class GeAdvantium(GeAbstractWaterHeater):
                 cook_mode.target_temperature > 0
             ):
                 return cook_mode.target_temperature
-        except:
+        except Exception:
             pass
         return None
 
@@ -184,7 +185,7 @@ class GeAdvantium(GeAbstractWaterHeater):
         try:
             mode = AdvantiumOperationMode(operation_mode)
             setting = ADVANTIUM_OPERATION_MODE_COOK_SETTING_MAPPING[mode]
-        except:
+        except Exception:
             _LOGGER.debug(f"Attempted to set mode to {operation_mode}, unknown.")
             return
 

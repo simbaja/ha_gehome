@@ -1,7 +1,7 @@
 import logging
 from typing import Any
 
-from gehomesdk import ErdCodeType, ErdWaterSoftenerShutoffValveState, ErdCode
+from gehomesdk import ErdCode, ErdCodeType, ErdWaterSoftenerShutoffValveState
 from homeassistant.const import EntityCategory
 
 from ...protocols import ApplianceApiProtocol
@@ -18,14 +18,14 @@ class FilterPositionOptionsConverter(OptionsConverter):
     def from_option_string(self, value: str) -> Any:
         try:
             return ErdWaterSoftenerShutoffValveState[value.upper()]
-        except:
+        except Exception:
             _LOGGER.warning(f"Could not set filter position to {value.upper()}")
             return ErdWaterSoftenerShutoffValveState.UNKNOWN
     def to_option_string(self, value: Any) -> str | None:
         try:
             if value is not None:
                 return value.name.title()
-        except:
+        except Exception:
             pass
         return ErdWaterSoftenerShutoffValveState.UNKNOWN.name.title()
 

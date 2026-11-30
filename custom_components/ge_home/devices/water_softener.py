@@ -1,18 +1,18 @@
 import logging
 
-from homeassistant.const import EntityCategory
-from homeassistant.components.sensor import SensorDeviceClass
+from gehomesdk import ErdApplianceType, ErdCode
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.components.sensor import SensorDeviceClass
+from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
-from gehomesdk import ErdCode, ErdApplianceType
 
-from .base import ApplianceApi
 from ..entities import (
-    GeErdSensor,
-    GeErdPropertySensor,
     GeErdBinarySensor,
+    GeErdPropertySensor,
+    GeErdSensor,
     GeErdShutoffPositionSelect,
 )
+from .base import ApplianceApi
 
 _LOGGER = logging.getLogger(__name__)
 

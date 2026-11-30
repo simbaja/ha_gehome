@@ -1,14 +1,14 @@
 """GE Home Humidifier Entities"""
-import logging
 from collections.abc import Collection
+import logging
 
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .entities import GeHumidifier
 from .devices import ApplianceApi
+from .entities import GeHumidifier
 from .update_coordinator import GeHomeConfigEntry
 
 _LOGGER = logging.getLogger(__name__)

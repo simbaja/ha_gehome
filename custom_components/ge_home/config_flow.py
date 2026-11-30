@@ -5,33 +5,33 @@ import logging
 from typing import Any
 
 import aiohttp
-import probatio as vol
 from gehomesdk import (
+    LOGIN_REGIONS,
     GeAuthFailedError,
     GeAuthTermsRequiredError,
-    GeNotAuthenticatedError,
     GeGeneralServerError,
+    GeNotAuthenticatedError,
     GeSmartHqLogin,
-    LOGIN_REGIONS
 )
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry, ConfigFlowResult
-from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, CONF_REGION
+from homeassistant.const import CONF_PASSWORD, CONF_REGION, CONF_USERNAME
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
+import probatio as vol
 
 from .const import (
-    DOMAIN,
-    VALIDATE_DATA_TIMEOUT,
-    CONFIG_FLOW_VERSION,
-    CONF_REFRESH_TOKEN,
     CONF_DEVICE_IDENTIFIER,
+    CONF_PREFERRED_OVEN_MODE,
+    CONF_REFRESH_TOKEN,
     CONF_USE_LEGACY_NAMING,
-    DEVICE_IDENTIFIER_SERIAL_OR_MAC,
-    DEVICE_IDENTIFIER_MAC_OR_SERIAL,
+    CONFIG_FLOW_VERSION,
     DEFAULT_DEVICE_IDENTIFIER_EXISTING,
     DEFAULT_USE_LEGACY_NAMING_NEW,
-    CONF_PREFERRED_OVEN_MODE,
+    DEVICE_IDENTIFIER_MAC_OR_SERIAL,
+    DEVICE_IDENTIFIER_SERIAL_OR_MAC,
+    DOMAIN,
+    VALIDATE_DATA_TIMEOUT,
 )
 from .exceptions import HaAuthError
 
@@ -84,7 +84,7 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: ConfigEntry) -> "GeHomeOptionsFlow":
+    def async_get_options_flow(config_entry: ConfigEntry) -> GeHomeOptionsFlow:
         """Get the options flow for this handler."""
         return GeHomeOptionsFlow()
 
@@ -187,7 +187,7 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         try:
             async with asyncio.timeout(VALIDATE_DATA_TIMEOUT):
                 result = await self._login.async_login(username, password, region)
-        except (asyncio.TimeoutError, aiohttp.ClientError):
+        except (TimeoutError, aiohttp.ClientError):
             errors["base"] = "cannot_connect"
         except GeAuthTermsRequiredError:
             errors["base"] = "terms_required"
@@ -220,7 +220,7 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         try:
             async with asyncio.timeout(VALIDATE_DATA_TIMEOUT):
                 await self._login.async_send_code(self._mfa_method)
-        except (asyncio.TimeoutError, aiohttp.ClientError):
+        except (TimeoutError, aiohttp.ClientError):
             return {"base": "cannot_connect"}
         except GeGeneralServerError:
             return {"base": "cannot_connect"}
@@ -238,7 +238,7 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         try:
             async with asyncio.timeout(VALIDATE_DATA_TIMEOUT):
                 token = await self._login.async_submit_code(code)
-        except (asyncio.TimeoutError, aiohttp.ClientError):
+        except (TimeoutError, aiohttp.ClientError):
             self._last_error = "cannot_connect"
             return None
         except GeGeneralServerError:

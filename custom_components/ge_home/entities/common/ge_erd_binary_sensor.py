@@ -1,5 +1,8 @@
-from gehomesdk import ErdCodeType, ErdCodeClass
-from homeassistant.components.binary_sensor import BinarySensorEntity, BinarySensorDeviceClass
+from gehomesdk import ErdCodeClass, ErdCodeType
+from homeassistant.components.binary_sensor import (
+    BinarySensorDeviceClass,
+    BinarySensorEntity,
+)
 from homeassistant.const import EntityCategory
 from propcache.api import cached_property
 
