@@ -1,6 +1,7 @@
 from gehomesdk import ErdCodeType
 from gehomesdk.erd.values.dishwasher import ErdUserSetting, UserDryOptionSetting
 from homeassistant.const import EntityCategory
+from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdPropertySensor
@@ -35,6 +36,11 @@ class GeDishDrawerRunStateSensor(GeErdPropertySensor):
             icon_override="mdi:state-machine",
             entity_category=entity_category,
         )
+
+    @cached_property
+    def options(self) -> list[str] | None:
+        """Return valid DishDrawer run state options."""
+        return list(dict.fromkeys(_FP_RUN_STATE_MAP.values()))
 
     @property
     def native_value(self) -> str | None:  # type: ignore
