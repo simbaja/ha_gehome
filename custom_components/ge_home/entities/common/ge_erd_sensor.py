@@ -235,7 +235,10 @@ class GeErdSensor(GeErdEntity, SensorEntity):
             #if self._measurement_system == ErdMeasurementUnits.METRIC:
             #    return "l"
             return "gal"
-        if self.erd_code_class == ErdCodeClass.TIMER:
+        if (
+            self.erd_code_class == ErdCodeClass.TIMER
+            or self._data_type == ErdDataType.TIMESPAN
+        ):
             return "s"
         return None
 
@@ -255,7 +258,10 @@ class GeErdSensor(GeErdEntity, SensorEntity):
             return SensorDeviceClass.ENERGY
         if self.erd_code_class == ErdCodeClass.HUMIDITY:
             return SensorDeviceClass.HUMIDITY
-        if self.erd_code_class == ErdCodeClass.TIMER:
+        if (
+            self.erd_code_class == ErdCodeClass.TIMER
+            or self._data_type == ErdDataType.TIMESPAN
+        ):
             return SensorDeviceClass.DURATION
         if self.options is not None:
             return SensorDeviceClass.ENUM
