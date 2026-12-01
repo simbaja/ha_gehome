@@ -151,6 +151,26 @@ class TestGeErdSensorEnum(unittest.TestCase):
         assert mw_status.options is not None
         self.assertIn(mw_status.native_value, mw_status.options)
 
+    def test_timespan_sensors_without_timer_class_have_duration_and_seconds_uom(
+        self,
+    ) -> None:
+        api = _make_real_appliance_api(
+            {
+                ErdCode.WH_HEATER_ELECTRIC_MODE_MAX_TIME: "0048",
+                ErdCode.WH_HEATER_VACATION_MODE_MAX_TIME: "0168",
+            }
+        )
+
+        for erd_code in (
+            ErdCode.WH_HEATER_ELECTRIC_MODE_MAX_TIME,
+            ErdCode.WH_HEATER_VACATION_MODE_MAX_TIME,
+        ):
+            sensor = GeErdSensor(api, erd_code, suggested_uom="h")
+            self.assertEqual(SensorDeviceClass.DURATION, sensor.device_class)
+            self.assertEqual("s", sensor.native_unit_of_measurement)
+            self.assertEqual("h", sensor.suggested_unit_of_measurement)
+            self.assertIsInstance(sensor.native_value, float)
+
 
 if __name__ == "__main__":
     unittest.main()
