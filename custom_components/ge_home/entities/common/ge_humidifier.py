@@ -47,19 +47,19 @@ class GeHumidifier(GeEntity, HumidifierEntity, metaclass=abc.ABCMeta):
         return self._format_name(self._device_class.title())
 
     @property
-    def icon(self) ->str | None: # type: ignore
+    def icon(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().icon
-    
+
     @property
-    def available(self) -> bool: # type: ignore
+    def available(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().available
 
     @property
-    def target_humidity(self) -> int | None: # type: ignore
+    def target_humidity(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return int(self.appliance.get_erd_value(self._target_humidity_erd_code))
 
     @property
-    def current_humidity(self) -> int | None: # type: ignore
+    def current_humidity(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return int(self.appliance.get_erd_value(self._current_humidity_erd_code))
 
     @cached_property
@@ -75,7 +75,7 @@ class GeHumidifier(GeEntity, HumidifierEntity, metaclass=abc.ABCMeta):
         return HumidifierEntityFeature(HumidifierEntityFeature.MODES)
 
     @property
-    def is_on(self) -> bool: # type: ignore
+    def is_on(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         return self.appliance.get_erd_value(self._power_status_erd_code) == ErdOnOff.ON
 
     @cached_property

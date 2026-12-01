@@ -34,15 +34,15 @@ class GeErdSwitch(GeErdEntity, SwitchEntity):
         self._control_erd_code = control_erd_code
 
     @property
-    def icon(self) ->str | None: # type: ignore
+    def icon(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().icon
-    
+
     @property
-    def available(self) -> bool: # type: ignore
+    def available(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().available
 
     @property
-    def is_on(self) -> bool: # type: ignore
+    def is_on(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return True if switch is on."""
         return self._converter.boolify(self.appliance.get_erd_value(self.erd_code))
     

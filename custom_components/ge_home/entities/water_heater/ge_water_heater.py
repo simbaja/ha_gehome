@@ -38,11 +38,11 @@ class GeWaterHeater(GeAbstractWaterHeater):
         return UnitOfTemperature.FAHRENHEIT
 
     @property
-    def native_current_temperature(self) -> int | None: # type: ignore
+    def native_current_temperature(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return self.appliance.get_erd_value(ErdCode.WH_HEATER_TEMPERATURE)
 
     @property
-    def current_operation(self) -> str | None: # type: ignore
+    def current_operation(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         erd_mode = self.appliance.get_erd_value(ErdCode.WH_HEATER_MODE)
         return self._modes_converter.to_option_string(erd_mode)
 
@@ -51,7 +51,7 @@ class GeWaterHeater(GeAbstractWaterHeater):
         return self._modes_converter.options
 
     @property
-    def native_target_temperature(self) -> int | None: # type: ignore
+    def native_target_temperature(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return the temperature we try to reach."""
         return self.appliance.get_erd_value(ErdCode.WH_HEATER_TARGET_TEMPERATURE)
 

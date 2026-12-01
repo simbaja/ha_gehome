@@ -43,7 +43,7 @@ class GeDishDrawerRunStateSensor(GeErdPropertySensor):
         return list(dict.fromkeys(_FP_RUN_STATE_MAP.values()))
 
     @property
-    def native_value(self) -> str | None:  # type: ignore
+    def native_value(self) -> str | None:
         setting: ErdUserSetting | None = self.api.try_get_erd_value(self.erd_code)
         if setting is None:
             return None

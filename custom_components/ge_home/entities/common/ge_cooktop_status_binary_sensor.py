@@ -1,6 +1,7 @@
-from typing import Any, cast
+from typing import cast
 
 from gehomesdk import CooktopStatus
+from gehomesdk.erd.values.cooktop.burner import Burner
 
 from .ge_erd_binary_sensor import GeErdBinarySensor
 
@@ -22,7 +23,7 @@ class GeCooktopStatusBinarySensor(GeErdBinarySensor):
         if not isinstance(status, CooktopStatus):
             return self._boolify(status)
 
-        burners = cast(dict[Any, Any], status.burners or {})  # pyright: ignore[reportUnknownMemberType]
+        burners = cast(dict[str, Burner], status.burners or {})  # pyright: ignore[reportUnknownMemberType]
 
         for burner in burners.values():
             exists = getattr(burner, "exists", False)

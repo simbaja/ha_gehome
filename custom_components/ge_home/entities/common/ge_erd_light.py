@@ -33,11 +33,11 @@ class GeErdLight(GeErdEntity, LightEntity):
         self._color_mode = color_mode
 
     @property
-    def icon(self) ->str | None: # type: ignore
+    def icon(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().icon
-    
+
     @property
-    def available(self) -> bool: # type: ignore
+    def available(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().available
 
     @cached_property
@@ -46,17 +46,17 @@ class GeErdLight(GeErdEntity, LightEntity):
         return set([ColorMode.BRIGHTNESS])
     
     @property
-    def color_mode(self) -> ColorMode: # type: ignore
+    def color_mode(self) -> ColorMode:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return the color mode of the light."""
         return self._color_mode
 
     @property
-    def brightness(self) -> int | None: # type: ignore
+    def brightness(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return the brightness of the light."""
         return to_hass_level(self.appliance.get_erd_value(self.erd_code))        
 
     @property
-    def is_on(self) -> bool: # type: ignore
+    def is_on(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return True if light is on."""
         return self.appliance.get_erd_value(self.erd_code) > 0
 

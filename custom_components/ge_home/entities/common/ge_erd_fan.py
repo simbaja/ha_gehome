@@ -17,19 +17,19 @@ class GeErdFan(GeErdEntity, FanEntity):
         super().__init__(api, erd_code, erd_override, entity_category=entity_category)
 
     @property
-    def icon(self) ->str | None: # type: ignore
+    def icon(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().icon
-    
+
     @property
-    def available(self) -> bool: # type: ignore
+    def available(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().available
 
     @property
-    def supported_features(self) -> FanEntityFeature: # type: ignore
+    def supported_features(self) -> FanEntityFeature:  # pyright: ignore[reportIncompatibleVariableOverride]
         return FanEntityFeature.SET_SPEED | FanEntityFeature.TURN_ON | FanEntityFeature.TURN_OFF
 
     @property
-    def is_on(self) -> bool: # type: ignore
+    def is_on(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return True if fan is on."""
         try:
             val: Any = self.appliance.get_erd_value(self.erd_code)
@@ -38,7 +38,7 @@ class GeErdFan(GeErdEntity, FanEntity):
             return False
 
     @property
-    def percentage(self) -> int: # type: ignore
+    def percentage(self) -> int:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return the current speed percentage."""
         try:
             val: Any = self.appliance.get_erd_value(self.erd_code)

@@ -19,5 +19,5 @@ class GeCcmBrewCupsNumber(GeErdNumber, GeCcmCachedValue[float]):
         self.schedule_update_ha_state()
 
     @property
-    def native_value(self) -> int: # type: ignore
+    def native_value(self) -> int:
         return int(self.get_value(device_value = super().native_value) or 0.0)

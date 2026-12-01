@@ -51,15 +51,15 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         self._suggested_precision = suggested_precision
 
     @property
-    def icon(self) ->str | None: # type: ignore
+    def icon(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().icon
-    
+
     @property
-    def available(self) -> bool: # type: ignore
+    def available(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().available
-    
+
     @property
-    def native_value(self) -> str | int | float | None: # type: ignore
+    def native_value(self) -> str | int | float | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         try:
             value = self.appliance.get_erd_value(self.erd_code)
 
@@ -78,7 +78,7 @@ class GeErdSensor(GeErdEntity, SensorEntity):
             return None
 
     @property
-    def extra_state_attributes(self) -> dict[str, Any] | None: # type: ignore
+    def extra_state_attributes(self) -> dict[str, Any] | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Expose remaining fields of compound SDK values as attributes."""
         # Property sensors already isolate a single field as their state.
         if getattr(self, "erd_property", None):

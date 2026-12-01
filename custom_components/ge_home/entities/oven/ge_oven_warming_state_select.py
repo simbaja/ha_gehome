@@ -3,6 +3,7 @@ from typing import Any
 
 from gehomesdk import ErdCodeType, ErdOvenWarmingState
 from homeassistant.const import EntityCategory
+from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect, OptionsConverter
@@ -37,8 +38,8 @@ class GeOvenWarmingStateSelect(GeErdSelect):
 
         super().__init__(api, erd_code, OvenWarmingStateOptionsConverter(), erd_override=erd_override, entity_category=EntityCategory.CONFIG)
 
-    @property
-    def assumed_state(self) -> bool: # type: ignore
+    @cached_property
+    def assumed_state(self) -> bool:
         return not self._has_status
     
     @property

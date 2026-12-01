@@ -14,7 +14,7 @@ class BoolConverter:
 class ErdOnOffBoolConverter(BoolConverter):
     def boolify(self, value: ErdOnOff) -> bool:
         return value.boolify() or False
-    def true_value(self) -> Any:
+    def true_value(self) -> ErdOnOff:
         return ErdOnOff.ON
-    def false_value(self) -> Any:
+    def false_value(self) -> ErdOnOff:
         return ErdOnOff.OFF

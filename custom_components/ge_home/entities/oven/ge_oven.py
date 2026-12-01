@@ -78,7 +78,7 @@ class GeOven(GeAbstractWaterHeater):
         return value
 
     @property
-    def native_current_temperature(self) -> int | None: # type: ignore
+    def native_current_temperature(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         #RAW_TEMPERATURE tracks the cavity more accurately than
         #DISPLAY_TEMPERATURE, so it's preferred when the appliance has it
         #(see constructor).  However, some ovens advertise the raw ERD but
@@ -95,7 +95,7 @@ class GeOven(GeAbstractWaterHeater):
         return current_temp or self._idle_temperature_placeholder
 
     @property
-    def current_operation(self) -> str | None: # type: ignore
+    def current_operation(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         cook_setting = self.current_cook_setting
         cook_mode = cook_setting.cook_mode
         # TODO: simplify this lookup nonsense somehow
@@ -157,7 +157,7 @@ class GeOven(GeAbstractWaterHeater):
         return 0
 
     @property
-    def native_target_temperature(self) -> int | None: # type: ignore
+    def native_target_temperature(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return the temperature we try to reach."""
         cook_mode = self.current_cook_setting
         if cook_mode.temperature:
@@ -250,7 +250,7 @@ class GeOven(GeAbstractWaterHeater):
         return self._stringify(erd_value, temp_units=self.native_temperature_unit)
 
     @property
-    def extra_state_attributes(self) -> dict[str, Any] | None: # type: ignore
+    def extra_state_attributes(self) -> dict[str, Any] | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         probe_present = False
         if self.api.has_erd_code(self.get_erd_code("PROBE_PRESENT")):
             probe_present: bool = self.get_erd_value("PROBE_PRESENT")

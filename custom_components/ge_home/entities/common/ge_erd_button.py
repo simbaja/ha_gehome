@@ -14,11 +14,11 @@ class GeErdButton(GeErdEntity, ButtonEntity):
         super().__init__(api, erd_code, erd_override=erd_override, entity_category=entity_category)
 
     @property
-    def icon(self) ->str | None: # type: ignore
+    def icon(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().icon
-    
+
     @property
-    def available(self) -> bool: # type: ignore
+    def available(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().available
         
     @cached_property

@@ -20,15 +20,15 @@ _LOGGER = logging.getLogger(__name__)
 class _EnumOptionsConverter(OptionsConverter):
     """Generic name<->title-case converter for simple SDK enums."""
 
-    _enum: Any = None
+    _enum: type[enum.Enum]
     _excluded: tuple[enum.Enum, ...] = ()
-    _fallback: Any = None
+    _fallback: enum.Enum
 
     @property
     def options(self) -> list[str]:
         return [self._to_str(i) for i in self._enum if i not in self._excluded]
 
-    def from_option_string(self, value: str) -> Any:
+    def from_option_string(self, value: str) -> enum.Enum:
         try:
             return self._enum[value.upper().replace(" ", "_")]
         except KeyError:
@@ -43,13 +43,15 @@ class _EnumOptionsConverter(OptionsConverter):
     def to_option_string(self, value: Any) -> str | None:
         if value is None or value in self._excluded:
             return None
+        if not isinstance(value, enum.Enum):
+            return None
         try:
             return self._to_str(value)
         except Exception:  # noqa: BLE001 - defensive, never break the entity
             return None
 
     @staticmethod
-    def _to_str(value: Any) -> str:
+    def _to_str(value: enum.Enum) -> str:
         return value.name.replace("_", " ").title()
 
 

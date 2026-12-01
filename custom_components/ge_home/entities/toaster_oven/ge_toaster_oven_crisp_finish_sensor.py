@@ -30,7 +30,7 @@ class GeToasterOvenCrispFinishSensor(GeErdBinarySensor):
         return self._format_name("Toaster Oven Crisp Finish")
 
     @property
-    def is_on(self) -> bool | None:  # type: ignore
+    def is_on(self) -> bool | None:
         try:
             setting = self.appliance.get_erd_value(self.erd_code)
         except KeyError:

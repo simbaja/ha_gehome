@@ -28,15 +28,15 @@ class GeErdBinarySensor(GeErdEntity, BinarySensorEntity):
         self._icon_off_override = icon_off_override
 
     @property
-    def icon(self) ->str | None: # type: ignore
+    def icon(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().icon
-    
+
     @property
-    def available(self) -> bool: # type: ignore
+    def available(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().available
 
     @property
-    def is_on(self) -> bool | None: # type: ignore
+    def is_on(self) -> bool | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return True if entity is on."""
         return self._boolify(self.appliance.get_erd_value(self.erd_code))
     

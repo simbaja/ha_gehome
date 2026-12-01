@@ -48,17 +48,17 @@ class GeEspressoRangeNumber(GeErdNumber):
         return self.api.try_get_erd_value(self.erd_code)
 
     @property
-    def native_value(self) -> float | None: # type: ignore
+    def native_value(self) -> float | None:
         r = self._range
         return r.value / self._scale if r is not None else None
 
     @property
-    def native_min_value(self) -> float: # type: ignore
+    def native_min_value(self) -> float:  # pyright: ignore[reportIncompatibleVariableOverride]
         r = self._range
         return r.min / self._scale if r is not None else 0
 
     @property
-    def native_max_value(self) -> float: # type: ignore
+    def native_max_value(self) -> float:  # pyright: ignore[reportIncompatibleVariableOverride]
         r = self._range
         return r.max / self._scale if r is not None else 0
 
@@ -112,17 +112,17 @@ class GeEspressoDrinkNumber(GeErdNumber):
         return self.api.try_get_erd_value(self.erd_code)
 
     @property
-    def native_value(self) -> float | None: # type: ignore
+    def native_value(self) -> float | None:
         p = self._parameters
         return float(getattr(p, self._field)) if p is not None else None
 
     @property
-    def native_min_value(self) -> float: # type: ignore
+    def native_min_value(self) -> float:  # pyright: ignore[reportIncompatibleVariableOverride]
         p = self._parameters
         return float(getattr(p, f"min_{self._field}")) if p is not None else 0
 
     @property
-    def native_max_value(self) -> float: # type: ignore
+    def native_max_value(self) -> float:  # pyright: ignore[reportIncompatibleVariableOverride]
         p = self._parameters
         return float(getattr(p, f"max_{self._field}")) if p is not None else 0
 

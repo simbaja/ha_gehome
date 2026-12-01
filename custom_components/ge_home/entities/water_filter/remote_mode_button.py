@@ -2,6 +2,7 @@ import logging
 
 from gehomesdk import ErdCode, ErdWaterFilterManualMode, ErdWaterFilterValveState
 from homeassistant.const import EntityCategory
+from propcache.api import cached_property
 
 from ...const import DOMAIN
 from ...protocols import ApplianceApiProtocol
@@ -25,12 +26,12 @@ class GeWaterFilterRemoteModeButton(GeErdButton):
         )
         self._icon_override = icon
 
-    @property
-    def unique_id(self) -> str | None:  # type: ignore
+    @cached_property
+    def unique_id(self) -> str | None:
         return f"{DOMAIN}_{self.entity_identifier}_wh_filter_remote_mode_manual"
 
     @property
-    def available(self) -> bool:  # type: ignore
+    def available(self) -> bool:
         if not super().available:
             return False
         try:

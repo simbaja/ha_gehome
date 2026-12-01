@@ -59,7 +59,7 @@ class GeWasherSmartDispenseSelect(GeErdSelect):
         )
 
     @property
-    def options(self) -> list[str]:  # type: ignore
+    def options(self) -> list[str]:  # pyright: ignore[reportIncompatibleVariableOverride]
         options = list(self._converter.options)
         # Show a non-panel value (e.g. Regular) if the washer reports one, so the state is never blank.
         current = self.current_option

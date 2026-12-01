@@ -47,15 +47,15 @@ class GeErdNumber(GeErdEntity, NumberEntity):
         self._mode = mode
 
     @property
-    def icon(self) ->str | None: # type: ignore
+    def icon(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().icon
-    
+
     @property
-    def available(self) -> bool: # type: ignore
+    def available(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().available
 
     @property
-    def native_value(self) -> float | None: # type: ignore
+    def native_value(self) -> float | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         try:
             value = self.appliance.get_erd_value(self.erd_code)
             return self._convert_value_from_device(value)

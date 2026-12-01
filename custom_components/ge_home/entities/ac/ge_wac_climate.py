@@ -80,7 +80,7 @@ class GeWacClimate(GeClimate):
         return features
 
     @property
-    def preset_mode(self) -> str | None: # type: ignore
+    def preset_mode(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         mode = self.appliance.get_erd_value(self.hvac_mode_erd_code)
         if mode == ErdAcOperationMode.ENERGY_SAVER:
             return PRESET_ECO
