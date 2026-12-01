@@ -9,6 +9,7 @@ from ..entities import (
     GeDryerWrinkleCareButton,
     GeErdBinarySensor,
     GeErdSensor,
+    GeErdTimerNumber,
 )
 from .base import ApplianceApi
 
@@ -41,6 +42,19 @@ class DryerApi(ApplianceApi):
         # Add the Wrinkle Care (remote extended tumble) button
         if self.has_erd_code(ErdCode.LAUNDRY_DRYER_REMOTE_START_EXTENDED_TUMBLE):
             dryer_entities.append(GeDryerWrinkleCareButton(self))
+
+        if self.has_erd_code(ErdCode.LAUNDRY_REMOTE_DELAY_CONTROL):
+            dryer_entities.append(
+                GeErdTimerNumber(
+                    self,
+                    ErdCode.LAUNDRY_DELAY_TIME_REMAINING,
+                    erd_override="laundry_delay_start_minutes",
+                    control_erd_code=ErdCode.LAUNDRY_REMOTE_DELAY_CONTROL,
+                    min_value=0,
+                    max_value=1440,
+                    entity_category=EntityCategory.CONFIG,
+                )
+            )
 
         entities = base_entities + common_entities + dryer_entities
         return entities

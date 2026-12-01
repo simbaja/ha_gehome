@@ -4,7 +4,12 @@ from gehomesdk import ErdApplianceType, ErdCode
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
 
-from ..entities import GeErdBinarySensor, GeErdPropertySensor, GeErdSensor
+from ..entities import (
+    GeErdBinarySensor,
+    GeErdPropertySensor,
+    GeErdSensor,
+    GeErdTimerNumber,
+)
 from ..entities.laundry.ge_washer_cycle_button import GeWasherCycleButton
 from ..entities.laundry.ge_washer_smart_dispense_select import (
     GeWasherSmartDispenseSelect,
@@ -35,6 +40,18 @@ class WasherApi(ApplianceApi):
         washer_entities = self.get_washer_entities()
 
         washer_entities.append(GeWasherCycleButton(self))
+        if self.has_erd_code(ErdCode.LAUNDRY_REMOTE_DELAY_CONTROL):
+            washer_entities.append(
+                GeErdTimerNumber(
+                    self,
+                    ErdCode.LAUNDRY_DELAY_TIME_REMAINING,
+                    erd_override="laundry_delay_start_minutes",
+                    control_erd_code=ErdCode.LAUNDRY_REMOTE_DELAY_CONTROL,
+                    min_value=0,
+                    max_value=1440,
+                    entity_category=EntityCategory.CONFIG,
+                )
+            )
 
         entities = base_entities + common_entities + washer_entities
         return entities

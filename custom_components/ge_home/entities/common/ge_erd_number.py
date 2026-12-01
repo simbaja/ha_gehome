@@ -30,9 +30,15 @@ class GeErdNumber(GeErdEntity, NumberEntity):
         max_value: float = 100,
         step_value: float = 1,
         mode: NumberMode = NumberMode.AUTO,
-        entity_category: EntityCategory | None = None
+        entity_category: EntityCategory | None = None,
+        control_erd_code: ErdCodeType | None = None,
     ):
         super().__init__(api, erd_code, erd_override, icon_override, device_class_override, entity_category)
+        self._control_erd_code = (
+            api.appliance.translate_erd_code(control_erd_code)
+            if control_erd_code is not None
+            else self.erd_code
+        )
         self._uom_override = uom_override
         self._data_type_override = data_type_override
         self._native_min_value = min_value
@@ -134,7 +140,12 @@ class GeErdNumber(GeErdEntity, NumberEntity):
 
         return None
 
+    @property
+    def control_erd_code(self) -> ErdCodeType:
+        """Return the ERD code written when setting this number."""
+        return self._control_erd_code
+
     async def async_set_native_value(self, value: float) -> None:
         """Sets the ERD value, assumes that the data type is correct"""
         target: int | float = round(value) if self._data_type == ErdDataType.INT else value
-        await self._async_set_erd_value(self.erd_code, target)
+        await self._async_set_erd_value(self.control_erd_code, target)
