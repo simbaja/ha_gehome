@@ -82,6 +82,9 @@ Home Assistant custom integration (`cloud_push`) for GE WiFi-enabled (SmartHQ) a
 * Fixed oven Warm mode to send 170°F (#562) and reversed oven control lock via `gehomesdk` [#552]
 * Fixed fridge water filter status, model info, expired filter sentinel values, and hydration station device class [#553, #555, #556] (#554)
 * Fixed swapped-byte AC target temperature (`0x7003`) and transient refresh token loss via `gehomesdk` [#570]
+* Added laundry delay start number entity [#334] and exposed `ENUM` device class/options on enum-backed sensors [#541]
+* Routed Fisher & Paykel single DishDrawers (`DDS*`) to `DishwasherApi` [#497]
+* Fixed dynamic climate `fan_modes` on `FAN_ONLY` transitions [#384] and `TIMESPAN` UOM/device class on water heater max-time sensors [#437]
 
 {% endif %}
 

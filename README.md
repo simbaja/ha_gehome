@@ -56,6 +56,15 @@ For post-install options (`device_identifier`, `preferred_oven_mode`), re-authen
 
 Range hoods expose native `fan` (low, medium, high, and boost preset) and `light` entities when the appliance reports hood fan speed and light level controls. Legacy select entities remain available for compatibility but are disabled by default for new installs.
 
+## Contributing & AI-Assisted Development
+
+Contributions, including those created with AI coding assistants, are welcome, provided they meet the repository's quality and verification standards:
+
+* **Follow project guidelines:** Point your AI tool at [`AGENTS.md`](AGENTS.md) and [`docs/standards/`](docs/standards/) before making changes, and respect the SDK vs. integration boundary (ERDs and hex converters belong in `gehomesdk`, while Home Assistant entities and device quirks belong here).
+* **No guessed device behavior:** New entity mappings, model quirks, and service behavior should be backed by real appliance debug logs, SmartHQ definitions, or `gehomesdk` support, not AI assumptions.
+* **Human review & verification required:** Contributors are responsible for all submitted code. Before opening a PR, run the full check suite (`unittest`, `ruff`, `pyright`, and `pyrefly`) and verify no credentials or OAuth tokens are included.
+* **Disclose in PRs:** Briefly note in your pull request if AI tools were used and whether the changes were tested against a real Home Assistant instance/appliance or offline unit tests only.
+
 ## Home Assistant UI Examples
 
 Entities card:

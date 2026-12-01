@@ -13,6 +13,9 @@
 - Feature: Added Advantium ERD sensors for compatible built-in microwaves (#578)
 - Feature: Added Dryer Wrinkle Care button [#563] (#569), Washer Smart Dispense dosage select (#581), and POE water filter Return to Remote Mode button (#573)
 - Feature: Added Split AC self-clean controls and alert sensors [#548, #470], dishwasher leak detection [#535], and dual dishwasher error/DishDrawer run state sensors (#575)
+- Feature: Added laundry delay start number entity for washers, dryers, and washer/dryer combos [#334]
+- Feature: Exposed `SensorDeviceClass.ENUM` and valid `options` for enum-backed ERD and property sensors via `gehomesdk` [#541]
+- Feature: Added declarative appliance quirks routing Fisher & Paykel single DishDrawers (`DDS*`) to `DishwasherApi` [#497]
 - Change: Migrated climate and water heater entities to `native_*` temperature properties and removed deprecated `CONNECTION_CLASS` from config flow (#576)
 - Change: Added `protocols` layer, Ruff/Pyrefly/strict Pyright checks, and expanded offline unit tests
 - Change: Added Silver/Gold quality-scale improvements (`PARALLEL_UPDATES`, single-shot offline/recovery logging, `HomeAssistantError`/`ServiceValidationError` action handling, validated `DeviceInfo` serials, and disabled-by-default metadata/legacy oven light selects)
@@ -21,6 +24,8 @@
 - Bugfix: Fixed oven Warm mode to send 170°F when switching to Warm (#562)
 - Bugfix: Fixed fridge water filter status, model info, expired filter sentinel values, and hydration station device class [#553, #555, #556] (#554)
 - Bugfix: Updated `gehomesdk` (`2026.11.0`) for swapped-byte AC target temp (`0x7003`), reversed oven control lock (`0x0004`) [#552], refresh token retention [#570], and dishwasher error decoding (`0x3008`/`0x3208`)
+- Bugfix: Fixed climate `fan_modes` caching and coerced `Auto` fan speed when switching to `FAN_ONLY` mode [#384]
+- Bugfix: Fixed `TIMESPAN` sensor UOM (`s`) and `DURATION` device class for non-`TIMER` code classes such as water heater max-time sensors [#437]
 
 ## 2026.8.0
 
