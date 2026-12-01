@@ -23,6 +23,7 @@ class GeErdTimerNumber(GeErdNumber):
         max_value: float = 1440,
         step_value: float = 1,
         entity_category: EntityCategory | None = None,
+        control_erd_code: ErdCodeType | None = None,
     ):
         super().__init__(
             api,
@@ -35,6 +36,7 @@ class GeErdTimerNumber(GeErdNumber):
             step_value=step_value,
             mode=NumberMode.BOX,
             entity_category=entity_category,
+            control_erd_code=control_erd_code,
         )
 
     def _convert_value_from_device(self, value: object) -> float | None:
@@ -51,4 +53,4 @@ class GeErdTimerNumber(GeErdNumber):
 
     async def async_set_native_value(self, value: float) -> None:
         td = timedelta(minutes=round(value))
-        await self._async_set_erd_value(self.erd_code, td)
+        await self._async_set_erd_value(self.control_erd_code, td)
