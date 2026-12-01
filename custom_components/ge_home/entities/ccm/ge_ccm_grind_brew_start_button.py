@@ -1,4 +1,5 @@
 from gehomesdk import ErdCode
+from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol, CoffeeMakerApiProtocol
 from ..common import GeErdButton
@@ -13,7 +14,7 @@ class GeCcmGrindBrewStartButton(GeErdButton):
         if isinstance(self.api, CoffeeMakerApiProtocol):
             await self.api.start_brewing()
 
-    @property
-    def unique_id(self) -> str | None:  # type: ignore
+    @cached_property
+    def unique_id(self) -> str | None:
         base = super().unique_id
         return f"{base}_start_brew" if base else None

@@ -67,11 +67,11 @@ class GeClimate(GeEntity, ClimateEntity):
         return self._format_name("Climate")
 
     @property
-    def icon(self) ->str | None: # type: ignore
+    def icon(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return self._get_icon()
-    
+
     @property
-    def available(self) -> bool: # type: ignore
+    def available(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         return self.api.available
         
     @property
@@ -130,7 +130,7 @@ class GeClimate(GeEntity, ClimateEntity):
         return self.appliance.get_erd_value(self.power_status_erd_code) == ErdOnOff.ON
 
     @property
-    def native_target_temperature(self) -> float | None: # type: ignore
+    def native_target_temperature(self) -> float | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         measurement_system = self.appliance.get_erd_value(ErdCode.TEMPERATURE_UNIT)
         if measurement_system == ErdMeasurementUnits.METRIC:
             targ = float(self.appliance.get_erd_value(self.target_temperature_erd_code))
@@ -139,7 +139,7 @@ class GeClimate(GeEntity, ClimateEntity):
         return float(self.appliance.get_erd_value(self.target_temperature_erd_code))
 
     @property
-    def native_current_temperature(self) -> float | None: # type: ignore
+    def native_current_temperature(self) -> float | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         measurement_system = self.appliance.get_erd_value(ErdCode.TEMPERATURE_UNIT)
         if measurement_system == ErdMeasurementUnits.METRIC:
             current = float(self.appliance.get_erd_value(self.current_temperature_erd_code))
@@ -156,7 +156,7 @@ class GeClimate(GeEntity, ClimateEntity):
         return self._convert_temp(86)
 
     @property
-    def hvac_mode(self) -> HVACMode | None: # type: ignore
+    def hvac_mode(self) -> HVACMode | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         if not self.is_on:
             return HVACMode.OFF       
         try:
@@ -170,13 +170,13 @@ class GeClimate(GeEntity, ClimateEntity):
         return [HVACMode.OFF] + [HVACMode(m) for m in self._hvac_mode_converter.options]
 
     @property
-    def fan_mode(self) -> str | None: # type: ignore
+    def fan_mode(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         if self.hvac_mode == HVACMode.FAN_ONLY:
             return self._fan_only_fan_mode_converter.to_option_string(self.appliance.get_erd_value(self.fan_mode_erd_code))
         return self._fan_mode_converter.to_option_string(self.appliance.get_erd_value(self.fan_mode_erd_code))
 
     @property
-    def fan_modes(self) -> list[str]:  # type: ignore[override]
+    def fan_modes(self) -> list[str]:  # pyright: ignore[reportIncompatibleVariableOverride]
         if self.hvac_mode == HVACMode.FAN_ONLY:
             return self._fan_only_fan_mode_converter.options
         return self._fan_mode_converter.options

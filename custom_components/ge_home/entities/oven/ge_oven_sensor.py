@@ -19,7 +19,7 @@ class GeOvenErdTemperatureSensor(GeErdSensor):
     """
 
     @property
-    def native_value(self):  # type: ignore
+    def native_value(self) -> str | int | float | None:
         value = super().native_value
         if value is None:
             return None
@@ -51,7 +51,7 @@ class GeOvenErdTemperatureOffsetSensor(GeErdSensor):
     """
 
     @property
-    def native_value(self):  # type: ignore
+    def native_value(self) -> str | int | float | None:
         value = self.appliance.get_erd_value(self.erd_code)
         if value is None:
             return None
@@ -61,7 +61,7 @@ class GeOvenErdTemperatureOffsetSensor(GeErdSensor):
         return value
 
     @property
-    def native_unit_of_measurement(self):  # type: ignore
+    def native_unit_of_measurement(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         # native_value is already in the display unit, so report that unit to
         # stop HA applying a second (absolute) temperature conversion.
         return self._temp_units
@@ -78,7 +78,7 @@ class GeOvenErdCookModeSensor(GeErdSensor):
     """
 
     @property
-    def native_value(self):  # type: ignore
+    def native_value(self) -> str | int | float | None:
         try:
             value = self.appliance.get_erd_value(self.erd_code)
         except (KeyError, ValueError):

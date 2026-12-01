@@ -67,7 +67,7 @@ class GeErdPropertySensor(GeErdSensor):
         return self._get_enum_options(erd_property=self.erd_property)
 
     @property
-    def native_value(self) -> str | float | int | None: # type: ignore
+    def native_value(self) -> str | float | int | None:
         try:
             value: Any = cast(
                 Any,

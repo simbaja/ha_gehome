@@ -50,7 +50,7 @@ class GeDehumidifier(GeHumidifier):
             return HumidifierEntityFeature(0)
 
     @property
-    def mode(self) -> str | None: # type: ignore
+    def mode(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         if not self._has_fan:
             raise NotImplementedError()
         

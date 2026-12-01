@@ -26,7 +26,7 @@ class GeDishwasherErrorActiveBinarySensor(GeErdBinarySensor):
         )
 
     @property
-    def is_on(self) -> bool | None:  # type: ignore
+    def is_on(self) -> bool | None:
         state: ErdErrorState | None = self.api.try_get_erd_value(self.erd_code)
         if state is None:
             return None

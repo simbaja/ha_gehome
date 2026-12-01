@@ -96,19 +96,19 @@ class GeDispenser(GeAbstractWaterHeater):
         return GE_FRIDGE_SUPPORT
 
     @property
-    def current_operation(self) -> str: # type: ignore
+    def current_operation(self) -> str:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Get the current operation mode."""
         if self.appliance.get_erd_value(ErdCode.SABBATH_MODE):
             return OP_MODE_SABBATH
         return OP_MODE_NORMAL
 
     @property
-    def native_current_temperature(self) -> int | None: # type: ignore
+    def native_current_temperature(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return the current temperature."""
         return self.hot_water_status.current_temp
 
     @property
-    def native_target_temperature(self) -> int | None: # type: ignore
+    def native_target_temperature(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return the target temperature."""
         return self.appliance.get_erd_value(ErdCode.HOT_WATER_SET_TEMP)
 
@@ -123,7 +123,7 @@ class GeDispenser(GeAbstractWaterHeater):
         return TemperatureConverter.convert(self._max_temp, UnitOfTemperature.FAHRENHEIT, self.native_temperature_unit)
 
     @property
-    def extra_state_attributes(self) -> dict[str, Any]: # type: ignore
+    def extra_state_attributes(self) -> dict[str, Any]:  # pyright: ignore[reportIncompatibleVariableOverride]
         data: dict[str, Any] = {}
         
         data["target_temperature"] = self.native_target_temperature

@@ -67,13 +67,13 @@ class GeAbstractFridge(GeAbstractWaterHeater):
         return self.api.try_get_erd_value(ErdCode.TEMPERATURE_SETTING)
 
     @property
-    def native_target_temperature(self) -> int | None: # type: ignore
+    def native_target_temperature(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return the temperature we try to reach."""
         t = self.target_temps
         return getattr(t, self.heater_type) if t else None
 
     @property
-    def native_current_temperature(self) -> int | None:  # type: ignore
+    def native_current_temperature(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return the current temperature."""
         try:
             current_temps = self.appliance.get_erd_value(ErdCode.CURRENT_TEMPERATURE)
@@ -132,7 +132,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
             return TemperatureConverter.convert(self.temp_limits[f"{self.heater_type}_max"], UnitOfTemperature.FAHRENHEIT, self.native_temperature_unit)
 
     @property
-    def current_operation(self) -> str: # type: ignore
+    def current_operation(self) -> str:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Get the current operation mode."""
         if self.appliance.get_erd_value(ErdCode.SABBATH_MODE):
             return OP_MODE_SABBATH
@@ -195,7 +195,7 @@ class GeAbstractFridge(GeAbstractWaterHeater):
         return {}
 
     @property
-    def extra_state_attributes(self) -> dict[str, Any]: # type: ignore
+    def extra_state_attributes(self) -> dict[str, Any]:  # pyright: ignore[reportIncompatibleVariableOverride]
         door_attrs = self.door_state_attrs
         ice_maker_attrs = self.ice_maker_state_attrs
         other_state_attrs = self.other_state_attrs

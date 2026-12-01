@@ -8,6 +8,7 @@ from gehomesdk import (
     ErdOvenLightLevelAvailability,
 )
 from homeassistant.const import EntityCategory
+from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect, OptionsConverter
@@ -61,8 +62,8 @@ class GeOvenLightLevelSelect(GeErdSelect):
             entity_registry_enabled_default=False,
         )
 
-    @property
-    def assumed_state(self) -> bool: # type: ignore
+    @cached_property
+    def assumed_state(self) -> bool:
         return not self._has_status
     
     @property

@@ -1,6 +1,7 @@
 from gehomesdk import ErdCcmGrindBrewSettings, ErdCode
 from homeassistant.components.number import NumberMode
 from homeassistant.const import EntityCategory
+from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdNumber
@@ -29,12 +30,12 @@ class GeCcmGrindBrewCupsNumber(GeErdNumber, GeCcmCachedValue[float]):
         self.schedule_update_ha_state()
 
     @property
-    def native_value(self) -> int:  # type: ignore
+    def native_value(self) -> int:
         settings: ErdCcmGrindBrewSettings | None = self.api.try_get_erd_value(self.erd_code)
         device_value = settings.number_of_cups if settings is not None else None
         return int(self.get_value(device_value=device_value) or 0.0)
 
-    @property
-    def unique_id(self) -> str | None:  # type: ignore
+    @cached_property
+    def unique_id(self) -> str | None:
         base = super().unique_id
         return f"{base}_cups" if base else None

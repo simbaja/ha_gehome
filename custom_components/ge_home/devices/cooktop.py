@@ -1,5 +1,5 @@
 import logging
-from typing import Any, cast
+from typing import cast
 
 from gehomesdk import (
     CooktopStatus,
@@ -8,6 +8,7 @@ from gehomesdk import (
     ErdCooktopConfig,
     ErdDataType,
 )
+from gehomesdk.erd.values.cooktop.burner import Burner
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import EntityCategory
@@ -59,7 +60,7 @@ def build_cooktop_entities(api: ApplianceApi) -> list[Entity]:
         GeCooktopStatusBinarySensor(api, cooktop_status_erd)
     ]
 
-    burners = cast(dict[str, Any], cooktop_status.burners)  # pyright: ignore[reportUnknownMemberType]
+    burners = cast(dict[str, Burner], cooktop_status.burners)  # pyright: ignore[reportUnknownMemberType]
     for burner_name, burner_state in burners.items():
         if burner_state.exists:
             prop = _camel_to_snake(burner_name)

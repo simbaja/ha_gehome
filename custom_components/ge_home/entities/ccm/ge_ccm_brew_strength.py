@@ -47,5 +47,5 @@ class GeCcmBrewStrengthSelect(GeErdSelect, GeCcmCachedValue[str]):
         self.schedule_update_ha_state()
 
     @property
-    def current_option(self) -> str | None: # type: ignore
+    def current_option(self) -> str | None:
         return self.get_value(device_value = super().current_option)

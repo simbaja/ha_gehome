@@ -72,11 +72,11 @@ class GeToasterOven(GeAbstractWaterHeater):
             return False
 
     @property
-    def native_current_temperature(self) -> int | None:  # type: ignore
+    def native_current_temperature(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return None
 
     @property
-    def current_operation(self) -> str | None:  # type: ignore
+    def current_operation(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         setting = self._current_setting
         if setting is None or setting.cook_mode is None:
             return None
@@ -87,7 +87,7 @@ class GeToasterOven(GeAbstractWaterHeater):
         return [m for mode in ErdToasterOvenCookMode if (m := mode.stringify()) is not None]
 
     @property
-    def native_target_temperature(self) -> int | None:  # type: ignore
+    def native_target_temperature(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         setting = self._current_setting
         if setting is None:
             return None
@@ -102,7 +102,7 @@ class GeToasterOven(GeAbstractWaterHeater):
         return self.MAX_TEMPERATURE
 
     @property
-    def extra_state_attributes(self) -> dict[str, Any] | None:  # type: ignore
+    def extra_state_attributes(self) -> dict[str, Any] | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         setting = self._current_setting
         if setting is None:
             return None

@@ -7,7 +7,7 @@ class GeFridgeWaterFilterStatusSensor(GeErdSensor):
     """Water filter status sensor that reports Expired when sentinel values are present."""
 
     @property
-    def native_value(self) -> str | int | float | None:  # type: ignore
+    def native_value(self) -> str | int | float | None:
         water_filter = self.api.try_get_erd_value(self.erd_code)
         if isinstance(water_filter, FridgeWaterFilterStatus) and (
             water_filter.percent_remaining >= 255
@@ -21,7 +21,7 @@ class GeFridgeWaterFilterPropertySensor(GeErdPropertySensor):
     """Water filter property sensor that maps 0xFF/0xFFFF sentinel values to 0."""
 
     @property
-    def native_value(self) -> int | None:  # type: ignore
+    def native_value(self) -> int | None:
         water_filter = self.api.try_get_erd_value(self.erd_code)
         if water_filter is None:
             return None

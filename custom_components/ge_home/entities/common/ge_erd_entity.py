@@ -16,7 +16,7 @@ from .ge_entity import GeEntity
 _COMPOUND_STATE_FIELDS = ("status", "raw_value")
 
 
-def compound_state_field(value: Any) -> str | None:
+def compound_state_field(value: object) -> str | None:
     """Return the field that should be the entity state, if any."""
     if value is None or isinstance(value, (enum.Enum, str, bytes, int, float, bool, timedelta)):
         return None

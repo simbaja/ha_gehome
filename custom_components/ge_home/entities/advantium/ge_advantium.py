@@ -67,11 +67,11 @@ class GeAdvantium(GeAbstractWaterHeater):
         return value
 
     @property
-    def native_current_temperature(self) -> int | None: # type: ignore
+    def native_current_temperature(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return self.appliance.get_erd_value(ErdCode.UPPER_OVEN_DISPLAY_TEMPERATURE)
 
     @property
-    def current_operation(self) -> str | None: # type: ignore
+    def current_operation(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         if self.current_operation_mode is None:
             return None
         
@@ -135,7 +135,7 @@ class GeAdvantium(GeAbstractWaterHeater):
             return False
 
     @property
-    def native_target_temperature(self) -> int | None: # type: ignore
+    def native_target_temperature(self) -> int | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return the temperature we try to reach."""
         try:
             cook_mode = self.current_cook_setting
@@ -162,7 +162,7 @@ class GeAdvantium(GeAbstractWaterHeater):
         return max_temp
 
     @property
-    def extra_state_attributes(self) -> Mapping[str, Any] | None: # type: ignore
+    def extra_state_attributes(self) -> Mapping[str, Any] | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         data: dict[str, Any] = {}
 
         cook_time_remaining = self.appliance.get_erd_value(ErdCode.ADVANTIUM_COOK_TIME_REMAINING)

@@ -38,15 +38,15 @@ class GeErdSelect(GeErdEntity, SelectEntity):
         self._control_erd_code = control_erd_code
 
     @property
-    def icon(self) ->str | None: # type: ignore
+    def icon(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().icon
-    
+
     @property
-    def available(self) -> bool: # type: ignore
+    def available(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().available
 
     @property
-    def current_option(self) -> str | None: # type: ignore
+    def current_option(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return self._converter.to_option_string(self.appliance.get_erd_value(self.erd_code))
 
     @cached_property

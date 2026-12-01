@@ -32,12 +32,12 @@ class GeKCupSwitch(GeEntity, SwitchEntity):
         return self._format_name("K-Cup Hot Water")
 
     @property
-    def icon(self) -> str | None: # type: ignore
+    def icon(self) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         # Set the icon based on the switch's state
         return "mdi:coffee-maker" if self.is_on else "mdi:coffee-maker-off-outline"
     
     @property
-    def available(self) -> bool: # type: ignore
+    def available(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().available
         
     @cached_property
@@ -45,7 +45,7 @@ class GeKCupSwitch(GeEntity, SwitchEntity):
         return None
 
     @property
-    def is_on(self) -> bool: # type: ignore
+    def is_on(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return true if the hot water is set to a non-zero temperature."""
         try:
             # The switch is "on" if the target temperature is not the "off" value

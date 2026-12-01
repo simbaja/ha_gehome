@@ -45,7 +45,7 @@ class GeErdShutoffPositionSelect(GeErdSelect):
         return self._converter.to_option_string(self.appliance.get_erd_value(self.erd_code))
 
     @property
-    def options(self) -> list[str]: # type: ignore
+    def options(self) -> list[str]:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Return a list of options"""
 
         #if we're transitioning or don't know what the mode is, don't allow changes

@@ -3,6 +3,7 @@ from typing import Any
 
 from gehomesdk import ErdCcmGrindBrewSettings, ErdCcmGrindBrewStrength, ErdCode
 from homeassistant.const import EntityCategory
+from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect, OptionsConverter
@@ -65,7 +66,7 @@ class GeCcmGrindBrewStrengthSelect(GeErdSelect, GeCcmCachedValue[str]):
         self.schedule_update_ha_state()
 
     @property
-    def current_option(self) -> str | None:  # type: ignore
+    def current_option(self) -> str | None:
         settings: ErdCcmGrindBrewSettings | None = self.api.try_get_erd_value(self.erd_code)
         device_value = (
             self._converter.to_option_string(settings.brew_strength)
@@ -74,7 +75,7 @@ class GeCcmGrindBrewStrengthSelect(GeErdSelect, GeCcmCachedValue[str]):
         )
         return self.get_value(device_value=device_value)
 
-    @property
-    def unique_id(self) -> str | None:  # type: ignore
+    @cached_property
+    def unique_id(self) -> str | None:
         base = super().unique_id
         return f"{base}_strength" if base else None
