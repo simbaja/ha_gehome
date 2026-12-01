@@ -601,7 +601,15 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         appliance.set_available()
 
     def _get_appliance_api(self, appliance: GeAppliance) -> ApplianceApi:
-        api_type = get_appliance_api_type(appliance.appliance_type or ErdApplianceType.UNKNOWN)
+        try:
+            model_number = appliance.get_erd_value(ErdCode.MODEL_NUMBER)
+        except KeyError:
+            model_number = None
+        api_type = get_appliance_api_type(
+            appliance.appliance_type or ErdApplianceType.UNKNOWN,
+            model_number=model_number if isinstance(model_number, str) else None,
+            known_properties=appliance.known_properties,
+        )
         return api_type(self, appliance)
 
     def _maybe_add_appliance_api(self, appliance: GeAppliance) -> ApplianceApi:
