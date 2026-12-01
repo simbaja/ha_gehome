@@ -117,6 +117,38 @@ class GeErdSensor(GeErdEntity, SensorEntity):
     def suggested_display_precision(self) -> int | None:
         return self._suggested_precision
 
+    def _has_non_enum_overrides(self) -> bool:
+        """Return True if explicit overrides preclude SensorDeviceClass.ENUM."""
+        return (
+            self._device_class_override is not None
+            or self._uom_override is not None
+            or self._suggested_uom is not None
+            or self._state_class_override is not None
+        )
+
+    def _get_enum_options(self, erd_property: str | None = None) -> list[str] | None:
+        """Fetch deduplicated enum options from the appliance, if available."""
+        try:
+            temp_units = self._temp_units
+        except AttributeError:
+            temp_units = None
+
+        options = self.appliance.get_erd_code_options(
+            self.erd_code, erd_property=erd_property, temp_units=temp_units
+        )
+        return options if isinstance(options, list) and options else None
+
+    @cached_property
+    def options(self) -> list[str] | None:
+        """Return valid stringified options for enum-backed ERD sensors."""
+        if (
+            getattr(self, "erd_property", None) is not None
+            or self._has_non_enum_overrides()
+            or self._data_type != ErdDataType.ENUM
+        ):
+            return None
+        return self._get_enum_options()
+
     @cached_property
     def state_class(self) -> SensorStateClass | None:
         return self._get_state_class()
@@ -225,7 +257,9 @@ class GeErdSensor(GeErdEntity, SensorEntity):
             return SensorDeviceClass.HUMIDITY
         if self.erd_code_class == ErdCodeClass.TIMER:
             return SensorDeviceClass.DURATION
-        
+        if self.options is not None:
+            return SensorDeviceClass.ENUM
+
         return None
 
     def _get_state_class(self) -> SensorStateClass | None:

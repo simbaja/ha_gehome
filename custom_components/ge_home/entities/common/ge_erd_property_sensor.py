@@ -55,6 +55,17 @@ class GeErdPropertySensor(GeErdSensor):
         property_name = self._erd_property_cleansed.replace("_", " ").title()
         return f"{base_string} {property_name}"
 
+    @cached_property
+    def options(self) -> list[str] | None:
+        """Return valid stringified options for enum-backed property sensors."""
+        if self._has_non_enum_overrides() or self._data_type_override in (
+            ErdDataType.INT,
+            ErdDataType.FLOAT,
+            ErdDataType.TIMESPAN,
+        ):
+            return None
+        return self._get_enum_options(erd_property=self.erd_property)
+
     @property
     def native_value(self) -> str | float | int | None: # type: ignore
         try:
