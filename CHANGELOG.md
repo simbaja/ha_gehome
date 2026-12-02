@@ -1,7 +1,7 @@
 
 # GE Home Appliances (SmartHQ) Changelog
 
-## 2026.11.0
+## 2026.12.0
 
 - Feature: Added configurable native Home Assistant entity naming (`has_entity_name`) via `use_legacy_naming` option (defaults to off for new installs, on for existing installs) [#452]
 - Feature: Added Home Assistant diagnostics (config-entry and device) with secret/token redaction and partial MAC/serial masking
