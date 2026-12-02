@@ -415,6 +415,49 @@ class TestGeHomeOptionsFlow(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(FlowResultType.CREATE_ENTRY, done.get("type"))
             self.assertEqual(submitted, done.get("data"))
 
+    async def test_options_flow_preferred_oven_mode_is_optional(self) -> None:
+        options_flow = GeHomeOptionsFlow()
+        mock_entry = SimpleNamespace(
+            options={
+                CONF_DEVICE_IDENTIFIER: DEVICE_IDENTIFIER_SERIAL_OR_MAC,
+                CONF_PREFERRED_OVEN_MODE: "Bake",
+                CONF_USE_LEGACY_NAMING: True,
+            }
+        )
+        with patch.object(
+            GeHomeOptionsFlow, "config_entry", new=mock_entry, create=True
+        ):
+            form = await options_flow.async_step_init(None)
+            schema = form.get("data_schema")
+            assert schema is not None
+
+            omitted_input = {
+                CONF_DEVICE_IDENTIFIER: DEVICE_IDENTIFIER_SERIAL_OR_MAC,
+                CONF_USE_LEGACY_NAMING: True,
+            }
+            validated = schema(omitted_input)
+            self.assertNotIn(CONF_PREFERRED_OVEN_MODE, validated)
+
+            done = await options_flow.async_step_init(validated)
+            self.assertEqual(FlowResultType.CREATE_ENTRY, done.get("type"))
+            self.assertEqual(
+                {
+                    CONF_DEVICE_IDENTIFIER: DEVICE_IDENTIFIER_SERIAL_OR_MAC,
+                    CONF_PREFERRED_OVEN_MODE: "",
+                    CONF_USE_LEGACY_NAMING: True,
+                },
+                done.get("data"),
+            )
+
+            blank_input = {
+                CONF_DEVICE_IDENTIFIER: DEVICE_IDENTIFIER_SERIAL_OR_MAC,
+                CONF_PREFERRED_OVEN_MODE: "",
+                CONF_USE_LEGACY_NAMING: True,
+            }
+            done_blank = await options_flow.async_step_init(schema(blank_input))
+            self.assertEqual(FlowResultType.CREATE_ENTRY, done_blank.get("type"))
+            self.assertEqual(blank_input, done_blank.get("data"))
+
 
 if __name__ == "__main__":
     unittest.main()

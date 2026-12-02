@@ -319,7 +319,10 @@ class GeHomeOptionsFlow(config_entries.OptionsFlowWithReload):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Manage the device identifier option."""
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            data = dict(user_input)
+            if not data.get(CONF_PREFERRED_OVEN_MODE):
+                data[CONF_PREFERRED_OVEN_MODE] = ""
+            return self.async_create_entry(title="", data=data)
 
         current = self.config_entry.options.get(
             CONF_DEVICE_IDENTIFIER, DEFAULT_DEVICE_IDENTIFIER_EXISTING
@@ -351,8 +354,9 @@ class GeHomeOptionsFlow(config_entries.OptionsFlowWithReload):
                         DEVICE_IDENTIFIER_MAC_OR_SERIAL,
                     ]
                 ),
-                vol.Required(
-                    CONF_PREFERRED_OVEN_MODE, default=preferred_oven_mode
+                vol.Optional(
+                    CONF_PREFERRED_OVEN_MODE,
+                    description={"suggested_value": preferred_oven_mode},
                 ): vol.In(preferred_mode_options),
                 vol.Required(
                     CONF_USE_LEGACY_NAMING, default=use_legacy_naming
