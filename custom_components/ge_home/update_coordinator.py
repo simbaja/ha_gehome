@@ -14,6 +14,7 @@ from gehomesdk import (
     EVENT_CONNECTED,
     EVENT_DISCONNECTED,
     EVENT_GOT_APPLIANCE_LIST,
+    EVENT_TOKEN_REFRESHED,
     ErdApplianceType,
     ErdCode,
     ErdCodeType,
@@ -281,6 +282,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         client.add_event_handler(EVENT_GOT_APPLIANCE_LIST, self._on_appliance_list)
         client.add_event_handler(EVENT_DISCONNECTED, self._on_disconnect)
         client.add_event_handler(EVENT_CONNECTED, self._on_connect)
+        client.add_event_handler(EVENT_TOKEN_REFRESHED, self._on_token_refreshed)
         return client
     
     async def _async_start_client(self) -> None:
@@ -408,22 +410,8 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
 
                 try:
                     await self._async_start_client()
-                except GeAuthTermsRequiredError:
-                    self._create_repair_issue("terms_required")
-                    self._show_persistent_notification(
-                        "Terms of service acceptance required: please accept the SmartHQ terms in the SmartHQ app and reload."
-                    )
-                    return
-                except (GeNotAuthenticatedError, GeAuthFailedError):
-                    # Refresh token is no longer valid (revoked / password change /
-                    # MFA re-required). Surface HA's reauth flow so the user can
-                    # re-authenticate (and complete MFA) instead of silently retrying.
-                    self._create_repair_issue("auth_failed")
-                    self._show_persistent_notification("Authentication failure: please re-authenticate the GE Home integration.")
-                    try:
-                        self._config_entry.async_start_reauth(self.hass)
-                    except Exception:
-                        _LOGGER.debug("Could not start reauth flow", exc_info=True)
+                except (GeNotAuthenticatedError, GeAuthFailedError) as err:
+                    self._handle_auth_error(err)
                     return
                 except Exception as err:
                     _LOGGER.debug("Reconnect attempt %s failed: %s", self._retry_count, err)
@@ -568,11 +556,48 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
                 "GE Home SmartHQ connection restored; entities are available again"
             )
 
+    def _handle_auth_error(self, err: Exception) -> bool:
+        """Surface HA repair issues and reauth flow for fatal auth errors.
+
+        Returns True if the error was a fatal auth error that was handled.
+        """
+        if isinstance(err, GeAuthTermsRequiredError):
+            self._create_repair_issue("terms_required")
+            self._show_persistent_notification(
+                "Terms of service acceptance required: please accept the SmartHQ terms in the SmartHQ app and reload."
+            )
+            return True
+        if isinstance(err, (GeNotAuthenticatedError, GeAuthFailedError)):
+            # Refresh token is no longer valid (revoked / password change /
+            # MFA re-required). Surface HA's reauth flow so the user can
+            # re-authenticate (and complete MFA) instead of silently retrying.
+            self._create_repair_issue("auth_failed")
+            self._show_persistent_notification(
+                "Authentication failure: please re-authenticate the GE Home integration."
+            )
+            try:
+                self._config_entry.async_start_reauth(self.hass)
+            except Exception:
+                _LOGGER.debug("Could not start reauth flow", exc_info=True)
+            return True
+        return False
+
+    async def _on_token_refreshed(self, token: str | None) -> None:
+        """Persist rotated refresh token immediately when the SDK refreshes it."""
+        self._persist_refresh_token(token)
+
     async def _on_disconnect(self, _: object) -> None:
         """Handle disconnection."""
-        _LOGGER.debug("Client has been disconnected, starting reconnection attempts.")
         self.last_update_success = False
         self._update_availability_logging()
+        last_error = self._client.last_error if self._client is not None else None
+        if last_error is not None and self._handle_auth_error(last_error):
+            _LOGGER.warning(
+                "Client disconnected due to fatal authentication error (%s); skipping reconnect",
+                type(last_error).__name__,
+            )
+            return
+        _LOGGER.debug("Client has been disconnected, starting reconnection attempts.")
         await self._start_reconnect_worker()
 
     async def _on_connect(self, _: object) -> None:
