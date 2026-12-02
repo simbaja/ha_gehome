@@ -47,13 +47,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_SET_TIMER,
         entity_domain=Platform.SENSOR,
-        schema=vol.Schema(
-            {
-                vol.Required(ATTR_DURATION): vol.All(
-                    vol.Coerce(int), vol.Range(min=1, max=360)
-                )
-            }
-        ),
+        schema={
+            vol.Required(ATTR_DURATION): vol.All(
+                vol.Coerce(int), vol.Range(min=1, max=360)
+            )
+        },
         func=async_set_timer,
     )
 
@@ -71,12 +69,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_SET_INT_VALUE,
         entity_domain=Platform.SENSOR,
-        schema=vol.Schema(
-            {
-                vol.Required(ATTR_VALUE): vol.All(
-                    vol.Coerce(int), vol.Range(min=0)
-                )
-            }
-        ),
+        schema={
+            vol.Required(ATTR_VALUE): vol.All(
+                vol.Coerce(int), vol.Range(min=0)
+            )
+        },
         func=async_set_int_value,
     )
