@@ -1,11 +1,20 @@
 """Offline unit tests for GeHomeUpdateCoordinator."""
 
 import logging
-from typing import cast
+from types import MappingProxyType
+from typing import Any, cast
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
-from gehomesdk import ErdApplianceType, ErdCode, GeAppliance
+from gehomesdk import (
+    EVENT_TOKEN_REFRESHED,
+    ErdApplianceType,
+    ErdCode,
+    GeAppliance,
+    GeAuthFailedError,
+    GeAuthMfaRequiredError,
+    GeAuthTermsRequiredError,
+)
 
 from custom_components.ge_home.const import DOMAIN, RETRY_OFFLINE_COUNT
 from custom_components.ge_home.update_coordinator import (
@@ -182,6 +191,121 @@ class TestRepairIssuesAndLogRedaction(unittest.TestCase):
             )
         joined = "\n".join(logs.output)
         self.assertNotIn("secret-jwt-value", joined)
+
+
+class TestTokenRefreshAndDisconnectHandling(unittest.IsolatedAsyncioTestCase):
+    """Tests for immediate token persistence and fatal auth disconnect handling."""
+
+    async def test_create_ge_client_subscribes_and_persists_token(self) -> None:
+        coordinator = _make_coordinator()
+        mock_hass = MagicMock()
+        mock_entry = MagicMock()
+        mock_entry.data = MappingProxyType({"refresh_token": "old-token"})
+        coordinator.hass = mock_hass
+        coordinator._config_entry = mock_entry  # pyright: ignore[reportPrivateUsage]
+        coordinator._password = "pw"  # pyright: ignore[reportPrivateUsage]
+        coordinator._region = "US"  # pyright: ignore[reportPrivateUsage]
+        coordinator._refresh_token = "old-token"  # pyright: ignore[reportPrivateUsage]
+
+        with patch(
+            "custom_components.ge_home.update_coordinator.get_default_context",
+            return_value=MagicMock(),
+        ):
+            client = coordinator._create_ge_client(event_loop=None)  # pyright: ignore[reportPrivateUsage]
+
+        handlers = cast(dict[str, list[object]], cast(Any, client).event_handlers)
+        self.assertIn(EVENT_TOKEN_REFRESHED, handlers)
+        self.assertIn(
+            coordinator._on_token_refreshed,  # pyright: ignore[reportPrivateUsage]
+            handlers[EVENT_TOKEN_REFRESHED],
+        )
+
+        await coordinator._on_token_refreshed("new-rotated-token")  # pyright: ignore[reportPrivateUsage]
+        self.assertEqual("new-rotated-token", coordinator._refresh_token)  # pyright: ignore[reportPrivateUsage]
+        mock_hass.config_entries.async_update_entry.assert_called_once()
+        updated_data = cast(
+            dict[str, Any],
+            mock_hass.config_entries.async_update_entry.call_args.kwargs["data"],
+        )
+        self.assertEqual("new-rotated-token", updated_data["refresh_token"])
+
+    async def test_on_disconnect_auth_failed_skips_reconnect_and_starts_reauth(self) -> None:
+        for err in (GeAuthFailedError("revoked"), GeAuthMfaRequiredError("mfa")):
+            with self.subTest(err=type(err).__name__):
+                coordinator = _make_coordinator()
+                mock_entry = MagicMock()
+                coordinator._config_entry = mock_entry  # pyright: ignore[reportPrivateUsage]
+                coordinator._retry_count = 0  # pyright: ignore[reportPrivateUsage]
+                client = MagicMock()
+                client.connected = False
+                client.last_error = err
+                coordinator._client = client  # pyright: ignore[reportPrivateUsage]
+
+                with (
+                    patch.object(
+                        coordinator, "_start_reconnect_worker", new_callable=AsyncMock
+                    ) as mock_reconnect,
+                    patch.object(coordinator, "_create_repair_issue") as mock_issue,
+                    patch.object(
+                        coordinator, "_show_persistent_notification"
+                    ) as mock_notify,
+                ):
+                    await coordinator._on_disconnect(None)  # pyright: ignore[reportPrivateUsage]
+
+                mock_reconnect.assert_not_awaited()
+                mock_issue.assert_called_once_with("auth_failed")
+                mock_notify.assert_called_once()
+                mock_entry.async_start_reauth.assert_called_once_with(coordinator.hass)
+
+    async def test_on_disconnect_terms_required_skips_reconnect_without_reauth(self) -> None:
+        coordinator = _make_coordinator()
+        mock_entry = MagicMock()
+        coordinator._config_entry = mock_entry  # pyright: ignore[reportPrivateUsage]
+        coordinator._retry_count = 0  # pyright: ignore[reportPrivateUsage]
+        client = MagicMock()
+        client.connected = False
+        client.last_error = GeAuthTermsRequiredError("accept terms")
+        coordinator._client = client  # pyright: ignore[reportPrivateUsage]
+
+        with (
+            patch.object(
+                coordinator, "_start_reconnect_worker", new_callable=AsyncMock
+            ) as mock_reconnect,
+            patch.object(coordinator, "_create_repair_issue") as mock_issue,
+            patch.object(
+                coordinator, "_show_persistent_notification"
+            ) as mock_notify,
+        ):
+            await coordinator._on_disconnect(None)  # pyright: ignore[reportPrivateUsage]
+
+        mock_reconnect.assert_not_awaited()
+        mock_issue.assert_called_once_with("terms_required")
+        mock_notify.assert_called_once()
+        mock_entry.async_start_reauth.assert_not_called()
+
+    async def test_on_disconnect_transient_error_starts_reconnect_worker(self) -> None:
+        for last_error in (None, RuntimeError("transient")):
+            with self.subTest(last_error=last_error):
+                coordinator = _make_coordinator()
+                mock_entry = MagicMock()
+                coordinator._config_entry = mock_entry  # pyright: ignore[reportPrivateUsage]
+                coordinator._retry_count = 0  # pyright: ignore[reportPrivateUsage]
+                client = MagicMock()
+                client.connected = False
+                client.last_error = last_error
+                coordinator._client = client  # pyright: ignore[reportPrivateUsage]
+
+                with (
+                    patch.object(
+                        coordinator, "_start_reconnect_worker", new_callable=AsyncMock
+                    ) as mock_reconnect,
+                    patch.object(coordinator, "_create_repair_issue") as mock_issue,
+                ):
+                    await coordinator._on_disconnect(None)  # pyright: ignore[reportPrivateUsage]
+
+                mock_reconnect.assert_awaited_once()
+                mock_issue.assert_not_called()
+                mock_entry.async_start_reauth.assert_not_called()
 
 
 if __name__ == "__main__":

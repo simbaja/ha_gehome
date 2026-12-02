@@ -2,7 +2,7 @@
 # For coordinated SDK development, install local gehomesdk in editable mode:
 #   .venv\Scripts\python.exe -m pip install -e ..\gehomesdk
 homeassistant>=2026.11.3
-gehomesdk==2026.11.0
+gehomesdk==2026.12.0
 magicattr==0.1.6
 pyrefly>=1.5.0
 ruff>=0.15.0
