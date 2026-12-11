@@ -33,6 +33,7 @@ from ..entities import (
     GeOvenLight,
     GeOvenLightLevelSelect,
     GeOvenWarmingStateSelect,
+    InvertedBoolConverter,
     SoundLevelOptionsConverter,
 )
 from .base import ApplianceApi
@@ -396,10 +397,14 @@ class OvenApi(ApplianceApi):
         entities: list[Entity] = []
 
         if self.has_erd_code(ErdCode.USER_INTERFACE_LOCKED):
+            # GE ovens report USER_INTERFACE_LOCKED inverted relative to the
+            # UI/doc semantics (False when locked, True when unlocked), so
+            # invert here to keep the HA Control Lock switch intuitive (#552).
             entities.append(
                 GeErdSwitch(
                     self,
                     ErdCode.USER_INTERFACE_LOCKED,
+                    bool_converter=InvertedBoolConverter(),
                     erd_override="CONTROL_LOCK",
                     icon_on_override="mdi:lock",
                     icon_off_override="mdi:lock-open-variant",
