@@ -72,7 +72,7 @@ Home Assistant custom integration (`cloud_push`) for GE WiFi-enabled (SmartHQ) a
 
 #### Changes
 
-{% if version_installed.split('.') | map('int') < '2026.11.0'.split('.') | map('int') %}
+{% if version_installed.split('.') | map('int') < '2026.12.0'.split('.') | map('int') %}
 
 * Migrated climate and water heater entities to `native_*` temperature properties and removed deprecated `CONNECTION_CLASS` from config flow (#576)
 * Added `protocols` layer, Ruff/Pyrefly/strict Pyright checks, and expanded offline unit tests
@@ -85,6 +85,7 @@ Home Assistant custom integration (`cloud_push`) for GE WiFi-enabled (SmartHQ) a
 * Added laundry delay start number entity [#334] and exposed `ENUM` device class/options on enum-backed sensors [#541]
 * Routed Fisher & Paykel single DishDrawers (`DDS*`) to `DishwasherApi` [#497]
 * Fixed dynamic climate `fan_modes` on `FAN_ONLY` transitions [#384] and `TIMESPAN` UOM/device class on water heater max-time sensors [#437]
+* Fixed dehumidifier fan speed enum sensor (`ac_fan_setting`) `options` for `"Smart Dry"` [#584] and inverted oven Control Lock switch (`USER_INTERFACE_LOCKED`) [#552]
 
 {% endif %}
 
@@ -138,7 +139,7 @@ Home Assistant custom integration (`cloud_push`) for GE WiFi-enabled (SmartHQ) a
 
 #### Features
 
-{% if version_installed.split('.') | map('int') < '2026.11.0'.split('.') | map('int') %}
+{% if version_installed.split('.') | map('int') < '2026.12.0'.split('.') | map('int') %}
 
 * Added configurable native Home Assistant entity naming (`has_entity_name`) via `use_legacy_naming` option [#452]
 * Added Home Assistant diagnostics (config-entry and device) with secret/token/identifier redaction, `reconfigure` flow, and repair issues for auth/terms errors

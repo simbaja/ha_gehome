@@ -26,6 +26,8 @@
 - Bugfix: Updated `gehomesdk` (`2026.11.0`) for swapped-byte AC target temp (`0x7003`), reversed oven control lock (`0x0004`) [#552], refresh token retention [#570], and dishwasher error decoding (`0x3008`/`0x3208`)
 - Bugfix: Fixed climate `fan_modes` caching and coerced `Auto` fan speed when switching to `FAN_ONLY` mode [#384]
 - Bugfix: Fixed `TIMESPAN` sensor UOM (`s`) and `DURATION` device class for non-`TIMER` code classes such as water heater max-time sensors [#437]
+- Bugfix: Fixed dehumidifier fan speed enum sensor (`ac_fan_setting`) `options` so `"Smart Dry"` is recognized as a valid enum state [#584]
+- Bugfix: Fixed inverted oven Control Lock switch (`USER_INTERFACE_LOCKED`) via `InvertedBoolConverter` so `ON` locks the oven controls and `OFF` unlocks them [#552]
 
 ## 2026.8.0
 
