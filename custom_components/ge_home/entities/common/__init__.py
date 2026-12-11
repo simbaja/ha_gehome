@@ -6,6 +6,7 @@ from .appliance_setting_options import (
 from .bool_converter import (
     BoolConverter as BoolConverter,
     ErdOnOffBoolConverter as ErdOnOffBoolConverter,
+    InvertedBoolConverter as InvertedBoolConverter,
 )
 from .ge_climate import GeClimate as GeClimate
 from .ge_cooktop_status_binary_sensor import (

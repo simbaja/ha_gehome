@@ -18,3 +18,16 @@ class ErdOnOffBoolConverter(BoolConverter):
         return ErdOnOff.ON
     def false_value(self) -> ErdOnOff:
         return ErdOnOff.OFF
+
+
+class InvertedBoolConverter(BoolConverter):
+    """BoolConverter that inverts the underlying boolean ERD value."""
+
+    def boolify(self, value: Any) -> bool:
+        return not bool(value)
+
+    def true_value(self) -> Any:
+        return False
+
+    def false_value(self) -> Any:
+        return True
