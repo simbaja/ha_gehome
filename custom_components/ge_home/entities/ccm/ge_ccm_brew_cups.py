@@ -10,7 +10,7 @@ from .ge_ccm_cached_value import GeCcmCachedValue
 class GeCcmBrewCupsNumber(GeErdNumber, GeCcmCachedValue[float]):
     def __init__(self, api: ApplianceApiProtocol):
         GeErdNumber.__init__(self, api = api, erd_code = ErdCode.CCM_BREW_CUPS, min_value=1, max_value=10, mode=NumberMode.BOX, entity_category=EntityCategory.DIAGNOSTIC)
-        GeCcmCachedValue[float].__init__(self)
+        GeCcmCachedValue.__init__(self)
 
         self._set_value = None
 
