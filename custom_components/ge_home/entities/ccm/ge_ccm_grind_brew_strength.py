@@ -53,7 +53,7 @@ class GeCcmGrindBrewStrengthSelect(GeErdSelect, GeCcmCachedValue[str]):
             erd_override="Brew Strength",
             entity_category=EntityCategory.CONFIG,
         )
-        GeCcmCachedValue[str].__init__(self)
+        GeCcmCachedValue.__init__(self)
 
     @property
     def brew_strength(self) -> ErdCcmGrindBrewStrength:
