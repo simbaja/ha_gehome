@@ -23,7 +23,6 @@ class GeCcmGrindBrewCupsNumber(GeErdNumber, GeCcmCachedValue[float]):
             mode=NumberMode.BOX,
             entity_category=EntityCategory.CONFIG,
         )
-        GeCcmCachedValue[float].__init__(self)
 
     async def async_set_native_value(self, value: float) -> None:
         self.set_value(value)
