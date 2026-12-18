@@ -55,11 +55,12 @@ class PeriodicEnergyExtraStoredData(SensorExtraStoredData):
 class GeErdPeriodicEnergySensor(GeErdSensor, RestoreSensor):  # pyright: ignore[reportIncompatibleVariableOverride]  # GeErdSensor overrides these as plain properties
     """Energy sensor whose value is the usage of the latest reporting period.
 
-    Despite its name, ``RESOURCE_CUMULATIVE_ENERGY`` (0xd007) on fridges holds
-    the Wh used during the last reporting period (hourly), not a lifetime
-    total. Exposed as ``total_increasing``, every drop between hours is either
-    counted as negative usage or misread as a meter reset, so the long-term
-    statistics are wrong.
+    GE's ERD spec defines ``RESOURCE_CUMULATIVE_ENERGY`` (0xd007) as a running
+    total, but some fridges (``fridge.PER_HOUR_ENERGY_MODELS``) send the Wh
+    used during the last reporting period (hourly) instead. Exposed as
+    ``total_increasing``, every drop between hours is either counted as
+    negative usage or misread as a meter reset, so the long-term statistics
+    are wrong.
 
     Home Assistant models "usage since a point in time" as ``state_class:
     total`` with a ``last_reset`` that moves forward at the start of every
