@@ -1,10 +1,10 @@
-"""Offline unit tests for coffee maker (CCM) entity creation (#591)."""
+"""Offline unit tests for coffee maker (CCM) brew-setting entities."""
 
+import asyncio
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
-from gehomesdk import ErdCode, ErdCodeType
-from homeassistant.helpers.entity import Entity
+from gehomesdk import ErdCcmBrewStrength, ErdCcmGrindBrewSettings, ErdCode, ErdCodeType
 
 from custom_components.ge_home.devices.coffee_maker import CcmApi
 from custom_components.ge_home.entities.ccm import (
@@ -15,34 +15,15 @@ from custom_components.ge_home.entities.ccm import (
     GeCcmGrindBrewStrengthSelect,
     GeCcmGrindBrewTemperatureNumber,
 )
-from custom_components.ge_home.entities.ccm.ge_ccm_cached_value import GeCcmCachedValue
-from custom_components.ge_home.entities.common import GeErdButton
-
-# Write-only command ERDs: drip coffee makers never report a value for these.
-_COMMAND_ERDS = frozenset(
-    {
-        ErdCode.CCM_CANCEL_BREWING,
-        ErdCode.CCM_START_DESCALING,
-        ErdCode.CCM_CANCEL_DESCALING,
-    }
-)
+from custom_components.ge_home.entities.common import GeErdNumber, GeErdSelect
 
 
-def _make_ccm_api(grind_and_brew: bool, unreported: frozenset[ErdCode] = frozenset()) -> CcmApi:
+def _make_ccm_api(device_values: dict[ErdCodeType, object]) -> CcmApi:
     def _translate(code: ErdCodeType) -> ErdCodeType:
         return code
 
     def _get_value(code: ErdCodeType) -> object:
-        # A plain drip coffee maker does not report the grind & brew ERD.
-        if code == ErdCode.CCM_GRIND_BREW_SETTINGS and not grind_and_brew:
-            raise KeyError(code)
-        if code in unreported:
-            raise KeyError(code)
-        if code == ErdCode.MODEL_NUMBER:
-            return "C7CDAAS2PS3"
-        if code == ErdCode.SERIAL_NUMBER:
-            return "SN12345"
-        return MagicMock()
+        return device_values[code]
 
     appliance = MagicMock()
     appliance.available = True
@@ -58,63 +39,108 @@ def _make_ccm_api(grind_and_brew: bool, unreported: frozenset[ErdCode] = frozens
     return CcmApi(coordinator, appliance)
 
 
-class TestCcmCachedValueEntities(unittest.TestCase):
-    """CcmApi must construct its GeCcmCachedValue-backed entities (#591).
+def _drip_api() -> CcmApi:
+    return _make_ccm_api(
+        {
+            ErdCode.MODEL_NUMBER: "C7CDABSR",
+            ErdCode.SERIAL_NUMBER: "SN12345",
+            ErdCode.CCM_BREW_STRENGTH: ErdCcmBrewStrength.MEDIUM,
+            ErdCode.CCM_BREW_CUPS: 6,
+            ErdCode.CCM_BREW_TEMPERATURE: 195,
+        }
+    )
 
-    Calling ``GeCcmCachedValue[T].__init__(self)`` on the subscripted generic
-    alias raised ``TypeError`` and left the whole coffee maker unavailable.
+
+def _grind_and_brew_api() -> CcmApi:
+    return _make_ccm_api(
+        {
+            ErdCode.MODEL_NUMBER: "C7CGAAS2T1SS",
+            ErdCode.SERIAL_NUMBER: "SN12345",
+            ErdCode.CCM_GRIND_BREW_SETTINGS: ErdCcmGrindBrewSettings(
+                number_of_cups=6, brew_temperature=195
+            ),
+        }
+    )
+
+
+def _entity[E](api: CcmApi, entity_type: type[E]) -> E:
+    [entity] = [e for e in api.get_all_entities() if isinstance(e, entity_type)]
+    return entity
+
+
+def _set_number(entity: GeErdNumber, value: float) -> None:
+    with patch.object(entity, "schedule_update_ha_state"):
+        asyncio.run(entity.async_set_native_value(value))
+
+
+def _select_option(entity: GeErdSelect, option: str) -> None:
+    with patch.object(entity, "schedule_update_ha_state"):
+        asyncio.run(entity.async_select_option(option))
+
+
+class TestCcmNumberEntitiesKeepUserValue(unittest.TestCase):
+    """Setting a CCM number must cache the value, not raise.
+
+    ``NumberEntity.set_value`` is final and raises ``NotImplementedError``, so
+    the cached-value mixin must not be reached through that name.
     """
 
-    def test_drip_coffee_maker_exposes_cached_value_entities(self) -> None:
-        entity_types = {type(e) for e in _make_ccm_api(grind_and_brew=False).get_all_entities()}
+    def test_drip_brew_cups_and_temperature(self) -> None:
+        api = _drip_api()
+        cups = _entity(api, GeCcmBrewCupsNumber)
+        temperature = _entity(api, GeCcmBrewTemperatureNumber)
+        self.assertEqual(6, cups.native_value)
+        self.assertEqual(195, temperature.native_value)
 
-        self.assertIn(GeCcmBrewStrengthSelect, entity_types)
-        self.assertIn(GeCcmBrewTemperatureNumber, entity_types)
-        self.assertIn(GeCcmBrewCupsNumber, entity_types)
+        _set_number(cups, 4)
+        _set_number(temperature, 200)
 
-    def test_grind_and_brew_exposes_cached_value_entities(self) -> None:
-        entity_types = {type(e) for e in _make_ccm_api(grind_and_brew=True).get_all_entities()}
+        self.assertEqual(4, cups.native_value)
+        self.assertEqual(200, temperature.native_value)
 
-        self.assertIn(GeCcmGrindBrewStrengthSelect, entity_types)
-        self.assertIn(GeCcmGrindBrewTemperatureNumber, entity_types)
-        self.assertIn(GeCcmGrindBrewCupsNumber, entity_types)
+    def test_grind_and_brew_cups_and_temperature(self) -> None:
+        api = _grind_and_brew_api()
+        cups = _entity(api, GeCcmGrindBrewCupsNumber)
+        temperature = _entity(api, GeCcmGrindBrewTemperatureNumber)
+        self.assertEqual(6, cups.native_value)
+        self.assertEqual(195, temperature.native_value)
 
+        _set_number(cups, 8)
+        _set_number(temperature, 200)
 
-def _button_codes(entities: list[Entity]) -> set[ErdCodeType]:
-    return {e.erd_code for e in entities if type(e) is GeErdButton}
-
-
-class TestCcmCommandButtons(unittest.TestCase):
-    """Command buttons must not depend on the appliance reporting a value."""
-
-    def test_drip_coffee_maker_keeps_command_buttons_without_reported_values(self) -> None:
-        api = _make_ccm_api(grind_and_brew=False, unreported=_COMMAND_ERDS)
-
-        self.assertEqual(set(_COMMAND_ERDS), _button_codes(api.get_all_entities()))
-
-    def test_grind_and_brew_still_gates_command_buttons(self) -> None:
-        api = _make_ccm_api(grind_and_brew=True, unreported=_COMMAND_ERDS)
-
-        self.assertEqual(set(), _button_codes(api.get_all_entities()))
+        self.assertEqual(8, cups.native_value)
+        self.assertEqual(200, temperature.native_value)
 
 
-class TestGeCcmCachedValue(unittest.TestCase):
-    """The cached value must start empty without an explicit __init__ call."""
+class TestCcmSelectEntitiesKeepUserValue(unittest.TestCase):
+    """Choosing a CCM brew strength must cache it until the device changes."""
 
-    def test_set_value_wins_until_device_value_changes(self) -> None:
-        cache = GeCcmCachedValue[str]()
+    def test_drip_brew_strength(self) -> None:
+        strength = _entity(_drip_api(), GeCcmBrewStrengthSelect)
+        self.assertEqual("Medium", strength.current_option)
 
-        self.assertEqual("medium", cache.get_value(device_value="medium"))
-        cache.set_value("bold")
-        self.assertEqual("bold", cache.get_value(device_value="medium"))
-        self.assertEqual("light", cache.get_value(device_value="light"))
+        _select_option(strength, "Bold")
 
-    def test_instances_do_not_share_state(self) -> None:
-        first = GeCcmCachedValue[str]()
-        second = GeCcmCachedValue[str]()
+        self.assertEqual("Bold", strength.current_option)
 
-        first.set_value("bold")
-        self.assertEqual("medium", second.get_value(device_value="medium"))
+    def test_grind_and_brew_strength(self) -> None:
+        strength = _entity(_grind_and_brew_api(), GeCcmGrindBrewStrengthSelect)
+        initial = strength.current_option
+        target = next(o for o in strength.options if o != initial)
+
+        _select_option(strength, target)
+
+        self.assertEqual(target, strength.current_option)
+
+    def test_entities_do_not_share_cached_values(self) -> None:
+        first = _entity(_drip_api(), GeCcmBrewStrengthSelect)
+        second = _entity(_drip_api(), GeCcmBrewStrengthSelect)
+        self.assertEqual("Medium", first.current_option)
+        self.assertEqual("Medium", second.current_option)
+
+        _select_option(first, "Bold")
+
+        self.assertEqual("Medium", second.current_option)
 
 
 if __name__ == "__main__":

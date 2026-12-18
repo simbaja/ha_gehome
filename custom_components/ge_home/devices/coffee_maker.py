@@ -76,6 +76,12 @@ class CcmApi(ApplianceApi):
         work. Keep creating those buttons for drip models, as releases before
         2026.12.0 did, and only gate them on a reported value for Grind and
         Brew models.
+
+        Args:
+            code: The command ERD the button writes.
+
+        Returns:
+            True if a button for ``code`` should be created.
         """
         return not self._is_grind_and_brew or self.has_erd_code(code)
 
