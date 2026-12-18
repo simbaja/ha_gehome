@@ -48,9 +48,29 @@ from .base import ApplianceApi
 
 _LOGGER = logging.getLogger(__name__)
 
+# Fridge models confirmed to report ERD 0xd007 as the Wh used in the past hour
+# (a new value about once an hour that rises and falls), not the running total
+# GE's published ERD definition describes ("Appliance Cumulative Energy",
+# https://github.com/geappliances/public-appliance-api-documentation).
+# Models not listed keep the spec's total_increasing handling. To add one,
+# confirm from its history or debug log that the value drops back each hour.
+PER_HOUR_ENERGY_MODELS = frozenset({
+    "PJE23BYWFS",
+})
+
 class FridgeApi(ApplianceApi):
     """API class for fridge objects"""
     APPLIANCE_TYPE = ErdApplianceType.FRIDGE
+
+    @property
+    def resource_energy_is_per_period(self) -> bool:
+        # Only fridges confirmed to report the past hour's usage (see
+        # PER_HOUR_ENERGY_MODELS); beverage centers share this API but
+        # haven't been confirmed either.
+        if self.appliance.appliance_type != ErdApplianceType.FRIDGE:
+            return False
+        model = self.try_get_erd_value(ErdCode.MODEL_NUMBER)
+        return isinstance(model, str) and model.strip().upper() in PER_HOUR_ENERGY_MODELS
 
     def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
