@@ -19,6 +19,9 @@ from .ge_erd_entity import GeErdEntity as GeErdEntity
 from .ge_erd_fan import GeErdFan as GeErdFan
 from .ge_erd_light import GeErdLight as GeErdLight
 from .ge_erd_number import GeErdNumber as GeErdNumber
+from .ge_erd_periodic_energy_sensor import (
+    GeErdPeriodicEnergySensor as GeErdPeriodicEnergySensor,
+)
 from .ge_erd_property_binary_sensor import (
     GeErdPropertyBinarySensor as GeErdPropertyBinarySensor,
 )

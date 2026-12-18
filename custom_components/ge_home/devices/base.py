@@ -93,6 +93,12 @@ class ApplianceApi:
     def available(self) -> bool:
         return self.appliance.available and self.coordinator.online
 
+    @property
+    def resource_energy_is_per_period(self) -> bool:
+        """Whether RESOURCE_CUMULATIVE_ENERGY (0xd007) holds the energy used in
+        the latest reporting period rather than a lifetime total (see FridgeApi)."""
+        return False
+
     @cached_property
     def serial_number(self) -> str:
         return self.appliance.get_erd_value(ErdCode.SERIAL_NUMBER)
@@ -230,7 +236,12 @@ class ApplianceApi:
         """Create base entities (i.e. common between all appliances)."""
         from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 
-        from ..entities import GeErdPropertySensor, GeErdSensor, GeErdSwitch
+        from ..entities import (
+            GeErdPeriodicEnergySensor,
+            GeErdPropertySensor,
+            GeErdSensor,
+            GeErdSwitch,
+        )
         entities: list[Entity] = [
             GeErdSensor(
                 self,
@@ -250,6 +261,11 @@ class ApplianceApi:
                 entity_category=EntityCategory.DIAGNOSTIC,
                 entity_registry_enabled_default=False,
             ),
+            GeErdPeriodicEnergySensor(self, ErdCode.RESOURCE_CUMULATIVE_ENERGY,
+                uom_override="Wh",
+                device_class_override=SensorDeviceClass.ENERGY,
+                entity_category=EntityCategory.DIAGNOSTIC)
+            if self.resource_energy_is_per_period else
             GeErdSensor(self, ErdCode.RESOURCE_CUMULATIVE_ENERGY,
                 uom_override="Wh",
                 device_class_override=SensorDeviceClass.ENERGY,
