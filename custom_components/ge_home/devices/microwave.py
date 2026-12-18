@@ -8,7 +8,7 @@ from gehomesdk import (
     ErdHoodLightLevelAvailability,
 )
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, UnitOfPower
 from homeassistant.helpers.entity import Entity
 
 from ..entities import (
@@ -74,6 +74,9 @@ class MicrowaveApi(ApplianceApi):
         # UPPER_OVEN_DISPLAY_TEMPERATURE and ADVANTIUM_KITCHEN_TIME_REMAINING.
         mwave_entities += [
             GeErdBinarySensor(self, ErdCode.UPPER_OVEN_REMOTE_ENABLED, "Microwave Oven Remote Enabled", entity_category=EntityCategory.DIAGNOSTIC),
+            # Rated (nameplate) microwave power, e.g. 1000 W on the PWB7030; a
+            # static spec, not live draw, so no state class / statistics.
+            GeErdSensor(self, ErdCode.MICROWAVE_POWER_WATTS, "Microwave Rated Power", icon_override="mdi:lightning-bolt", uom_override=UnitOfPower.WATT, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.ADVANTIUM_COOK_TIME_REMAINING, "Microwave Cook Time Remaining", suggested_uom="min"),
             GeErdPropertySensor(self, ErdCode.ADVANTIUM_COOK_STATUS, "cook_action", erd_override="microwave", icon_override="mdi:play-pause", entity_category=EntityCategory.DIAGNOSTIC),
             GeErdPropertySensor(self, ErdCode.ADVANTIUM_COOK_STATUS, "cook_mode", erd_override="microwave", icon_override="mdi:microwave", entity_category=EntityCategory.DIAGNOSTIC),
