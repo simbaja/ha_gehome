@@ -1,15 +1,35 @@
-from typing import TypeVar
+"""Mixin that lets a coffee maker (CCM) entity hold a user-chosen brew setting.
 
-T = TypeVar("T")
+Brew strength, cups and temperature are only sent to the appliance when a brew
+starts, so the value the user picks in Home Assistant is cached here until the
+appliance reports a different value of its own.
+"""
 
 
 class GeCcmCachedValue[T]:
-    def __init__(self) -> None:
-        self._set_value: T | None = None
-        self._last_device_value: T | None = None
+    """Cache a user-set value until the appliance reports a new device value.
+
+    Subclasses also inherit from a Home Assistant entity base, so this mixin
+    deliberately has no ``__init__`` (calling ``GeCcmCachedValue[T].__init__``
+    on the subscripted alias raises ``TypeError``, #591) and avoids method names
+    the entity bases define (``NumberEntity.set_value`` is final and raises
+    ``NotImplementedError``).
+    """
+
+    _set_value: T | None = None
+    _last_device_value: T | None = None
 
     def get_value(self, device_value: T | None) -> T | None:
-        # If the last device value is different from the current one, return the device value which overrides the set value
+        """Return the cached value, or the device value once it changes.
+
+        Args:
+            device_value: The value the appliance currently reports.
+
+        Returns:
+            The device value if it differs from the last one seen (which also
+            clears the cache), otherwise the cached value when one is set,
+            otherwise the device value.
+        """
         if self._last_device_value != device_value:
             self._last_device_value = device_value
             self._set_value = None
@@ -20,5 +40,10 @@ class GeCcmCachedValue[T]:
 
         return device_value
 
-    def set_value(self, value: T) -> None:
+    def cache_value(self, value: T) -> None:
+        """Cache a user-chosen value until the appliance reports a new one.
+
+        Args:
+            value: The value chosen in Home Assistant.
+        """
         self._set_value = value

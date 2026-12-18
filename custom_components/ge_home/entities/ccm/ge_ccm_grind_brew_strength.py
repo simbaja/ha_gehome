@@ -53,7 +53,6 @@ class GeCcmGrindBrewStrengthSelect(GeErdSelect, GeCcmCachedValue[str]):
             erd_override="Brew Strength",
             entity_category=EntityCategory.CONFIG,
         )
-        GeCcmCachedValue[str].__init__(self)
 
     @property
     def brew_strength(self) -> ErdCcmGrindBrewStrength:
@@ -62,7 +61,7 @@ class GeCcmGrindBrewStrengthSelect(GeErdSelect, GeCcmCachedValue[str]):
         )
 
     async def async_select_option(self, option: str) -> None:
-        self.set_value(option)
+        self.cache_value(option)
         self.schedule_update_ha_state()
 
     @property
