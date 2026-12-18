@@ -39,8 +39,13 @@ def _raw(value: int) -> dict[ErdCodeType, str]:
 
 def _make_sensor(
     raw_values: dict[ErdCodeType, str],
+    report_times: dict[ErdCodeType, str] | None = None,
 ) -> GeErdPeriodicEnergySensor:
-    """Build the sensor on a real ERD encoder; mutate raw_values to simulate updates."""
+    """Build the sensor on a real ERD encoder; mutate raw_values to simulate updates.
+
+    With report_times (mutable too), the appliance has gehomesdk's
+    get_erd_report_time; without it, it behaves like an older gehomesdk.
+    """
     encoder = ErdEncoder()
 
     def _translate(code: ErdCodeType) -> ErdCodeType:
@@ -57,6 +62,10 @@ def _make_sensor(
     appliance.get_erd_code_class.side_effect = encoder.get_code_class
     appliance.get_erd_code_data_type.side_effect = encoder.get_data_type
     appliance.get_erd_value.side_effect = _get_value
+    if report_times is None:
+        del appliance.get_erd_report_time
+    else:
+        appliance.get_erd_report_time.side_effect = report_times.get
 
     coordinator = MagicMock()
     coordinator.online = True
@@ -135,13 +144,112 @@ class TestPeriodicEnergySensorLastReset(unittest.TestCase):
             self.assertEqual(_T1, sensor.last_reset)
 
 
+_R1 = "2026-12-18T12:56:20.112Z"
+_R2 = "2026-12-18T13:56:32.629Z"
+
+
+class TestPeriodicEnergySensorReportTime(unittest.TestCase):
+    """With gehomesdk report times, a repeated hourly value still counts."""
+
+    def _sensor(self, report_time: str) -> tuple[
+        GeErdPeriodicEnergySensor, dict[ErdCodeType, str], dict[ErdCodeType, str]
+    ]:
+        raw = _raw(38)
+        times: dict[ErdCodeType, str] = {
+            ErdCode.RESOURCE_CUMULATIVE_ENERGY: report_time
+        }
+        return _make_sensor(raw, times), raw, times
+
+    def test_same_value_with_new_report_time_starts_a_new_period(self) -> None:
+        sensor, _, times = self._sensor(_R1)
+        with patch(_UTCNOW, return_value=_T1):
+            self.assertEqual(_T1, sensor.last_reset)
+
+        times[ErdCode.RESOURCE_CUMULATIVE_ENERGY] = _R2
+        with patch(_UTCNOW, return_value=_T2):
+            self.assertEqual(_T2, sensor.last_reset)
+
+    def test_poll_with_same_report_time_keeps_the_period(self) -> None:
+        # The coordinator's 30 s cache polls repeat the value and its time.
+        sensor, _, _ = self._sensor(_R1)
+        with patch(_UTCNOW, return_value=_T1):
+            self.assertEqual(_T1, sensor.last_reset)
+        with patch(_UTCNOW, return_value=_T2):
+            self.assertEqual(_T1, sensor.last_reset)
+            self.assertEqual(_T1, sensor.last_reset)
+
+    def test_changed_value_starts_a_new_period(self) -> None:
+        sensor, raw, times = self._sensor(_R1)
+        with patch(_UTCNOW, return_value=_T1):
+            self.assertEqual(_T1, sensor.last_reset)
+
+        raw[ErdCode.RESOURCE_CUMULATIVE_ENERGY] = _raw_wh(47)
+        times[ErdCode.RESOURCE_CUMULATIVE_ENERGY] = _R2
+        with patch(_UTCNOW, return_value=_T2):
+            self.assertEqual(_T2, sensor.last_reset)
+
+    def test_value_without_time_then_poll_with_time_is_one_period(self) -> None:
+        # A push without a time starts the period; the next poll brings that
+        # report's time, which must not start another.
+        sensor, raw, times = self._sensor(_R1)
+        with patch(_UTCNOW, return_value=_T1):
+            self.assertEqual(_T1, sensor.last_reset)
+
+        raw[ErdCode.RESOURCE_CUMULATIVE_ENERGY] = _raw_wh(47)
+        del times[ErdCode.RESOURCE_CUMULATIVE_ENERGY]
+        with patch(_UTCNOW, return_value=_T2):
+            self.assertEqual(_T2, sensor.last_reset)
+
+        times[ErdCode.RESOURCE_CUMULATIVE_ENERGY] = _R2
+        with patch(_UTCNOW, return_value=_T3):
+            self.assertEqual(_T2, sensor.last_reset)
+
+    def test_same_time_in_another_format_is_not_a_new_report(self) -> None:
+        sensor, _, times = self._sensor("2026-12-18T12:56:20Z")
+        with patch(_UTCNOW, return_value=_T1):
+            self.assertEqual(_T1, sensor.last_reset)
+
+        times[ErdCode.RESOURCE_CUMULATIVE_ENERGY] = "2026-12-18T12:56:20.000Z"
+        with patch(_UTCNOW, return_value=_T2):
+            self.assertEqual(_T1, sensor.last_reset)
+
+    def test_older_report_time_is_not_a_new_report(self) -> None:
+        sensor, _, times = self._sensor(_R2)
+        with patch(_UTCNOW, return_value=_T1):
+            self.assertEqual(_T1, sensor.last_reset)
+
+        times[ErdCode.RESOURCE_CUMULATIVE_ENERGY] = _R1
+        with patch(_UTCNOW, return_value=_T2):
+            self.assertEqual(_T1, sensor.last_reset)
+        # ...and it doesn't replace the newer time either.
+        times[ErdCode.RESOURCE_CUMULATIVE_ENERGY] = _R2
+        with patch(_UTCNOW, return_value=_T3):
+            self.assertEqual(_T1, sensor.last_reset)
+
+    def test_report_time_is_saved_for_restore(self) -> None:
+        sensor, _, _ = self._sensor(_R1)
+        with patch(_UTCNOW, return_value=_T1):
+            self.assertEqual(_T1, sensor.last_reset)
+        self.assertEqual(
+            _R1, sensor.extra_restore_state_data.as_dict()["last_report_time"]
+        )
+
+
 class TestPeriodicEnergySensorRestore(unittest.IsolatedAsyncioTestCase):
     """A restart must not count the current period a second time."""
 
     async def _added_with_extra_data(
-        self, value: int, extra_data: dict[str, Any] | None
+        self,
+        value: int,
+        extra_data: dict[str, Any] | None,
+        report_time: str | None = None,
     ) -> GeErdPeriodicEnergySensor:
-        sensor = _make_sensor(_raw(value))
+        times: dict[ErdCodeType, str] | None = (
+            {ErdCode.RESOURCE_CUMULATIVE_ENERGY: report_time}
+            if report_time is not None
+            else None
+        )
+        sensor = _make_sensor(_raw(value), times)
         stored = RestoredExtraData(extra_data) if extra_data is not None else None
         with patch.object(
             GeErdPeriodicEnergySensor,
@@ -187,6 +295,31 @@ class TestPeriodicEnergySensorRestore(unittest.IsolatedAsyncioTestCase):
         restarted = await self._added_with_extra_data(38, saved)
         with patch(_UTCNOW, return_value=_T2):
             self.assertEqual(_T1, restarted.last_reset)
+
+    async def test_same_report_time_after_restart_keeps_restored_period(
+        self,
+    ) -> None:
+        stored = PeriodicEnergyExtraStoredData(38, "Wh", 38, _T1, _R1).as_dict()
+        sensor = await self._added_with_extra_data(38, stored, _R1)
+        with patch(_UTCNOW, return_value=_T2):
+            self.assertEqual(_T1, sensor.last_reset)
+
+    async def test_repeated_hour_reported_while_down_is_counted(self) -> None:
+        # The fridge reported the same Wh again while Home Assistant was down.
+        stored = PeriodicEnergyExtraStoredData(38, "Wh", 38, _T1, _R1).as_dict()
+        sensor = await self._added_with_extra_data(38, stored, _R2)
+        with patch(_UTCNOW, return_value=_T2):
+            self.assertEqual(_T2, sensor.last_reset)
+
+    async def test_data_saved_before_report_times_does_not_double_count(
+        self,
+    ) -> None:
+        # Saved by the first version of this sensor, which had no report time.
+        stored = self._stored(38, _T1)
+        stored.pop("last_report_time")
+        sensor = await self._added_with_extra_data(38, stored, _R1)
+        with patch(_UTCNOW, return_value=_T2):
+            self.assertEqual(_T1, sensor.last_reset)
 
     async def test_plain_sensor_data_is_not_a_period(self) -> None:
         # e.g. data saved by another RestoreSensor, with no period fields
