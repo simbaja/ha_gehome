@@ -4,9 +4,11 @@ T = TypeVar("T")
 
 
 class GeCcmCachedValue[T]:
-    def __init__(self) -> None:
-        self._set_value: T | None = None
-        self._last_device_value: T | None = None
+    # Class-level defaults instead of an __init__: subclasses also inherit from
+    # an HA entity base, and calling GeCcmCachedValue[T].__init__(self) on the
+    # subscripted alias raises TypeError at runtime (#591).
+    _set_value: T | None = None
+    _last_device_value: T | None = None
 
     def get_value(self, device_value: T | None) -> T | None:
         # If the last device value is different from the current one, return the device value which overrides the set value

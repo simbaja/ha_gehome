@@ -36,7 +36,6 @@ class GeCcmBrewStrengthOptionsConverter(OptionsConverter):
 class GeCcmBrewStrengthSelect(GeErdSelect, GeCcmCachedValue[str]):
     def __init__(self, api: ApplianceApiProtocol):
         GeErdSelect.__init__(self, api = api, erd_code = ErdCode.CCM_BREW_STRENGTH, converter = GeCcmBrewStrengthOptionsConverter(), entity_category=EntityCategory.CONFIG)
-        GeCcmCachedValue[str].__init__(self)
 
     @property
     def brew_strength(self) -> ErdCcmBrewStrength:

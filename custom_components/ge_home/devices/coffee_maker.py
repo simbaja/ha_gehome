@@ -53,6 +53,7 @@ class CcmApi(ApplianceApi):
         self._grind_brew_cups_entity = None
 
         is_grind_and_brew = self.has_erd_code(ErdCode.CCM_GRIND_BREW_SETTINGS)
+        self._is_grind_and_brew = is_grind_and_brew
 
         if self.has_erd_code(ErdCode.CCM_BREW_STRENGTH):
             self._brew_strengh_entity = GeCcmBrewStrengthSelect(self)
@@ -65,6 +66,18 @@ class CcmApi(ApplianceApi):
             self._grind_brew_strength_entity = GeCcmGrindBrewStrengthSelect(self)
             self._grind_brew_temperature_entity = GeCcmGrindBrewTemperatureNumber(self)
             self._grind_brew_cups_entity = GeCcmGrindBrewCupsNumber(self)
+
+    def _has_command_erd(self, code: ErdCode) -> bool:
+        """Return whether a write-only command ERD should get a button.
+
+        Standard drip coffee makers (e.g. C7CDABSR) never report a value for
+        command ERDs such as cancel brewing or start/cancel descaling, so
+        ``has_erd_code`` is always false for them even though the commands
+        work. Keep creating those buttons for drip models, as releases before
+        2026.12.0 did, and only gate them on a reported value for Grind and
+        Brew models.
+        """
+        return not self._is_grind_and_brew or self.has_erd_code(code)
 
     def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
@@ -86,13 +99,13 @@ class CcmApi(ApplianceApi):
 
         if self.has_erd_code(ErdCode.CCM_BREW_SETTINGS):
             ccm_entities.append(GeCcmBrewSettingsButton(self))
-        if self.has_erd_code(ErdCode.CCM_CANCEL_BREWING):
+        if self._has_command_erd(ErdCode.CCM_CANCEL_BREWING):
             ccm_entities.append(GeErdButton(self, ErdCode.CCM_CANCEL_BREWING))
         if self.has_erd_code(ErdCode.CCM_IS_DESCALING):
             ccm_entities.append(GeErdBinarySensor(self, ErdCode.CCM_IS_DESCALING, entity_category=EntityCategory.DIAGNOSTIC))
-        if self.has_erd_code(ErdCode.CCM_START_DESCALING):
+        if self._has_command_erd(ErdCode.CCM_START_DESCALING):
             ccm_entities.append(GeErdButton(self, ErdCode.CCM_START_DESCALING, entity_category=EntityCategory.CONFIG))
-        if self.has_erd_code(ErdCode.CCM_CANCEL_DESCALING):
+        if self._has_command_erd(ErdCode.CCM_CANCEL_DESCALING):
             ccm_entities.append(GeErdButton(self, ErdCode.CCM_CANCEL_DESCALING, entity_category=EntityCategory.CONFIG))
         if self.has_erd_code(ErdCode.CCM_DESCALE_REMAINING_CYCLES):
             ccm_entities.append(GeErdSensor(self, ErdCode.CCM_DESCALE_REMAINING_CYCLES, icon_override="mdi:counter", entity_category=EntityCategory.DIAGNOSTIC))
