@@ -42,7 +42,7 @@ class GeCcmBrewStrengthSelect(GeErdSelect, GeCcmCachedValue[str]):
         return self._converter.from_option_string(self.current_option or DEFAULT_BREW_STRENGTH.name)
 
     async def async_select_option(self, option: str) -> None:
-        self.set_value(option)
+        self.cache_value(option)
         self.schedule_update_ha_state()
 
     @property
