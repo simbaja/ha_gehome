@@ -18,7 +18,6 @@ class GeCcmBrewTemperatureNumber(GeErdNumber, GeCcmCachedValue[float]):
             max_temp = DEFAULT_MAX_TEMP
  
         GeErdNumber.__init__(self, api = api, erd_code = ErdCode.CCM_BREW_TEMPERATURE, min_value=min_temp, max_value=max_temp, mode=NumberMode.SLIDER, entity_category=EntityCategory.DIAGNOSTIC)
-        GeCcmCachedValue[float].__init__(self)
 
     async def async_set_native_value(self, value: float) -> None:
         self.set_value(value)
