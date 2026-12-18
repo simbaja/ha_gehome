@@ -52,6 +52,13 @@ class FridgeApi(ApplianceApi):
     """API class for fridge objects"""
     APPLIANCE_TYPE = ErdApplianceType.FRIDGE
 
+    @property
+    def resource_energy_is_per_period(self) -> bool:
+        # Fridges report 0xd007 as the Wh used in the past hour, not a running
+        # total: it rises and falls with each hour's usage (#335). Beverage
+        # centers share this API but haven't been confirmed to do the same.
+        return self.appliance.appliance_type == ErdApplianceType.FRIDGE
+
     def get_all_entities(self) -> list[Entity]:
         base_entities = super().get_all_entities()
 
