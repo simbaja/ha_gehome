@@ -221,12 +221,13 @@ class ApplianceApi:
     @property
     def device_info(self) -> DeviceInfo:
         """Device info dictionary."""
+        # The serial can be missing at startup, which must not stop the entities
+        # from being added.
+        serial = self.try_get_erd_value(ErdCode.SERIAL_NUMBER)
 
         return DeviceInfo(
             identifiers={(DOMAIN, self.mac_addr)},
-            serial_number=(
-                self.serial_number if is_valid_serial(self.serial_number) else None
-            ),
+            serial_number=serial if is_valid_serial(serial) else None,
             name=self.name,
             manufacturer=self.brand,
             model=self.model_number,

@@ -8,7 +8,11 @@ from unittest.mock import MagicMock
 from gehomesdk import ErdApplianceType, ErdCode, GeAppliance
 from homeassistant.const import CONF_PASSWORD, CONF_REGION, CONF_USERNAME
 
-from custom_components.ge_home.const import CONF_REFRESH_TOKEN, DOMAIN
+from custom_components.ge_home.const import (
+    CONF_ENTITY_IDENTIFIERS,
+    CONF_REFRESH_TOKEN,
+    DOMAIN,
+)
 from custom_components.ge_home.diagnostics import (
     async_get_config_entry_diagnostics,
     async_get_device_diagnostics,
@@ -31,7 +35,7 @@ def _make_mock_entry() -> MagicMock:
     api.sw_version = "Appliance=1.0/Wifi=2.0"
     api.available = True
     api.mac_addr = "010000FB02C6"
-    api.serial_number = "AB123456"
+    api.try_get_erd_value.return_value = "AB123456"
     api.device_identifier_mode = "mac_or_serial"
     api.appliance = appliance
     api.entities = []
@@ -51,6 +55,9 @@ def _make_mock_entry() -> MagicMock:
         CONF_PASSWORD: "super-secret-password",
         CONF_REGION: "US",
         CONF_REFRESH_TOKEN: "refresh-token-xyz",
+        CONF_ENTITY_IDENTIFIERS: {
+            "010000FB02C6": {"mode": "serial_or_mac", "identifier": "AB123456"}
+        },
     }
     entry.options = {"use_legacy_naming": False}
     entry.runtime_data = coordinator

@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from gehomesdk import redact_identifier
+from gehomesdk import ErdCode, redact_identifier
 from homeassistant.components.diagnostics import (
     async_redact_data,  # pyright: ignore[reportUnknownVariableType]
 )
@@ -28,7 +28,7 @@ TO_REDACT = {
 
 def _build_appliance_diagnostics(api: ApplianceApi) -> dict[str, Any]:
     """Build a redacted diagnostic payload for a single appliance API."""
-    serial = api.serial_number
+    serial = api.try_get_erd_value(ErdCode.SERIAL_NUMBER)
     return {
         "brand": api.brand,
         "model": api.model_number,
