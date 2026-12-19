@@ -23,6 +23,7 @@ from custom_components.ge_home.config_flow import (
 )
 from custom_components.ge_home.const import (
     CONF_DEVICE_IDENTIFIER,
+    CONF_ENTITY_IDENTIFIERS,
     CONF_PREFERRED_OVEN_MODE,
     CONF_REFRESH_TOKEN,
     CONF_USE_LEGACY_NAMING,
@@ -297,9 +298,14 @@ class TestGeHomeConfigFlow(unittest.IsolatedAsyncioTestCase):
         self.assertEqual({"base": "unknown"}, res_orphan.get("errors"))
 
     async def test_reauth_flow_updates_entry_and_aborts(self) -> None:
+        identifiers = {"AABB": {"mode": "serial_or_mac", "identifier": "AB123456"}}
         existing_entry = SimpleNamespace(
             entry_id="entry_1",
-            data={CONF_USERNAME: "user@example.com", CONF_REGION: "US"},
+            data={
+                CONF_USERNAME: "user@example.com",
+                CONF_REGION: "US",
+                CONF_ENTITY_IDENTIFIERS: identifiers,
+            },
             options={},
             update_listeners=[],
         )
@@ -341,6 +347,10 @@ class TestGeHomeConfigFlow(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(FlowResultType.ABORT, done.get("type"))
         self.assertEqual("reauth_successful", done.get("reason"))
         hass.config_entries.async_update_entry.assert_called_once()
+        # Losing these would let entity unique_ids change after a re-login.
+        data = hass.config_entries.async_update_entry.call_args.kwargs["data"]
+        self.assertEqual(identifiers, data[CONF_ENTITY_IDENTIFIERS])
+        self.assertEqual("new_tok", data["refresh_token"])
         hass.config_entries.async_schedule_reload.assert_called_once_with("entry_1")
 
     async def test_reconfigure_updates_entry_and_reloads(self) -> None:

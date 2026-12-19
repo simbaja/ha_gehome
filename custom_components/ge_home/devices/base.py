@@ -33,7 +33,7 @@ from .const import BRAND_FIRST_LETTER_MAP, BRAND_SPECIAL_PREFIXES
 _LOGGER = logging.getLogger(__name__)
 
 
-def _is_valid_serial(serial: str | None) -> bool:
+def is_valid_serial(serial: str | None) -> bool:
     """Whether a serial number is usable as an identifier.
 
     Rejects blank/whitespace-only values, all-zero values, and values
@@ -69,6 +69,7 @@ class ApplianceApi:
         self._hass = coordinator.hass
         self.coordinator: GeCoordinatorProtocol = coordinator
         self.initial_update = False
+        self._pinned_identifier: str | None = None
         self._entities: dict[str, Entity] = {}
 
     @property
@@ -104,7 +105,7 @@ class ApplianceApi:
     @cached_property
     def serial_or_mac(self) -> str:
         """Prefer the serial number, falling back to the MAC address."""
-        if _is_valid_serial(self.serial_number):
+        if is_valid_serial(self.serial_number):
             return self.serial_number
         if self.serial_number and not self.serial_number.isprintable():
             _LOGGER.warning(
@@ -119,7 +120,7 @@ class ApplianceApi:
         """Prefer the MAC address, falling back to the serial number."""
         if _is_valid_mac(self.mac_addr):
             return self.mac_addr
-        if _is_valid_serial(self.serial_number):
+        if is_valid_serial(self.serial_number):
             _LOGGER.warning(
                 "MAC address for appliance (serial %s) is missing or unusual; "
                 "falling back to serial number for entity identifiers.",
@@ -146,10 +147,24 @@ class ApplianceApi:
 
         Dispatches based on the per-config-entry device identifier mode.
         Both modes fall back to the other identifier when the preferred
-        value is unavailable."""
+        value is unavailable. An identifier pinned by the coordinator wins, so
+        a serial that comes and goes cannot change existing unique_ids."""
+        if self._pinned_identifier is not None:
+            return self._pinned_identifier
         if self.device_identifier_mode == DEVICE_IDENTIFIER_MAC_OR_SERIAL:
             return self.mac_or_serial
         return self.serial_or_mac
+
+    def pin_entity_identifier(self, identifier: str) -> None:
+        """Fix the identifier used for this appliance's entities.
+
+        Must be called before the entities are built, as they cache their
+        unique_ids.
+
+        Args:
+            identifier: The serial number or MAC address to use.
+        """
+        self._pinned_identifier = identifier
 
     @property
     def use_legacy_naming(self) -> bool:
@@ -210,7 +225,7 @@ class ApplianceApi:
         return DeviceInfo(
             identifiers={(DOMAIN, self.mac_addr)},
             serial_number=(
-                self.serial_number if _is_valid_serial(self.serial_number) else None
+                self.serial_number if is_valid_serial(self.serial_number) else None
             ),
             name=self.name,
             manufacturer=self.brand,

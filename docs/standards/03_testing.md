@@ -79,7 +79,7 @@ Mock `HomeAssistant`, `ConfigEntry`, `GeAppliance`, and `GeWebsocketClient` usin
 
 ### 4.1 Device Quirks & `ApplianceApi`
 
-* Serial/MAC fallback logic (`_is_valid_serial`, `_is_valid_mac`, `serial_or_mac`, `mac_or_serial`), including non-printable certificate payloads and all-zero serials.
+* Serial/MAC fallback logic (`is_valid_serial`, `_is_valid_mac`, `serial_or_mac`, `mac_or_serial`), including non-printable certificate payloads and all-zero serials.
 * Brand detection quirks (`BRAND_FIRST_LETTER_MAP`, `BRAND_SPECIAL_PREFIXES`).
 * Model-specific entity filtering or overrides.
 

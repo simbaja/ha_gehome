@@ -28,7 +28,7 @@
 
 ### Entity IDs Changed or Duplicate Entities Appeared
 
-* If `device_identifier` is set to `serial_or_mac` and an appliance intermittently reports an invalid serial number, falling back to MAC can change `entity_id`s.
+* The identifier (serial or MAC) an appliance's entities use is stored the first time it is seen and kept, even if SmartHQ later reports a different or empty serial number. Before this was added, an appliance that intermittently reported no serial with `serial_or_mac` could get a second set of entities.
 * Consider switching `device_identifier` to `mac_or_serial` under **Configure** and removing any orphaned entities from **Settings → Devices & Services → Entities**.
 
 ### Enabling Debug Logging

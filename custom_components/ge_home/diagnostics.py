@@ -10,7 +10,7 @@ from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntry
 
-from .const import CONF_REFRESH_TOKEN, DOMAIN
+from .const import CONF_ENTITY_IDENTIFIERS, CONF_REFRESH_TOKEN, DOMAIN
 from .devices import ApplianceApi
 from .update_coordinator import GeHomeConfigEntry
 
@@ -18,6 +18,7 @@ TO_REDACT = {
     CONF_USERNAME,
     CONF_PASSWORD,
     CONF_REFRESH_TOKEN,
+    CONF_ENTITY_IDENTIFIERS,
     "access_token",
     "token",
     "title",
