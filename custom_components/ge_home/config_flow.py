@@ -22,6 +22,7 @@ import probatio as vol
 
 from .const import (
     CONF_DEVICE_IDENTIFIER,
+    CONF_ENTITY_IDENTIFIERS,
     CONF_PREFERRED_OVEN_MODE,
     CONF_REFRESH_TOKEN,
     CONF_USE_LEGACY_NAMING,
@@ -292,6 +293,10 @@ class GeHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             _LOGGER.warning("No refresh token returned; reconnects may require re-auth")
 
         if target_entry := (self._reauth_entry or self._reconfigure_entry):
+            # New credentials replace the entry data, but entity unique_ids
+            # must survive a re-authentication.
+            if identifiers := target_entry.data.get(CONF_ENTITY_IDENTIFIERS):
+                data[CONF_ENTITY_IDENTIFIERS] = identifiers
             reason = (
                 "reauth_successful"
                 if self._reauth_entry is not None

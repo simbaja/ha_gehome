@@ -16,7 +16,15 @@ from gehomesdk import (
     GeAuthTermsRequiredError,
 )
 
-from custom_components.ge_home.const import DOMAIN, RETRY_OFFLINE_COUNT
+from custom_components.ge_home.const import (
+    CONF_DEVICE_IDENTIFIER,
+    CONF_ENTITY_IDENTIFIERS,
+    DEVICE_IDENTIFIER_MAC_OR_SERIAL,
+    DEVICE_IDENTIFIER_SERIAL_OR_MAC,
+    DOMAIN,
+    RETRY_OFFLINE_COUNT,
+)
+from custom_components.ge_home.devices.base import ApplianceApi
 from custom_components.ge_home.update_coordinator import (
     GeHomeUpdateCoordinator,
     install_log_redaction_filters,
@@ -306,6 +314,133 @@ class TestTokenRefreshAndDisconnectHandling(unittest.IsolatedAsyncioTestCase):
                 mock_reconnect.assert_awaited_once()
                 mock_issue.assert_not_called()
                 mock_entry.async_start_reauth.assert_not_called()
+
+
+class TestStableEntityIdentifier(unittest.TestCase):
+    """Entity identifiers must not follow a serial that comes and goes (#593)."""
+
+    MAC = "AABBCCDDEE01"
+    SERIAL = "AB123456"
+
+    def _start(
+        self,
+        data: dict[str, Any],
+        *,
+        serial: str | None,
+        unique_ids: tuple[str, ...] = (),
+        device_serial: str | None = None,
+        mode: str = DEVICE_IDENTIFIER_SERIAL_OR_MAC,
+    ) -> tuple[str, dict[str, Any]]:
+        """Run one startup; return the identifier used and the entry data after it."""
+        coordinator = _make_coordinator()
+        entry = MagicMock()
+        entry.data = data
+        entry.options = {CONF_DEVICE_IDENTIFIER: mode}
+        coordinator._config_entry = entry  # pyright: ignore[reportPrivateUsage]
+
+        def _update_entry(target: MagicMock, *, data: dict[str, Any]) -> None:
+            target.data = data
+
+        hass = cast(MagicMock, coordinator.hass)
+        hass.config_entries.async_update_entry.side_effect = _update_entry
+
+        appliance = MagicMock()
+        appliance.mac_addr = self.MAC
+        appliance.appliance_type = ErdApplianceType.COOKTOP
+        appliance.known_properties = set()
+        appliance.get_erd_value.side_effect = {
+            ErdCode.SERIAL_NUMBER: serial,
+            ErdCode.MODEL_NUMBER: "ZHU36",
+        }.get
+
+        device = MagicMock(
+            serial_number=device_serial, identifiers={(DOMAIN, self.MAC)}
+        )
+        entries = [MagicMock(unique_id=uid, platform=DOMAIN) for uid in unique_ids]
+        module = "custom_components.ge_home.update_coordinator"
+        with (
+            patch(f"{module}.dr.async_get"),
+            patch(
+                f"{module}.dr.async_entries_for_config_entry",
+                return_value=[device] if unique_ids else [],
+            ),
+            patch(f"{module}.er.async_get"),
+            patch(f"{module}.er.async_entries_for_device", return_value=entries),
+            patch.object(
+                coordinator,
+                "_get_appliance_api",
+                side_effect=lambda a: ApplianceApi(coordinator, a),  # pyright: ignore[reportUnknownLambdaType, reportUnknownArgumentType]
+            ),
+            patch.object(ApplianceApi, "build_entities_list"),
+        ):
+            api = coordinator._maybe_add_appliance_api(appliance)  # pyright: ignore[reportPrivateUsage]
+        return api.entity_identifier, entry.data
+
+    def test_serial_kept_when_missing_on_next_start(self) -> None:
+        first, data = self._start({}, serial=self.SERIAL)
+        second, _ = self._start(data, serial=None)
+        self.assertEqual((self.SERIAL, self.SERIAL), (first, second))
+
+    def test_mac_kept_when_serial_appears_on_next_start(self) -> None:
+        first, data = self._start({}, serial=None)
+        second, _ = self._start(data, serial=self.SERIAL)
+        self.assertEqual((self.MAC, self.MAC), (first, second))
+
+    def test_upgrade_keeps_serial_entities_when_serial_is_missing(self) -> None:
+        for unique_id in (
+            f"ge_home_{self.SERIAL}_door_status",
+            f"ge_home_{self.SERIAL}",
+            f"{self.SERIAL}_start_cycle_button",
+        ):
+            with self.subTest(unique_id=unique_id):
+                identifier, _ = self._start(
+                    {},
+                    serial=None,
+                    unique_ids=(unique_id,),
+                    device_serial=self.SERIAL,
+                )
+                self.assertEqual(self.SERIAL, identifier)
+
+    def test_upgrade_keeps_mac_entities_when_serial_is_reported(self) -> None:
+        identifier, _ = self._start(
+            {}, serial=self.SERIAL, unique_ids=(f"ge_home_{self.MAC}_door_status",)
+        )
+        self.assertEqual(self.MAC, identifier)
+
+    def test_upgrade_with_both_sets_follows_mode(self) -> None:
+        both = (f"ge_home_{self.MAC}_a", f"ge_home_{self.SERIAL}_a")
+        for mode, expected in (
+            (DEVICE_IDENTIFIER_SERIAL_OR_MAC, self.SERIAL),
+            (DEVICE_IDENTIFIER_MAC_OR_SERIAL, self.MAC),
+        ):
+            with self.subTest(mode=mode):
+                identifier, _ = self._start(
+                    {}, serial=self.SERIAL, unique_ids=both, mode=mode
+                )
+                self.assertEqual(expected, identifier)
+
+    def test_changing_mode_changes_identifier(self) -> None:
+        _, data = self._start(
+            {}, serial=self.SERIAL, mode=DEVICE_IDENTIFIER_MAC_OR_SERIAL
+        )
+        identifier, data = self._start(
+            data, serial=self.SERIAL, unique_ids=(f"ge_home_{self.MAC}_a",)
+        )
+        self.assertEqual(self.SERIAL, identifier)
+        identifier, _ = self._start(
+            data, serial=self.SERIAL, mode=DEVICE_IDENTIFIER_MAC_OR_SERIAL
+        )
+        self.assertEqual(self.MAC, identifier)
+
+    def test_other_entry_data_is_preserved(self) -> None:
+        other = {"mode": DEVICE_IDENTIFIER_SERIAL_OR_MAC, "identifier": "X"}
+        _, data = self._start(
+            {"refresh_token": "t", CONF_ENTITY_IDENTIFIERS: {"OTHER": other}},
+            serial=self.SERIAL,
+        )
+        self.assertEqual("t", data["refresh_token"])
+        self.assertEqual(other, data[CONF_ENTITY_IDENTIFIERS]["OTHER"])
+        self.assertIn(self.MAC, data[CONF_ENTITY_IDENTIFIERS])
 
 
 if __name__ == "__main__":

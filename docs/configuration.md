@@ -32,6 +32,8 @@ Controls how entity `unique_id`s and friendly names are derived:
 | `serial_or_mac` | Serial number | MAC address | Existing installations (migrated from v3) |
 | `mac_or_serial` | MAC address | Serial number | New installations |
 
+The identifier is chosen once per appliance and then kept, so a serial number that is missing at startup does not change existing entities. Changing the mode chooses it again.
+
 > **Important:** Changing `device_identifier` reloads the integration and recomputes all entity `unique_id`s and friendly names. Dashboards and automations referencing old `entity_id`s may need updating, and orphaned entities may need to be removed manually from the entity registry.
 
 ### 2. Preferred Oven Mode (`preferred_oven_mode`)

@@ -83,7 +83,7 @@ All public classes, methods, and functions require docstrings.
 * **Focus:** Document side effects, Home Assistant registry/entity behavior, and quirk assumptions rather than repeating type hints.
 
 ```python
-def _is_valid_serial(serial: str | None) -> bool:
+def is_valid_serial(serial: str | None) -> bool:
     """Determine whether a serial number is usable as an identifier.
 
     Rejects blank/whitespace-only values, all-zero values, and values

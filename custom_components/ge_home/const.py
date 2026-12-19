@@ -22,6 +22,9 @@ DEFAULT_USE_LEGACY_NAMING_EXISTING = True
 DEFAULT_USE_LEGACY_NAMING_NEW = False
 
 CONF_REFRESH_TOKEN = "refresh_token"
+# Identifier each appliance's entities were created with, keyed by MAC address:
+# {mac: {"mode": <device identifier mode>, "identifier": <serial or MAC>}}
+CONF_ENTITY_IDENTIFIERS = "entity_identifiers"
 
 HA_REFRESH_INTERVAL = 60
 STATE_UPDATE_INTERVAL = 30

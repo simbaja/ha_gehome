@@ -20,7 +20,7 @@ When deciding where a change belongs, apply this boundary rule:
 | Wire hex <-> Python `ErdValueConverter` & value types | `gehomesdk` | Parsing bitmasks, structs, enums in `erd/converters/` & `erd/values/` |
 | `erd_configuration.py` registry & `ErdEncoder` | `gehomesdk` | Mapping `ErdCode` to converter |
 | WebSocket/HTTP transport, OAuth2/MFA login, `GeAppliance` cache | `gehomesdk` | Token refresh, WSS reconnect |
-| **Model, brand, and firmware quirks** | `ha_gehome` | Serial fallback to MAC (`_is_valid_serial`), brand prefix overrides, suppressing unsupported entities |
+| **Model, brand, and firmware quirks** | `ha_gehome` | Serial fallback to MAC (`is_valid_serial`), brand prefix overrides, suppressing unsupported entities |
 | Home Assistant entity mapping & UI behavior | `ha_gehome` | `ApplianceApi.get_all_entities()`, icon/name/device_class overrides, `operation_modes.py` |
 | HA `ConfigEntry`, options flow, migrations, translations | `ha_gehome` | `config_flow.py`, `async_migrate_entry`, `translations/en.json` |
 | HA coordinator lifecycle & registry sync | `ha_gehome` | `GeHomeUpdateCoordinator`, backoff/retry notifications, entity services |
