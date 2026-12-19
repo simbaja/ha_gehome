@@ -667,20 +667,17 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         if record is not None and record["mode"] == mode:
             return record["identifier"]
 
-        identifier: str | None = None
-        if record is None:
-            # Nothing stored yet (first start with this version): keep whatever
-            # the existing entities use. Skipped after a mode change, where
-            # switching identifiers is what the user asked for.
-            identifier = self._get_registered_identifier(api)
-        if identifier is None:
-            identifier = api.entity_identifier
-
-        if mode == DEVICE_IDENTIFIER_SERIAL_OR_MAC and identifier == mac_addr:
-            _LOGGER.info(
-                "Using the MAC address to identify entities of appliance %s",
-                redact_identifier(mac_addr),
-            )
+        identifier = mac_addr
+        if mode == DEVICE_IDENTIFIER_SERIAL_OR_MAC:
+            # With no record (first start with this version), keep whatever the
+            # existing entities use. After a mode change, switching identifiers
+            # is what the user asked for.
+            identifier = self._choose_serial_or_mac(api, keep_registered=record is None)
+            if identifier == mac_addr:
+                _LOGGER.info(
+                    "Using the MAC address to identify entities of appliance %s",
+                    redact_identifier(mac_addr),
+                )
 
         self._update_entry_data(
             CONF_ENTITY_IDENTIFIERS,
@@ -688,55 +685,73 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         )
         return identifier
 
-    def _get_registered_identifier(self, api: ApplianceApi) -> str | None:
-        """Return the identifier the appliance's registered entities use, if any.
+    def _choose_serial_or_mac(self, api: ApplianceApi, *, keep_registered: bool) -> str:
+        """Choose the identifier for an appliance in serial_or_mac mode.
 
         Args:
             api: The appliance API to look up.
+            keep_registered: Whether the identifier already used by the
+                appliance's registered entities takes priority.
 
         Returns:
-            The serial number or MAC address found in the registered unique_ids.
-            If both are in use, the one the configured mode prefers. None if the
-            appliance has no entities yet.
+            The serial number, or the MAC address if no serial is known or the
+            registered entities use the MAC address.
         """
+        mac_addr = api.mac_addr
+        # Raises KeyError if the serial was not reported at all, which leaves the
+        # appliance to be added by a later update instead of settling on the MAC.
+        serial = api.serial_number if is_valid_serial(api.serial_number) else None
+
         device = next(
             (
                 entry
                 for entry in dr.async_entries_for_config_entry(
                     dr.async_get(self.hass), self._config_entry.entry_id
                 )
-                if (DOMAIN, api.mac_addr) in entry.identifiers
+                if (DOMAIN, mac_addr) in entry.identifiers
             ),
             None,
         )
         if device is None:
-            return None
+            return serial or mac_addr
 
-        # The device registry still has the serial from the previous run, which
-        # covers a start where SmartHQ has not reported it yet.
-        candidates = [
-            serial
-            for serial in (api.serial_number, device.serial_number)
-            if is_valid_serial(serial)
-        ]
-        if api.device_identifier_mode == DEVICE_IDENTIFIER_MAC_OR_SERIAL:
-            candidates.insert(0, api.mac_addr)
-        else:
-            candidates.append(api.mac_addr)
+        # The device registry can still have the serial from the previous run.
+        if serial is None and is_valid_serial(device.serial_number):
+            serial = device.serial_number
+        if not keep_registered:
+            return serial or mac_addr
 
-        # Most unique_ids are "ge_home_<identifier>_<suffix>", but a few omit
-        # the domain prefix and some have no suffix.
-        unique_ids = [
-            f"{entry.unique_id.removeprefix(f'{DOMAIN}_')}_"
+        # unique_ids are "<identifier>" or "<identifier>_<suffix>", most of them
+        # with the domain as a prefix. Disabled entities count as well.
+        registered = [
+            entry.unique_id.removeprefix(f"{DOMAIN}_")
             for entry in er.async_entries_for_device(
                 er.async_get(self.hass), device.id, include_disabled_entities=True
             )
             if entry.platform == DOMAIN
         ]
-        for candidate in candidates:
-            if any(uid.startswith(f"{candidate}_") for uid in unique_ids):
-                return candidate
-        return None
+        mac_suffixes = {
+            uid.removeprefix(mac_addr)
+            for uid in registered
+            if f"{uid}_".startswith(f"{mac_addr}_")
+        }
+        if serial is None:
+            # After an earlier switch to the MAC, the serial may only be left in
+            # the unique_ids of the original entities. Only trust a value that
+            # has the same entity under the MAC.
+            for uid in registered:
+                candidate, separator, suffix = uid.partition("_")
+                if candidate != mac_addr and f"{separator}{suffix}" in mac_suffixes:
+                    serial = candidate
+                    break
+        if serial is None:
+            return mac_addr
+
+        # If both are in use, the serial is the original. Only a few serial
+        # entities are leftovers of a manual cleanup, and must not pull the
+        # appliance back from the MAC.
+        serial_count = sum(f"{uid}_".startswith(f"{serial}_") for uid in registered)
+        return mac_addr if serial_count * 2 < len(mac_suffixes) else serial
 
     def _maybe_add_appliance_api(self, appliance: GeAppliance) -> ApplianceApi:
         mac_addr = appliance.mac_addr

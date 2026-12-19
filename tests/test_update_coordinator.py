@@ -327,7 +327,9 @@ class TestStableEntityIdentifier(unittest.TestCase):
         data: dict[str, Any],
         *,
         serial: str | None,
+        serial_reported: bool = True,
         unique_ids: tuple[str, ...] = (),
+        foreign_ids: tuple[str, ...] = (),
         device_serial: str | None = None,
         mode: str = DEVICE_IDENTIFIER_SERIAL_OR_MAC,
     ) -> tuple[str, dict[str, Any]]:
@@ -348,38 +350,66 @@ class TestStableEntityIdentifier(unittest.TestCase):
         appliance.mac_addr = self.MAC
         appliance.appliance_type = ErdApplianceType.COOKTOP
         appliance.known_properties = set()
-        appliance.get_erd_value.side_effect = {
-            ErdCode.SERIAL_NUMBER: serial,
-            ErdCode.MODEL_NUMBER: "ZHU36",
-        }.get
+        values: dict[ErdCode, str | None] = {ErdCode.MODEL_NUMBER: "ZHU36"}
+        if serial_reported:
+            values[ErdCode.SERIAL_NUMBER] = serial
+        # Like the SDK, raise KeyError for an ERD that was never reported.
+        appliance.get_erd_value.side_effect = values.__getitem__
 
         device = MagicMock(
             serial_number=device_serial, identifiers={(DOMAIN, self.MAC)}
         )
+        other_device = MagicMock(
+            serial_number="OTHER", identifiers={(DOMAIN, "AABBCCDDEE99")}
+        )
         entries = [MagicMock(unique_id=uid, platform=DOMAIN) for uid in unique_ids]
+        entries += [MagicMock(unique_id=uid, platform="x") for uid in foreign_ids]
+        built_with: list[str] = []
         module = "custom_components.ge_home.update_coordinator"
         with (
             patch(f"{module}.dr.async_get"),
             patch(
                 f"{module}.dr.async_entries_for_config_entry",
-                return_value=[device] if unique_ids else [],
+                return_value=[other_device, *([device] if unique_ids else [])],
             ),
             patch(f"{module}.er.async_get"),
-            patch(f"{module}.er.async_entries_for_device", return_value=entries),
+            patch(
+                f"{module}.er.async_entries_for_device", return_value=entries
+            ) as entries_for_device,
             patch.object(
                 coordinator,
                 "_get_appliance_api",
                 side_effect=lambda a: ApplianceApi(coordinator, a),  # pyright: ignore[reportUnknownLambdaType, reportUnknownArgumentType]
             ),
-            patch.object(ApplianceApi, "build_entities_list"),
+            patch.object(
+                ApplianceApi,
+                "build_entities_list",
+                autospec=True,
+                side_effect=lambda a: built_with.append(a.entity_identifier),  # pyright: ignore[reportUnknownLambdaType, reportUnknownMemberType, reportUnknownArgumentType]
+            ),
         ):
             api = coordinator._maybe_add_appliance_api(appliance)  # pyright: ignore[reportPrivateUsage]
+        for call in entries_for_device.call_args_list:
+            self.assertTrue(call.kwargs["include_disabled_entities"])
+        # HA reads this when adding each entity, so it must never raise.
+        _ = api.device_info
+        # Entities cache their unique_id, so the pin must come first.
+        self.assertEqual([api.entity_identifier], built_with)
         return api.entity_identifier, entry.data
 
     def test_serial_kept_when_missing_on_next_start(self) -> None:
         first, data = self._start({}, serial=self.SERIAL)
         second, _ = self._start(data, serial=None)
         self.assertEqual((self.SERIAL, self.SERIAL), (first, second))
+
+    def test_serial_kept_when_not_reported_at_all_on_next_start(self) -> None:
+        _, data = self._start({}, serial=self.SERIAL)
+        identifier, _ = self._start(data, serial=None, serial_reported=False)
+        self.assertEqual(self.SERIAL, identifier)
+
+    def test_new_appliance_waits_for_serial_to_be_reported(self) -> None:
+        with self.assertRaises(KeyError):
+            self._start({}, serial=None, serial_reported=False)
 
     def test_mac_kept_when_serial_appears_on_next_start(self) -> None:
         first, data = self._start({}, serial=None)
@@ -418,6 +448,60 @@ class TestStableEntityIdentifier(unittest.TestCase):
                     {}, serial=self.SERIAL, unique_ids=both, mode=mode
                 )
                 self.assertEqual(expected, identifier)
+
+    def test_upgrade_while_duplicated_recovers_serial_from_entities(self) -> None:
+        identifier, _ = self._start(
+            {},
+            serial=None,
+            unique_ids=(
+                f"ge_home_{self.MAC}_door_status",
+                f"ge_home_{self.MAC}_new_sensor",
+                f"ge_home_{self.SERIAL}_door_status",
+            ),
+        )
+        self.assertEqual(self.SERIAL, identifier)
+
+    def test_upgrade_ignores_unrelated_unique_ids(self) -> None:
+        mac_id = f"ge_home_{self.MAC}_door_status"
+        for ids, foreign in (
+            ((mac_id, "ge_home_OTHER_something_else"), ()),
+            ((mac_id,), ("OTHER_door_status",)),
+        ):
+            with self.subTest(ids=ids, foreign=foreign):
+                identifier, _ = self._start(
+                    {}, serial=None, unique_ids=ids, foreign_ids=foreign
+                )
+                self.assertEqual(self.MAC, identifier)
+
+    def test_upgrade_after_cleanup_ignores_leftover_serial_entity(self) -> None:
+        mac_ids = tuple(f"ge_home_{self.MAC}_{i}" for i in range(5))
+        identifier, _ = self._start(
+            {},
+            serial=self.SERIAL,
+            unique_ids=(*mac_ids, f"ge_home_{self.SERIAL}_clock_time"),
+        )
+        self.assertEqual(self.MAC, identifier)
+
+    def test_mac_mode_applies_without_a_stored_identifier(self) -> None:
+        identifier, _ = self._start(
+            {},
+            serial=self.SERIAL,
+            unique_ids=(f"ge_home_{self.SERIAL}_a",),
+            mode=DEVICE_IDENTIFIER_MAC_OR_SERIAL,
+        )
+        self.assertEqual(self.MAC, identifier)
+
+    def test_changing_to_serial_uses_the_registered_serial(self) -> None:
+        _, data = self._start(
+            {}, serial=self.SERIAL, mode=DEVICE_IDENTIFIER_MAC_OR_SERIAL
+        )
+        identifier, _ = self._start(
+            data,
+            serial=None,
+            unique_ids=(f"ge_home_{self.MAC}_a",),
+            device_serial=self.SERIAL,
+        )
+        self.assertEqual(self.SERIAL, identifier)
 
     def test_changing_mode_changes_identifier(self) -> None:
         _, data = self._start(

@@ -73,6 +73,6 @@ flowchart LR
 ### Key Invariants
 
 1. **Lazy Platform Discovery:** `GeHomeUpdateCoordinator` waits for `EVENT_GOT_APPLIANCE_LIST` and initial ERD updates (`all_appliances_updated` / `INITIAL_UPDATE_TIMEOUT`), then fires `signal_ready` so each platform (`sensor.py`, `switch.py`, etc.) registers only entities whose ERDs are present (or explicitly required).
-2. **Identifier Stability (`unique_id`):** `CONF_DEVICE_IDENTIFIER` (`serial_or_mac` for migrated v4 installs, `mac_or_serial` for new installs) governs `ApplianceApi.entity_identifier` and entity `unique_id`s. Never change `unique_id` formats without a migration or explicit compatibility plan.
+2. **Identifier Stability (`unique_id`):** `CONF_DEVICE_IDENTIFIER` (`serial_or_mac` for migrated v4 installs, `mac_or_serial` for new installs) governs `ApplianceApi.entity_identifier` and entity `unique_id`s. The identifier is stored per appliance in `ConfigEntry.data` (`CONF_ENTITY_IDENTIFIERS`) and pinned before entities are built, because the reported serial can be empty at startup. Never change `unique_id` formats without a migration or explicit compatibility plan.
 3. **Auth & Token Persistence:** When `GeWebsocketClient` rotates `refresh_token`, `GeHomeUpdateCoordinator` persists the updated `CONF_REFRESH_TOKEN` to `ConfigEntry.data` so restarts do not re-trigger MFA.
 4. **Error Mapping:** `GeAuthFailedError` / `GeNotAuthenticatedError` map to `ConfigEntryAuthFailed` (reauth flow); transient connection/server failures map to `ConfigEntryNotReady` or coordinator retry backoff.
