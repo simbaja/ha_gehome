@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 from gehomesdk import ErdCode, ErdCodeType, ErdEncoder
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import UnitOfTemperature
+from homeassistant.helpers.json import json_dumps
 
 from custom_components.ge_home.devices.base import ApplianceApi
 from custom_components.ge_home.entities.common.ge_erd_property_sensor import (
@@ -170,6 +171,27 @@ class TestGeErdSensorEnum(unittest.TestCase):
             self.assertEqual("s", sensor.native_unit_of_measurement)
             self.assertEqual("h", sensor.suggested_unit_of_measurement)
             self.assertIsInstance(sensor.native_value, float)
+
+
+class TestGeErdSensorSetAttributes(unittest.TestCase):
+    """Set-valued compound fields must serialize as attributes."""
+
+    def test_supported_brew_types_attributes_are_json_serializable(self) -> None:
+        api = _make_real_appliance_api(
+            {ErdCode.ESPRESSO_SUPPORTED_BREW_TYPES: "FF030000"}
+        )
+        sensor = GeErdSensor(api, ErdCode.ESPRESSO_SUPPORTED_BREW_TYPES)
+
+        attributes = sensor.extra_state_attributes
+
+        self.assertIsNotNone(attributes)
+        assert attributes is not None
+        brew_types = attributes["brew_types"]
+        self.assertIsInstance(brew_types, list)
+        self.assertIn("Espresso", brew_types)
+        self.assertIn("MyCup", brew_types)
+        # Must not raise: frozenset is not serializable by Home Assistant.
+        json_dumps(attributes)
 
 
 if __name__ == "__main__":
