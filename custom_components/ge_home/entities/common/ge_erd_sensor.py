@@ -1,5 +1,6 @@
 from collections.abc import Mapping
 from datetime import timedelta
+import enum
 import logging
 from typing import Any, cast
 
@@ -16,6 +17,37 @@ from ...protocols import ApplianceApiProtocol
 from .ge_erd_entity import GeErdEntity, compound_state_field
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _attribute_value(value: Any) -> Any:
+    """Return a JSON-serializable form of a compound SDK field.
+
+    Home Assistant's JSON encoder converts ``set`` and ``tuple`` but not
+    ``frozenset``, so a set-valued field (e.g. the espresso maker's supported
+    brew types) made every state write for the entity fail, and with it the
+    REST ``/api/states`` endpoint. Sets become a sorted list, and their enum
+    members become their display names so the attribute stays readable.
+    """
+    if isinstance(value, (set, frozenset)):
+        items = cast(set[Any] | frozenset[Any], value)
+        ordered = sorted(
+            items,
+            key=lambda item: item.value if isinstance(item, enum.Enum) else item,
+        )
+        return [_set_member_value(item) for item in ordered]
+    return value
+
+
+def _set_member_value(item: Any) -> Any:
+    """Return the display name of an enum set member, or the member itself."""
+    if isinstance(item, enum.Enum):
+        stringify = getattr(item, "stringify", None)
+        if callable(stringify):
+            name = stringify()
+            if name is not None:
+                return name
+        return item.name
+    return item
 
 class GeErdSensor(GeErdEntity, SensorEntity):
     """GE Entity for sensors"""
@@ -100,7 +132,7 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         fields = cast(Mapping[str, Any], raw_fields)
 
         return {
-            name: field_value
+            name: _attribute_value(field_value)
             for name, field_value in fields.items()
             if name != state_field and field_value is not None
         }
