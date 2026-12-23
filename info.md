@@ -72,6 +72,12 @@ Home Assistant custom integration (`cloud_push`) for GE WiFi-enabled (SmartHQ) a
 
 #### Changes
 
+{% if version_installed.split('.') | map('int') < '2026.12.1'.split('.') | map('int') %}
+
+* Fixed fridge water filter status and remaining-life sensors so `255`/`65535` placeholder values only map to `0` when the filter is reported as `Expired` (non-expired filters keep their reported status and show `unknown` for placeholder remaining-life values) [#590]
+
+{% endif %}
+
 {% if version_installed.split('.') | map('int') < '2026.12.0'.split('.') | map('int') %}
 
 * Migrated climate and water heater entities to `native_*` temperature properties and removed deprecated `CONNECTION_CLASS` from config flow (#576)
