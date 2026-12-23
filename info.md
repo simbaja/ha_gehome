@@ -74,7 +74,12 @@ Home Assistant custom integration (`cloud_push`) for GE WiFi-enabled (SmartHQ) a
 
 {% if version_installed.split('.') | map('int') < '2026.12.1'.split('.') | map('int') %}
 
+* Added microwave rated power diagnostic sensor (`0x5C12`, `MICROWAVE_POWER_WATTS`) for Advantium-ERD microwaves
 * Fixed fridge water filter status and remaining-life sensors so `255`/`65535` placeholder values only map to `0` when the filter is reported as `Expired` (non-expired filters keep their reported status and show `unknown` for placeholder remaining-life values) [#590]
+* Updated `gehomesdk` (`2026.12.1`) to fix extended cooktop status (`0x5522`) decoding and add `centerRightFront`/`centerRightRear` slots and `BurnerStyle` support [#588]
+* Fixed Café coffee maker regressions (`GeCcmCachedValue` load crash and missing drip coffee maker command buttons) [#591] and CCM number entities raising `NotImplementedError` on set
+* Kept entity `unique_id` values stable when an appliance's serial comes and goes by storing the resolved identifier in the config entry [#593]
+* Made set/`frozenset`-valued compound sensor attributes JSON-serializable for Home Assistant state writes
 
 {% endif %}
 
