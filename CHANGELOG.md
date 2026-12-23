@@ -3,7 +3,13 @@
 
 ## 2026.12.1
 
+- Feature: Added microwave rated power diagnostic sensor (`0x5C12`, `MICROWAVE_POWER_WATTS`) for Advantium-ERD microwaves such as the PWB7030
 - Bugfix: Fixed fridge water filter status and remaining-life sensors so `255`/`65535` placeholder values only map to `0` when the filter is reported as `Expired`; non-expired filters keep their reported status and show `unknown` for placeholder remaining-life values [#590]
+- Bugfix: Updated `gehomesdk` (`2026.12.1`) to fix extended cooktop status (`0x5522`) decoding so non-existent center rear burners are not reported ON and overall cooktop status uses byte 0, plus added `centerRightFront`/`centerRightRear` slots and `BurnerStyle` support [#588]
+- Bugfix: Fixed Café coffee maker regressions in `2026.12.0` (`GeCcmCachedValue` generic `__init__` crash leaving drip models unavailable, and missing Cancel Brewing / Start Descaling / Cancel Descaling buttons on drip models) [#591]
+- Bugfix: Fixed CCM brew cups and brew temperature number entities raising `NotImplementedError` on set by renaming `GeCcmCachedValue.set_value` to `cache_value`
+- Bugfix: Kept entity `unique_id` values stable when an appliance's serial comes and goes by storing the resolved entity identifier per appliance in the config entry and hardening startup recovery [#593]
+- Bugfix: Converted set/`frozenset`-valued compound sensor attributes (e.g. espresso maker supported brew types) to sorted lists of display names so Home Assistant state serialization succeeds
 
 ## 2026.12.0
 
