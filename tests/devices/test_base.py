@@ -12,9 +12,11 @@ from gehomesdk import (
     GeAuthFailedError,
     GeGeneralServerError,
 )
+from homeassistant.components.sensor import SensorStateClass
 from homeassistant.exceptions import ServiceValidationError
 
 from custom_components.ge_home.devices.base import ApplianceApi
+from custom_components.ge_home.entities import GeErdPeriodicEnergySensor, GeErdSensor
 from custom_components.ge_home.exceptions import HaAuthError, HaCannotConnect
 
 
@@ -87,6 +89,49 @@ class TestBaseEntitiesDisabledByDefault(unittest.TestCase):
         )
         self.assertTrue(
             base_entities[ErdCode.SABBATH_MODE].entity_registry_enabled_default
+        )
+
+
+class _PerPeriodApi(ApplianceApi):
+    @property
+    def resource_energy_is_per_period(self) -> bool:
+        return True
+
+
+class TestResourceEnergySensorType(unittest.TestCase):
+    """ApplianceApi chooses the 0xd007 sensor class from resource_energy_is_per_period."""
+
+    def _energy_sensor(self, api: ApplianceApi) -> GeErdSensor:
+        sensor = next(
+            e
+            for e in api.get_base_entities()
+            if getattr(e, "erd_code", None) == ErdCode.RESOURCE_CUMULATIVE_ENERGY
+        )
+        assert isinstance(sensor, GeErdSensor)
+        return sensor
+
+    def test_default_is_total_increasing(self) -> None:
+        api = _make_api()
+        self.assertFalse(api.resource_energy_is_per_period)
+        sensor = self._energy_sensor(api)
+        self.assertNotIsInstance(sensor, GeErdPeriodicEnergySensor)
+        self.assertIsInstance(sensor, GeErdSensor)
+        self.assertEqual(SensorStateClass.TOTAL_INCREASING, sensor.state_class)
+
+    def test_per_period_override_uses_periodic_sensor(self) -> None:
+        base_api = _make_api()
+        per_period_api = _PerPeriodApi(base_api.coordinator, base_api.appliance)
+        sensor = self._energy_sensor(per_period_api)
+        self.assertIsInstance(sensor, GeErdPeriodicEnergySensor)
+        self.assertEqual(SensorStateClass.TOTAL, sensor.state_class)
+
+    def test_unique_id_is_unchanged(self) -> None:
+        # Existing entities must keep their registry entry and history.
+        base_api = _make_api()
+        per_period_api = _PerPeriodApi(base_api.coordinator, base_api.appliance)
+        self.assertEqual(
+            self._energy_sensor(base_api).unique_id,
+            self._energy_sensor(per_period_api).unique_id,
         )
 
 
