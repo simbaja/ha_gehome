@@ -1,6 +1,10 @@
 
 # GE Home Appliances (SmartHQ) Changelog
 
+## 2026.12.1
+
+- Bugfix: Fixed fridge water filter status and remaining-life sensors so `255`/`65535` placeholder values only map to `0` when the filter is reported as `Expired`; non-expired filters keep their reported status and show `unknown` for placeholder remaining-life values [#590]
+
 ## 2026.12.0
 
 - Feature: Added configurable native Home Assistant entity naming (`has_entity_name`) via `use_legacy_naming` option (defaults to off for new installs, on for existing installs) [#452]
