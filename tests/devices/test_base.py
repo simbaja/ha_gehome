@@ -1,6 +1,5 @@
 """Offline unit tests for ApplianceApi base class."""
 
-from typing import cast
 import unittest
 from unittest.mock import AsyncMock, MagicMock
 
@@ -17,7 +16,6 @@ from homeassistant.components.sensor import SensorStateClass
 from homeassistant.exceptions import ServiceValidationError
 
 from custom_components.ge_home.devices.base import ApplianceApi
-from custom_components.ge_home.devices.fridge import FridgeApi
 from custom_components.ge_home.entities import GeErdPeriodicEnergySensor, GeErdSensor
 from custom_components.ge_home.exceptions import HaAuthError, HaCannotConnect
 
@@ -28,8 +26,6 @@ def _make_api(
     mac: str = "AA:BB:CC:DD:EE:FF",
     online: bool = True,
     available: bool = True,
-    appliance_type: ErdApplianceType = ErdApplianceType.OVEN,
-    model: str | None = "JB645RKSS",
 ) -> ApplianceApi:
     coordinator = MagicMock()
     coordinator.online = online
@@ -38,7 +34,7 @@ def _make_api(
     appliance = MagicMock()
     appliance.available = available
     appliance.mac_addr = mac
-    appliance.appliance_type = appliance_type
+    appliance.appliance_type = ErdApplianceType.OVEN
     appliance.async_set_erd_value = AsyncMock()
 
     def _translate(code: ErdCodeType) -> ErdCodeType:
@@ -47,7 +43,7 @@ def _make_api(
     def _get_erd(code: ErdCode) -> object:
         return {
             ErdCode.SERIAL_NUMBER: serial,
-            ErdCode.MODEL_NUMBER: model,
+            ErdCode.MODEL_NUMBER: "JB645RKSS",
             ErdCode.BRAND: ErdBrand.GE,
         }.get(code)
 
@@ -96,74 +92,46 @@ class TestBaseEntitiesDisabledByDefault(unittest.TestCase):
         )
 
 
-class TestResourceEnergySensorType(unittest.TestCase):
-    """Confirmed fridge models report 0xd007 per hour; everything else keeps a running total."""
+class _PerPeriodApi(ApplianceApi):
+    @property
+    def resource_energy_is_per_period(self) -> bool:
+        return True
 
-    def _energy_sensor(self, api: ApplianceApi) -> object:
-        return next(
+
+class TestResourceEnergySensorType(unittest.TestCase):
+    """ApplianceApi chooses the 0xd007 sensor class from resource_energy_is_per_period."""
+
+    def _energy_sensor(self, api: ApplianceApi) -> GeErdSensor:
+        sensor = next(
             e
             for e in api.get_base_entities()
             if getattr(e, "erd_code", None) == ErdCode.RESOURCE_CUMULATIVE_ENERGY
         )
-
-    def _assert_total_increasing(self, sensor: object) -> None:
-        self.assertNotIsInstance(sensor, GeErdPeriodicEnergySensor)
-        self.assertIsInstance(sensor, GeErdSensor)
-        self.assertEqual(
-            SensorStateClass.TOTAL_INCREASING,
-            cast(GeErdSensor, sensor).state_class,
-        )
+        assert isinstance(sensor, GeErdSensor)
+        return sensor
 
     def test_default_is_total_increasing(self) -> None:
-        self._assert_total_increasing(self._energy_sensor(_make_api()))
+        api = _make_api()
+        self.assertFalse(api.resource_energy_is_per_period)
+        sensor = self._energy_sensor(api)
+        self.assertNotIsInstance(sensor, GeErdPeriodicEnergySensor)
+        self.assertIsInstance(sensor, GeErdSensor)
+        self.assertEqual(SensorStateClass.TOTAL_INCREASING, sensor.state_class)
 
-    def _fridge_api(
-        self, appliance_type: ErdApplianceType, model: str | None = "PJE23BYWFS"
-    ) -> FridgeApi:
-        api = _make_api(appliance_type=appliance_type, model=model)
-        return FridgeApi(api.coordinator, api.appliance)
-
-    def test_confirmed_fridge_model_is_per_period(self) -> None:
-        sensor = self._energy_sensor(self._fridge_api(ErdApplianceType.FRIDGE))
+    def test_per_period_override_uses_periodic_sensor(self) -> None:
+        base_api = _make_api()
+        per_period_api = _PerPeriodApi(base_api.coordinator, base_api.appliance)
+        sensor = self._energy_sensor(per_period_api)
         self.assertIsInstance(sensor, GeErdPeriodicEnergySensor)
-        self.assertEqual(
-            SensorStateClass.TOTAL,
-            cast(GeErdPeriodicEnergySensor, sensor).state_class,
-        )
-
-    def test_model_match_ignores_case_and_padding(self) -> None:
-        sensor = self._energy_sensor(
-            self._fridge_api(ErdApplianceType.FRIDGE, model=" pje23bywfs ")
-        )
-        self.assertIsInstance(sensor, GeErdPeriodicEnergySensor)
-
-    def test_unconfirmed_fridge_model_is_unchanged(self) -> None:
-        # GE's ERD spec defines 0xd007 as a running total; other models may follow it.
-        sensor = self._energy_sensor(
-            self._fridge_api(ErdApplianceType.FRIDGE, model="GFE28GYNFS")
-        )
-        self._assert_total_increasing(sensor)
-
-    def test_fridge_without_model_is_unchanged(self) -> None:
-        sensor = self._energy_sensor(
-            self._fridge_api(ErdApplianceType.FRIDGE, model=None)
-        )
-        self._assert_total_increasing(sensor)
-
-    def test_beverage_center_is_unchanged(self) -> None:
-        # Shares FridgeApi, but per-period reporting is only confirmed on fridges.
-        sensor = self._energy_sensor(
-            self._fridge_api(ErdApplianceType.BEVERAGE_CENTER)
-        )
-        self._assert_total_increasing(sensor)
+        self.assertEqual(SensorStateClass.TOTAL, sensor.state_class)
 
     def test_unique_id_is_unchanged(self) -> None:
         # Existing entities must keep their registry entry and history.
-        api = _make_api()
-        fridge_api = self._fridge_api(ErdApplianceType.FRIDGE)
+        base_api = _make_api()
+        per_period_api = _PerPeriodApi(base_api.coordinator, base_api.appliance)
         self.assertEqual(
-            cast(GeErdSensor, self._energy_sensor(api)).unique_id,
-            cast(GeErdSensor, self._energy_sensor(fridge_api)).unique_id,
+            self._energy_sensor(base_api).unique_id,
+            self._energy_sensor(per_period_api).unique_id,
         )
 
 
