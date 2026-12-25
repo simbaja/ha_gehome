@@ -2,6 +2,7 @@ import logging
 
 from gehomesdk import ErdApplianceType, ErdCode
 from gehomesdk.erd.values.ac import ErdSacSelfCleanSupport
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
 
@@ -106,6 +107,7 @@ class SacApi(ApplianceApi):
                         ErdCode.SAC_ALERTS,
                         "self_clean_in_app_banner_alert",
                         icon_on_override="mdi:alert-circle",
+                        device_class_override=BinarySensorDeviceClass.PROBLEM,
                         entity_category=EntityCategory.DIAGNOSTIC,
                     )
                 )

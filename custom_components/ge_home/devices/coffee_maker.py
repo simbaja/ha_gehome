@@ -89,7 +89,7 @@ class CcmApi(ApplianceApi):
         base_entities = super().get_all_entities()
 
         ccm_entities: list[Entity] = [
-            GeErdBinarySensor(self, ErdCode.CCM_IS_BREWING, entity_category=EntityCategory.DIAGNOSTIC),
+            GeErdBinarySensor(self, ErdCode.CCM_IS_BREWING, device_class_override=BinarySensorDeviceClass.RUNNING, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdBinarySensor(self, ErdCode.CCM_OUT_OF_WATER, device_class_override=BinarySensorDeviceClass.PROBLEM, entity_category=EntityCategory.DIAGNOSTIC),
             GeCcmPotNotPresentBinarySensor(self, ErdCode.CCM_POT_PRESENT, device_class_override=BinarySensorDeviceClass.PROBLEM, entity_category=EntityCategory.DIAGNOSTIC),
         ]
@@ -108,7 +108,7 @@ class CcmApi(ApplianceApi):
         if self._has_command_erd(ErdCode.CCM_CANCEL_BREWING):
             ccm_entities.append(GeErdButton(self, ErdCode.CCM_CANCEL_BREWING))
         if self.has_erd_code(ErdCode.CCM_IS_DESCALING):
-            ccm_entities.append(GeErdBinarySensor(self, ErdCode.CCM_IS_DESCALING, entity_category=EntityCategory.DIAGNOSTIC))
+            ccm_entities.append(GeErdBinarySensor(self, ErdCode.CCM_IS_DESCALING, device_class_override=BinarySensorDeviceClass.RUNNING, entity_category=EntityCategory.DIAGNOSTIC))
         if self._has_command_erd(ErdCode.CCM_START_DESCALING):
             ccm_entities.append(GeErdButton(self, ErdCode.CCM_START_DESCALING, entity_category=EntityCategory.CONFIG))
         if self._has_command_erd(ErdCode.CCM_CANCEL_DESCALING):
@@ -140,6 +140,7 @@ class CcmApi(ApplianceApi):
             GeErdBinarySensor(
                 self,
                 ErdCode.ESPRESSO_EMPTY_WASTE_BIN,
+                device_class_override=BinarySensorDeviceClass.PROBLEM,
                 entity_category=EntityCategory.DIAGNOSTIC,
             )
         )

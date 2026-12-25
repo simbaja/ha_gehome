@@ -10,6 +10,7 @@ from ..entities import (
     GeDishwasherCommandButton,
     GeErdBinarySensor,
     GeErdNumber,
+    GeErdPropertyBinarySensor,
     GeErdPropertySensor,
     GeErdSensor,
     GeErdTimerNumber,
@@ -30,20 +31,29 @@ def build_dishwasher_drawer_entities(
 ) -> list[Entity]:
     """Build reminder and user-setting entities shared by single and dual dishwashers."""
     return [
-        # Reminders
-        GeErdPropertySensor(api, reminders_erd, "add_rinse_aid", erd_override=reminder_override, icon_override="mdi:shimmer", entity_category=EntityCategory.DIAGNOSTIC),
-        GeErdPropertySensor(api, reminders_erd, "clean_filter", erd_override=reminder_override, icon_override="mdi:dishwasher-alert", entity_category=EntityCategory.DIAGNOSTIC),
-        GeErdPropertySensor(api, reminders_erd, "sanitized", erd_override=reminder_override, icon_override="mdi:silverware-clean", entity_category=EntityCategory.DIAGNOSTIC),
+        # Reminders (native binary sensors + legacy sensors disabled by default)
+        GeErdPropertyBinarySensor(api, reminders_erd, "add_rinse_aid", erd_override=reminder_override, icon_on_override="mdi:shimmer", icon_off_override="mdi:shimmer", device_class_override=BinarySensorDeviceClass.PROBLEM, entity_category=EntityCategory.DIAGNOSTIC),
+        GeErdPropertyBinarySensor(api, reminders_erd, "clean_filter", erd_override=reminder_override, icon_on_override="mdi:dishwasher-alert", icon_off_override="mdi:dishwasher", device_class_override=BinarySensorDeviceClass.PROBLEM, entity_category=EntityCategory.DIAGNOSTIC),
+        GeErdPropertyBinarySensor(api, reminders_erd, "sanitized", erd_override=reminder_override, icon_on_override="mdi:silverware-clean", icon_off_override="mdi:silverware", entity_category=EntityCategory.DIAGNOSTIC),
+        GeErdPropertySensor(api, reminders_erd, "add_rinse_aid", erd_override=reminder_override, icon_override="mdi:shimmer", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False),
+        GeErdPropertySensor(api, reminders_erd, "clean_filter", erd_override=reminder_override, icon_override="mdi:dishwasher-alert", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False),
+        GeErdPropertySensor(api, reminders_erd, "sanitized", erd_override=reminder_override, icon_override="mdi:silverware-clean", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False),
 
-        # User Settings
-        GeErdPropertySensor(api, user_setting_erd, "mute", erd_override=setting_override, icon_override="mdi:volume-mute", entity_category=EntityCategory.DIAGNOSTIC),
-        GeErdPropertySensor(api, user_setting_erd, "lock_control", erd_override=setting_override, icon_override="mdi:lock", entity_category=EntityCategory.DIAGNOSTIC),
-        GeErdPropertySensor(api, user_setting_erd, "sabbath", erd_override=setting_override, icon_override="mdi:star-david", entity_category=EntityCategory.DIAGNOSTIC),
+        # User Settings (boolean-like enums as binary sensors + legacy sensors disabled by default)
+        GeErdPropertyBinarySensor(api, user_setting_erd, "mute", erd_override=setting_override, icon_on_override="mdi:volume-mute", icon_off_override="mdi:volume-high", entity_category=EntityCategory.DIAGNOSTIC),
+        GeErdPropertyBinarySensor(api, user_setting_erd, "lock_control", erd_override=setting_override, icon_on_override="mdi:lock", icon_off_override="mdi:lock-open-variant", entity_category=EntityCategory.DIAGNOSTIC),
+        GeErdPropertyBinarySensor(api, user_setting_erd, "sabbath", erd_override=setting_override, icon_on_override="mdi:star-david", icon_off_override="mdi:star-david", entity_category=EntityCategory.DIAGNOSTIC),
+        GeErdPropertyBinarySensor(api, user_setting_erd, "presoak", erd_override=setting_override, icon_on_override="mdi:water", icon_off_override="mdi:water-off", entity_category=EntityCategory.DIAGNOSTIC),
+        GeErdPropertyBinarySensor(api, user_setting_erd, "bottle_jet", erd_override=setting_override, icon_on_override="mdi:bottle-tonic-outline", icon_off_override="mdi:bottle-tonic-outline", entity_category=EntityCategory.DIAGNOSTIC),
+        GeErdPropertyBinarySensor(api, user_setting_erd, "rinse_aid", erd_override=setting_override, icon_on_override="mdi:shimmer", icon_off_override="mdi:shimmer", entity_category=EntityCategory.DIAGNOSTIC),
+        GeErdPropertySensor(api, user_setting_erd, "mute", erd_override=setting_override, icon_override="mdi:volume-mute", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False),
+        GeErdPropertySensor(api, user_setting_erd, "lock_control", erd_override=setting_override, icon_override="mdi:lock", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False),
+        GeErdPropertySensor(api, user_setting_erd, "sabbath", erd_override=setting_override, icon_override="mdi:star-david", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False),
         GeErdPropertySensor(api, user_setting_erd, "cycle_mode", erd_override=setting_override, icon_override="mdi:state-machine", entity_category=EntityCategory.DIAGNOSTIC),
-        GeErdPropertySensor(api, user_setting_erd, "presoak", erd_override=setting_override, icon_override="mdi:water", entity_category=EntityCategory.DIAGNOSTIC),
-        GeErdPropertySensor(api, user_setting_erd, "bottle_jet", erd_override=setting_override, icon_override="mdi:bottle-tonic-outline", entity_category=EntityCategory.DIAGNOSTIC),
+        GeErdPropertySensor(api, user_setting_erd, "presoak", erd_override=setting_override, icon_override="mdi:water", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False),
+        GeErdPropertySensor(api, user_setting_erd, "bottle_jet", erd_override=setting_override, icon_override="mdi:bottle-tonic-outline", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False),
         GeErdPropertySensor(api, user_setting_erd, "wash_temp", erd_override=setting_override, icon_override="mdi:coolant-temperature", entity_category=EntityCategory.DIAGNOSTIC),
-        GeErdPropertySensor(api, user_setting_erd, "rinse_aid", erd_override=setting_override, icon_override="mdi:shimmer", entity_category=EntityCategory.DIAGNOSTIC),
+        GeErdPropertySensor(api, user_setting_erd, "rinse_aid", erd_override=setting_override, icon_override="mdi:shimmer", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False),
         (
             GeDishDrawerRunStateSensor(api, user_setting_erd, erd_override=run_state_override)
             if api.is_fisher_paykel

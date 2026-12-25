@@ -58,7 +58,11 @@ def build_cooktop_entities(api: ApplianceApi) -> list[Entity]:
         return []
 
     cooktop_entities: list[Entity] = [
-        GeCooktopStatusBinarySensor(api, cooktop_status_erd)
+        GeCooktopStatusBinarySensor(
+            api,
+            cooktop_status_erd,
+            device_class_override=BinarySensorDeviceClass.HEAT,
+        )
     ]
 
     burners = cast(dict[str, Burner], cooktop_status.burners)  # pyright: ignore[reportUnknownMemberType]
@@ -66,7 +70,12 @@ def build_cooktop_entities(api: ApplianceApi) -> list[Entity]:
         if burner_state.exists:
             prop = _camel_to_snake(burner_name)
             cooktop_entities.append(
-                GeErdPropertyBinarySensor(api, cooktop_status_erd, prop + ".on")
+                GeErdPropertyBinarySensor(
+                    api,
+                    cooktop_status_erd,
+                    prop + ".on",
+                    device_class_override=BinarySensorDeviceClass.HEAT,
+                )
             )
             cooktop_entities.append(
                 GeErdPropertyBinarySensor(

@@ -1,3 +1,6 @@
+import enum
+from typing import Any
+
 from gehomesdk import ErdCodeClass, ErdCodeType
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -8,6 +11,26 @@ from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
 from .ge_erd_entity import GeErdEntity
+
+_ENUM_TRUE_NAMES: frozenset[str] = frozenset(
+    {"ENABLE", "ENABLED", "ON", "TRUE", "YES", "OPEN", "ACTIVE", "FULL", "PRESENT"}
+)
+_ENUM_FALSE_NAMES: frozenset[str] = frozenset(
+    {
+        "DISABLE",
+        "DISABLED",
+        "OFF",
+        "FALSE",
+        "NO",
+        "CLOSED",
+        "INACTIVE",
+        "NOT_FULL",
+        "NOT_PRESENT",
+    }
+)
+_ENUM_UNKNOWN_NAMES: frozenset[str] = frozenset(
+    {"NA", "NOT_AVAILABLE", "INVALID", "UNKNOWN"}
+)
 
 
 class GeErdBinarySensor(GeErdEntity, BinarySensorEntity):
@@ -34,6 +57,21 @@ class GeErdBinarySensor(GeErdEntity, BinarySensorEntity):
     @property
     def available(self) -> bool:  # pyright: ignore[reportIncompatibleVariableOverride]
         return super().available
+
+    def _boolify(self, value: Any) -> bool | None:
+        """Convert an ERD value to bool/None, with fallback for boolean-like enums."""
+        result = super()._boolify(value)
+        if result is not None:
+            return result
+        if isinstance(value, enum.Enum):
+            name = value.name.upper()
+            if name in _ENUM_TRUE_NAMES:
+                return True
+            if name in _ENUM_FALSE_NAMES:
+                return False
+            if name in _ENUM_UNKNOWN_NAMES:
+                return None
+        return None
 
     @property
     def is_on(self) -> bool | None:  # pyright: ignore[reportIncompatibleVariableOverride]

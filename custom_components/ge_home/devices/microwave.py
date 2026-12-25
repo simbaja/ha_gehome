@@ -95,8 +95,8 @@ class MicrowaveApi(ApplianceApi):
             GeErdPropertySensor(self, ErdCode.ADVANTIUM_COOK_STATUS, "temperature", erd_override="microwave", icon_override="mdi:thermometer", data_type_override=ErdDataType.INT, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdPropertySensor(self, ErdCode.ADVANTIUM_COOK_STATUS, "power_level", erd_override="microwave", icon_override="mdi:gauge", data_type_override=ErdDataType.INT, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdPropertySensor(self, ErdCode.ADVANTIUM_COOK_STATUS, "warm_status", erd_override="microwave", icon_override="mdi:radiator", entity_category=EntityCategory.DIAGNOSTIC),
-            GeErdPropertyBinarySensor(self, ErdCode.ADVANTIUM_COOK_STATUS, "sensing_active", erd_override="microwave", icon_on_override="mdi:flash-auto", icon_off_override="mdi:flash-off", entity_category=EntityCategory.DIAGNOSTIC),
-            GeErdPropertyBinarySensor(self, ErdCode.ADVANTIUM_COOK_STATUS, "oven_light_status", erd_override="microwave", icon_on_override="mdi:lightbulb-on", icon_off_override="mdi:lightbulb-off", entity_category=EntityCategory.DIAGNOSTIC),
+            GeErdPropertyBinarySensor(self, ErdCode.ADVANTIUM_COOK_STATUS, "sensing_active", erd_override="microwave", icon_on_override="mdi:flash-auto", icon_off_override="mdi:flash-off", device_class_override=BinarySensorDeviceClass.RUNNING, entity_category=EntityCategory.DIAGNOSTIC),
+            GeErdPropertyBinarySensor(self, ErdCode.ADVANTIUM_COOK_STATUS, "oven_light_status", erd_override="microwave", icon_on_override="mdi:lightbulb-on", icon_off_override="mdi:lightbulb-off", device_class_override=BinarySensorDeviceClass.LIGHT, entity_category=EntityCategory.DIAGNOSTIC),
         ]
 
         entities = base_entities + mwave_entities

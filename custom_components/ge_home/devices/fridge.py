@@ -84,7 +84,7 @@ class FridgeApi(ApplianceApi):
         common_entities: list[Entity] = [
             GeErdSensor(self, ErdCode.FRIDGE_MODEL_INFO, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.DOOR_STATUS, entity_category=EntityCategory.DIAGNOSTIC),
-            GeErdPropertyBinarySensor(self, ErdCode.DOOR_STATUS, "any_open", entity_category=EntityCategory.DIAGNOSTIC)
+            GeErdPropertyBinarySensor(self, ErdCode.DOOR_STATUS, "any_open", device_class_override=BinarySensorDeviceClass.DOOR, entity_category=EntityCategory.DIAGNOSTIC)
         ]
 
         # Per-door binary sensors for legacy DOOR_STATUS
@@ -162,7 +162,10 @@ class FridgeApi(ApplianceApi):
         # AutoFill Pitcher & Hydration Station entities
         if self.has_erd_code(ErdCode.FRIDGE_AUTOFILL_PITCHER_STATE):
             common_entities.append(
-                GeErdSensor(self, ErdCode.FRIDGE_AUTOFILL_PITCHER_STATE, entity_category=EntityCategory.DIAGNOSTIC)
+                GeErdBinarySensor(self, ErdCode.FRIDGE_AUTOFILL_PITCHER_STATE, entity_category=EntityCategory.DIAGNOSTIC)
+            )
+            common_entities.append(
+                GeErdSensor(self, ErdCode.FRIDGE_AUTOFILL_PITCHER_STATE, entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False)
             )
         if self.has_erd_code(ErdCode.FRIDGE_AUTOFILL_PITCHER_PRESENT):
             common_entities.append(
@@ -252,7 +255,8 @@ class FridgeApi(ApplianceApi):
             if(air_filter and air_filter != ErdFilterStatus.NA):
                 fridge_entities.append(GeErdSensor(self, ErdCode.AIR_FILTER_STATUS, entity_category=EntityCategory.DIAGNOSTIC))
             if(ice_bucket_status and ice_bucket_status.is_present_fridge):
-                fridge_entities.append(GeErdPropertySensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, "state_full_fridge", entity_category=EntityCategory.DIAGNOSTIC))
+                fridge_entities.append(GeErdPropertyBinarySensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, "state_full_fridge", entity_category=EntityCategory.DIAGNOSTIC))
+                fridge_entities.append(GeErdPropertySensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, "state_full_fridge", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False))
             if(interior_light is not None and interior_light != 255):
                 fridge_entities.append(GeErdLight(self, ErdCode.INTERIOR_LIGHT, entity_category=EntityCategory.CONFIG))
             if(proximity_light and proximity_light != ErdOnOff.NA):
@@ -278,12 +282,13 @@ class FridgeApi(ApplianceApi):
                 freezer_entities.append(GeErdPropertyBinarySensor(self, ErdCode.ICE_MAKER_CONTROL, "status_freezer", entity_category=EntityCategory.DIAGNOSTIC))
                 freezer_entities.append(GeFridgeIceControlSwitch(self, "freezer"))
             if(ice_bucket_status and ice_bucket_status.is_present_freezer):
-                freezer_entities.append(GeErdPropertySensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, "state_full_freezer", entity_category=EntityCategory.DIAGNOSTIC))
+                freezer_entities.append(GeErdPropertyBinarySensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, "state_full_freezer", entity_category=EntityCategory.DIAGNOSTIC))
+                freezer_entities.append(GeErdPropertySensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, "state_full_freezer", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False))
 
         # Dispenser entities
         if(hot_water_status and hot_water_status.status != ErdHotWaterStatus.NA):
             dispenser_entities.extend([
-                GeErdBinarySensor(self, ErdCode.HOT_WATER_IN_USE, entity_category=EntityCategory.DIAGNOSTIC),
+                GeErdBinarySensor(self, ErdCode.HOT_WATER_IN_USE, device_class_override=BinarySensorDeviceClass.RUNNING, entity_category=EntityCategory.DIAGNOSTIC),
                 GeErdSensor(self, ErdCode.HOT_WATER_SET_TEMP, entity_category=EntityCategory.DIAGNOSTIC),
                 GeErdPropertySensor(self, ErdCode.HOT_WATER_STATUS, "status", icon_override="mdi:information-outline", entity_category=EntityCategory.DIAGNOSTIC),
                 GeErdPropertySensor(self, ErdCode.HOT_WATER_STATUS, "time_until_ready", icon_override="mdi:timer-outline", entity_category=EntityCategory.DIAGNOSTIC),
