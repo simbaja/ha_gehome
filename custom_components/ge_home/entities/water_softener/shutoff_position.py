@@ -30,8 +30,20 @@ class FilterPositionOptionsConverter(OptionsConverter):
         return ErdWaterSoftenerShutoffValveState.UNKNOWN.name.title()
 
 class GeErdShutoffPositionSelect(GeErdSelect):
-    def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType):
-        super().__init__(api, erd_code, FilterPositionOptionsConverter(), icon_override="mdi:valve", entity_category=EntityCategory.CONFIG)
+    def __init__(
+        self,
+        api: ApplianceApiProtocol,
+        erd_code: ErdCodeType,
+        entity_registry_enabled_default: bool = True,
+    ):
+        super().__init__(
+            api,
+            erd_code,
+            FilterPositionOptionsConverter(),
+            icon_override="mdi:valve",
+            entity_category=EntityCategory.CONFIG,
+            entity_registry_enabled_default=entity_registry_enabled_default,
+        )
 
     @property
     def current_option(self):

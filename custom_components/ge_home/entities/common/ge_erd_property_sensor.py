@@ -80,6 +80,9 @@ class GeErdPropertySensor(GeErdSensor):
             if self._data_type in [ErdDataType.INT, ErdDataType.FLOAT]:
                 return value
 
+            if self._data_type == ErdDataType.TIMESPAN:
+                return self._convert_timespan_value_from_device(value)
+
             # otherwise, return a stringified version
             # TODO: perhaps enhance so that there's a list of variables available
             #       for the stringify function to consume...

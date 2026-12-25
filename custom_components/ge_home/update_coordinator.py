@@ -64,6 +64,7 @@ PLATFORMS = [
     "number",
     "humidifier",
     "event",
+    "valve",
 ]
 _LOGGER = logging.getLogger(__name__)
 _URL_REDACTING_FILTER = UrlRedactingFilter()

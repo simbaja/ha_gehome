@@ -48,8 +48,8 @@ class EspressoMakerApi(ApplianceApi):
 
         em_entities: list[Entity] = [
             GeErdBinarySensor(self, ErdCode.CCM_IS_DESCALING, device_class_override=BinarySensorDeviceClass.RUNNING, entity_category=EntityCategory.DIAGNOSTIC),
-            GeErdButton(self, ErdCode.CCM_CANCEL_DESCALING, entity_category=EntityCategory.DIAGNOSTIC),
-            GeErdButton(self, ErdCode.CCM_START_DESCALING, entity_category=EntityCategory.DIAGNOSTIC),
+            GeErdButton(self, ErdCode.CCM_CANCEL_DESCALING, entity_category=EntityCategory.CONFIG),
+            GeErdButton(self, ErdCode.CCM_START_DESCALING, entity_category=EntityCategory.CONFIG),
             GeErdBinarySensor(self, ErdCode.CCM_OUT_OF_WATER, device_class_override=BinarySensorDeviceClass.PROBLEM, entity_category=EntityCategory.DIAGNOSTIC),
 
             # status

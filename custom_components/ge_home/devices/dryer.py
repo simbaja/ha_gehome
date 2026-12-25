@@ -2,6 +2,7 @@ import logging
 
 from gehomesdk import ErdApplianceType, ErdCode
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
 
@@ -89,7 +90,7 @@ class DryerApi(ApplianceApi):
         if self.has_erd_code(ErdCode.LAUNDRY_DRYER_SHEET_USAGE_CONFIGURATION):
             dryer_entities.extend([GeErdSensor(self, ErdCode.LAUNDRY_DRYER_SHEET_USAGE_CONFIGURATION, entity_category=EntityCategory.DIAGNOSTIC)])
         if self.has_erd_code(ErdCode.LAUNDRY_DRYER_SHEET_INVENTORY):
-            dryer_entities.extend([GeErdSensor(self, ErdCode.LAUNDRY_DRYER_SHEET_INVENTORY, icon_override="mdi:tray-full", uom_override="sheets", entity_category=EntityCategory.DIAGNOSTIC)])
+            dryer_entities.extend([GeErdSensor(self, ErdCode.LAUNDRY_DRYER_SHEET_INVENTORY, icon_override="mdi:tray-full", uom_override="sheets", state_class_override=SensorStateClass.MEASUREMENT, entity_category=EntityCategory.DIAGNOSTIC)])
         if self.has_erd_code(ErdCode.LAUNDRY_DRYER_ECODRY_OPTION_SELECTION):
             dryer_entities.extend([
                 GeErdPropertyBinarySensor(self, ErdCode.LAUNDRY_DRYER_ECODRY_OPTION_SELECTION, "option_status", entity_category=EntityCategory.DIAGNOSTIC),

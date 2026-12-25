@@ -11,6 +11,7 @@ from ..entities import (
     GeErdPropertySensor,
     GeErdSensor,
     GeErdShutoffPositionSelect,
+    GeWaterSoftenerValve,
 )
 from .base import ApplianceApi
 
@@ -34,7 +35,12 @@ class WaterSoftenerApi(ApplianceApi):
             GeErdBinarySensor(self, ErdCode.WH_SOFTENER_LOW_SALT, icon_on_override="mdi:alert", icon_off_override="mdi:grain", device_class_override=BinarySensorDeviceClass.PROBLEM, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.WH_SOFTENER_SHUTOFF_VALVE_STATE, icon_override="mdi:state-machine", entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.WH_SOFTENER_SALT_LIFE_REMAINING, icon_override="mdi:calendar-clock", entity_category=EntityCategory.DIAGNOSTIC),
-            GeErdShutoffPositionSelect(self, ErdCode.WH_SOFTENER_SHUTOFF_VALVE_CONTROL),
+            GeWaterSoftenerValve(self),
+            GeErdShutoffPositionSelect(
+                self,
+                ErdCode.WH_SOFTENER_SHUTOFF_VALVE_CONTROL,
+                entity_registry_enabled_default=False,
+            ),
         ]
         entities = base_entities + ws_entities
         return entities

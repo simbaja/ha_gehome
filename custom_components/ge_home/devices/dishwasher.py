@@ -1,8 +1,9 @@
 import logging
 
-from gehomesdk import ErdApplianceType, ErdCode, ErdRemoteCommand
+from gehomesdk import ErdApplianceType, ErdCode, ErdDataType, ErdRemoteCommand
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
-from homeassistant.const import EntityCategory
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import EntityCategory, UnitOfTime
 from homeassistant.helpers.entity import Entity
 
 from ..entities import (
@@ -60,7 +61,7 @@ def build_dishwasher_drawer_entities(
             else GeErdPropertySensor(api, user_setting_erd, "dry_option", erd_override=setting_override, icon_override="mdi:fan", entity_category=EntityCategory.DIAGNOSTIC)
         ),
         GeErdPropertySensor(api, user_setting_erd, "wash_zone", erd_override=setting_override, icon_override="mdi:dock-top", entity_category=EntityCategory.DIAGNOSTIC),
-        GeErdPropertySensor(api, user_setting_erd, "delay_hours", erd_override=setting_override, icon_override="mdi:clock-fast", entity_category=EntityCategory.DIAGNOSTIC),
+        GeErdPropertySensor(api, user_setting_erd, "delay_hours", erd_override=setting_override, icon_override="mdi:clock-fast", device_class_override=SensorDeviceClass.DURATION, uom_override=UnitOfTime.HOURS, data_type_override=ErdDataType.INT, entity_category=EntityCategory.DIAGNOSTIC),
     ]
 
 
@@ -87,9 +88,9 @@ class DishwasherApi(ApplianceApi):
             ),
 
             #Cycle Counts
-            GeErdPropertySensor(self, ErdCode.DISHWASHER_CYCLE_COUNTS, "started", icon_override="mdi:counter", entity_category=EntityCategory.DIAGNOSTIC),
-            GeErdPropertySensor(self, ErdCode.DISHWASHER_CYCLE_COUNTS, "completed", icon_override="mdi:counter", entity_category=EntityCategory.DIAGNOSTIC),
-            GeErdPropertySensor(self, ErdCode.DISHWASHER_CYCLE_COUNTS, "reset", icon_override="mdi:counter", entity_category=EntityCategory.DIAGNOSTIC)
+            GeErdPropertySensor(self, ErdCode.DISHWASHER_CYCLE_COUNTS, "started", icon_override="mdi:counter", data_type_override=ErdDataType.INT, state_class_override=SensorStateClass.TOTAL_INCREASING, entity_category=EntityCategory.DIAGNOSTIC),
+            GeErdPropertySensor(self, ErdCode.DISHWASHER_CYCLE_COUNTS, "completed", icon_override="mdi:counter", data_type_override=ErdDataType.INT, state_class_override=SensorStateClass.TOTAL_INCREASING, entity_category=EntityCategory.DIAGNOSTIC),
+            GeErdPropertySensor(self, ErdCode.DISHWASHER_CYCLE_COUNTS, "reset", icon_override="mdi:counter", data_type_override=ErdDataType.INT, state_class_override=SensorStateClass.TOTAL_INCREASING, entity_category=EntityCategory.DIAGNOSTIC)
         ]
 
         # check for remote command availability and add if present

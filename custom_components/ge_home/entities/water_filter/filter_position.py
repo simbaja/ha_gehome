@@ -2,7 +2,6 @@ import logging
 from typing import Any
 
 from gehomesdk import ErdCode, ErdCodeType, ErdWaterFilterMode, ErdWaterFilterPosition
-from homeassistant.const import EntityCategory
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdSelect, OptionsConverter
@@ -29,7 +28,7 @@ class FilterPositionOptionsConverter(OptionsConverter):
 
 class GeErdFilterPositionSelect(GeErdSelect):
     def __init__(self, api: ApplianceApiProtocol, erd_code: ErdCodeType):
-        super().__init__(api, erd_code, FilterPositionOptionsConverter(), icon_override="mdi:valve", entity_category=EntityCategory.DIAGNOSTIC)
+        super().__init__(api, erd_code, FilterPositionOptionsConverter(), icon_override="mdi:valve")
 
     @property
     def current_option(self) -> str | None:

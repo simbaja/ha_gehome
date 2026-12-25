@@ -10,8 +10,8 @@ from gehomesdk import (
 )
 from gehomesdk.erd.values.cooktop.burner import Burner
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
-from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.const import EntityCategory
+from homeassistant.components.sensor import SensorStateClass
+from homeassistant.const import PERCENTAGE, EntityCategory
 from homeassistant.helpers.entity import Entity
 
 from ..entities import (
@@ -92,7 +92,8 @@ def build_cooktop_entities(api: ApplianceApi) -> list[Entity]:
                         cooktop_status_erd,
                         prop + ".power_pct",
                         icon_override="mdi:fire",
-                        device_class_override=SensorDeviceClass.POWER_FACTOR,
+                        uom_override=PERCENTAGE,
+                        state_class_override=SensorStateClass.MEASUREMENT,
                         data_type_override=ErdDataType.INT,
                     )
                 )

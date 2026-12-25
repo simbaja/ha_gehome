@@ -1,6 +1,7 @@
 import logging
 
-from gehomesdk import ErdApplianceType, ErdCode
+from gehomesdk import ErdApplianceType, ErdCode, ErdDataType
+from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.entity import Entity
 
@@ -81,7 +82,7 @@ class WasherApi(ApplianceApi):
         if self.has_erd_code(ErdCode.LAUNDRY_WASHER_TUMBLECARE):
             washer_entities.extend([GeErdBinarySensor(self, ErdCode.LAUNDRY_WASHER_TUMBLECARE, entity_category=EntityCategory.DIAGNOSTIC)])
         if self.has_erd_code(ErdCode.LAUNDRY_WASHER_SMART_DISPENSE):
-            washer_entities.extend([GeErdPropertySensor(self, ErdCode.LAUNDRY_WASHER_SMART_DISPENSE, "loads_left", uom_override="loads", entity_category=EntityCategory.DIAGNOSTIC)])
+            washer_entities.extend([GeErdPropertySensor(self, ErdCode.LAUNDRY_WASHER_SMART_DISPENSE, "loads_left", uom_override="loads", data_type_override=ErdDataType.INT, state_class_override=SensorStateClass.MEASUREMENT, entity_category=EntityCategory.DIAGNOSTIC)])
         
         if self.has_erd_code(ErdCode.LAUNDRY_WASHER_SMART_DISPENSE_TANK_STATUS):
             washer_entities.extend([GeErdSensor(self, ErdCode.LAUNDRY_WASHER_SMART_DISPENSE_TANK_STATUS, entity_category=EntityCategory.DIAGNOSTIC)])

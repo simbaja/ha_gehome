@@ -304,7 +304,10 @@ class GeErdSensor(GeErdEntity, SensorEntity):
         if self._state_class_override:
             return self._state_class_override
 
-        if self.device_class in [SensorDeviceClass.TEMPERATURE, SensorDeviceClass.ENERGY]:
+        if self.device_class in [
+            SensorDeviceClass.TEMPERATURE,
+            SensorDeviceClass.BATTERY,
+        ]:
             return SensorStateClass.MEASUREMENT
         if self.erd_code_class in [ErdCodeClass.FLOW_RATE, ErdCodeClass.PERCENTAGE, ErdCodeClass.HUMIDITY]:
             return SensorStateClass.MEASUREMENT
