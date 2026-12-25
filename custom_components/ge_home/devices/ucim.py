@@ -11,6 +11,7 @@ from ..entities import (
     GeErdSelect,
     GeErdSensor,
     GeErdSwitch,
+    GeOimLight,
     OimLightLevelOptionsConverter,
 )
 from .base import ApplianceApi
@@ -29,7 +30,14 @@ class UcimApi(ApplianceApi):
             GeErdSensor(self, ErdCode.OIM_STATUS, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdBinarySensor(self, ErdCode.OIM_FILTER_STATUS, device_class_override=BinarySensorDeviceClass.PROBLEM, entity_category=EntityCategory.DIAGNOSTIC),            
             GeErdBinarySensor(self, ErdCode.OIM_NEEDS_DESCALING, device_class_override=BinarySensorDeviceClass.PROBLEM, entity_category=EntityCategory.DIAGNOSTIC),            
-            GeErdSelect(self, ErdCode.OIM_LIGHT_LEVEL, OimLightLevelOptionsConverter(), entity_category=EntityCategory.CONFIG),
+            GeOimLight(self, ErdCode.OIM_LIGHT_LEVEL),
+            GeErdSelect(
+                self,
+                ErdCode.OIM_LIGHT_LEVEL,
+                OimLightLevelOptionsConverter(),
+                entity_category=EntityCategory.CONFIG,
+                entity_registry_enabled_default=False,
+            ),
             GeErdSwitch(self, ErdCode.OIM_POWER, bool_converter=ErdOnOffBoolConverter(), icon_on_override="mdi:power-on", icon_off_override="mdi:power-off"),
             GeErdSensor(self, ErdCode.OIM_PRODUCTION, entity_category=EntityCategory.DIAGNOSTIC),
             GeErdSensor(self, ErdCode.UCIM_CLEAN_STATUS, entity_category=EntityCategory.DIAGNOSTIC),

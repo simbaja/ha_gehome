@@ -302,6 +302,9 @@ class OvenApi(ApplianceApi):
                 GeOvenLight(
                     self,
                     ErdCode.UPPER_OVEN_LIGHT,
+                    self._single_name(
+                        ErdCode.UPPER_OVEN_LIGHT, not has_lower_oven
+                    ),
                 )
             )
         if upper_warm_drawer is not None:

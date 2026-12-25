@@ -43,7 +43,7 @@ class GeErdLight(GeErdEntity, LightEntity):
     @cached_property
     def supported_color_modes(self) -> set[ColorMode]:
         """Flag supported color modes."""
-        return set([ColorMode.BRIGHTNESS])
+        return {self._color_mode}
     
     @property
     def color_mode(self) -> ColorMode:  # pyright: ignore[reportIncompatibleVariableOverride]

@@ -14,5 +14,10 @@ class GeHoodFanSpeedSelect(GeErdSelect):
             enabled_default: bool = True
         ):
         self._availability, converter = detect_hood_fan_speed(api)
-        self._attr_entity_registry_enabled_default = enabled_default
-        super().__init__(api, erd_code, converter, control_erd_code=control_erd_code)
+        super().__init__(
+            api,
+            erd_code,
+            converter,
+            control_erd_code=control_erd_code,
+            entity_registry_enabled_default=enabled_default,
+        )

@@ -8,7 +8,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .devices import ApplianceApi
-from .entities import GeErdLight, GeOvenLight
+from .entities import GeErdLight
 from .update_coordinator import GeHomeConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
@@ -32,7 +32,7 @@ async def async_setup_entry(
             entity
             for api in apis
             for entity in api.entities
-            if isinstance(entity, (GeErdLight, GeOvenLight))
+            if isinstance(entity, GeErdLight)
             and entity.erd_code in api.appliance.known_properties
             if not registry.async_is_registered(entity.entity_id)
         ]

@@ -18,7 +18,9 @@ from ..entities import (
     GeErdSensor,
     GeErdTimerNumber,
     GeErdTimerSensor,
+    GeHoodFan,
     GeHoodFanSpeedSelect,
+    GeHoodLight,
     GeHoodLightLevelSelect,
 )
 from .base import ApplianceApi
@@ -59,10 +61,15 @@ class MicrowaveApi(ApplianceApi):
         ]
 
         if fan_availability and fan_availability.is_available:
-            mwave_entities.append(GeHoodFanSpeedSelect(self, ErdCode.HOOD_FAN_SPEED))
-        #for now, represent as a select
+            mwave_entities.append(
+                GeHoodFanSpeedSelect(self, ErdCode.HOOD_FAN_SPEED, enabled_default=False)
+            )
+            mwave_entities.append(GeHoodFan(self, ErdCode.HOOD_FAN_SPEED))
         if light_availability and light_availability.is_available:
-            mwave_entities.append(GeHoodLightLevelSelect(self, ErdCode.HOOD_LIGHT_LEVEL))
+            mwave_entities.append(
+                GeHoodLightLevelSelect(self, ErdCode.HOOD_LIGHT_LEVEL, enabled_default=False)
+            )
+            mwave_entities.append(GeHoodLight(self, ErdCode.HOOD_LIGHT_LEVEL))
 
         # Newer built-in microwaves / speed ovens (e.g. PWB7030) report as
         # ErdApplianceType.MICROWAVE but publish the Advantium ERD set instead
