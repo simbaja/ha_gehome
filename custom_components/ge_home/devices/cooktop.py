@@ -18,6 +18,7 @@ from ..entities import (
     GeCooktopStatusBinarySensor,
     GeErdBinarySensor,
     GeErdButton,
+    GeErdClearTimerButton,
     GeErdPropertyBinarySensor,
     GeErdPropertySensor,
     GeErdSensor,
@@ -149,6 +150,13 @@ class CooktopApi(ApplianceApi):
                     ErdCode.UPPER_OVEN_KITCHEN_TIMER,
                     erd_override="cooktop_kitchen_timer",
                     max_value=599
+                )
+            )
+            cooktop_entities.append(
+                GeErdClearTimerButton(
+                    self,
+                    ErdCode.UPPER_OVEN_KITCHEN_TIMER,
+                    erd_override="cooktop_kitchen_timer",
                 )
             )
 

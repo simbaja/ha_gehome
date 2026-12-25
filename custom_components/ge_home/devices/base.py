@@ -70,7 +70,7 @@ class ApplianceApi:
         self.coordinator: GeCoordinatorProtocol = coordinator
         self.initial_update = False
         self._pinned_identifier: str | None = None
-        self._entities: dict[str, Entity] = {}
+        self._entities: dict[tuple[str, str], Entity] = {}
 
     @property
     def hass(self) -> HomeAssistant:
@@ -324,17 +324,64 @@ class ApplianceApi:
 
         return entities
 
+    @staticmethod
+    def _entity_key(entity: Entity) -> tuple[str, str] | None:
+        """Return a (platform, unique_id) key matching HA's entity registry scope.
+
+        Keying solely by unique_id drops cross-platform entities that share an
+        ERD (e.g., GeErdTimerSensor + GeErdTimerNumber, or GeOvenLightLevelSelect
+        + GeOvenLight). Scoping by HA platform base preserves deduplication
+        within a platform while allowing different platforms to coexist.
+        """
+        if entity.unique_id is None:
+            return None
+        from homeassistant.components.binary_sensor import BinarySensorEntity
+        from homeassistant.components.button import ButtonEntity
+        from homeassistant.components.climate import ClimateEntity
+        from homeassistant.components.event import EventEntity
+        from homeassistant.components.fan import FanEntity
+        from homeassistant.components.humidifier import HumidifierEntity
+        from homeassistant.components.light import LightEntity
+        from homeassistant.components.number import NumberEntity
+        from homeassistant.components.select import SelectEntity
+        from homeassistant.components.sensor import SensorEntity
+        from homeassistant.components.switch import SwitchEntity
+        from homeassistant.components.valve import ValveEntity
+        from homeassistant.components.water_heater import WaterHeaterEntity
+
+        for platform, base_cls in (
+            ("binary_sensor", BinarySensorEntity),
+            ("sensor", SensorEntity),
+            ("switch", SwitchEntity),
+            ("select", SelectEntity),
+            ("number", NumberEntity),
+            ("button", ButtonEntity),
+            ("light", LightEntity),
+            ("fan", FanEntity),
+            ("climate", ClimateEntity),
+            ("water_heater", WaterHeaterEntity),
+            ("humidifier", HumidifierEntity),
+            ("event", EventEntity),
+            ("valve", ValveEntity),
+        ):
+            if isinstance(entity, base_cls):
+                return (platform, entity.unique_id)
+        return (type(entity).__name__, entity.unique_id)
+
     def build_entities_list(self) -> None:
         """Build the entities list, adding anything new."""
-        from ..entities import GeErdButton, GeErdEntity
+        from ..entities import GeErdButton, GeErdClearTimerButton, GeErdEntity
         entities = [
             e for e in self.get_all_entities()
-            if not isinstance(e, GeErdEntity) or isinstance(e, GeErdButton) or e.erd_code in self.appliance.known_properties
+            if not isinstance(e, GeErdEntity)
+            or (isinstance(e, GeErdButton) and not isinstance(e, GeErdClearTimerButton))
+            or e.erd_code in self.appliance.known_properties
         ]
 
         for entity in entities:
-            if entity.unique_id is not None and entity.unique_id not in self._entities:
-                self._entities[entity.unique_id] = entity
+            key = self._entity_key(entity)
+            if key is not None and key not in self._entities:
+                self._entities[key] = entity
 
     def try_get_erd_value(self, code: ErdCodeType) -> Any:
         try:

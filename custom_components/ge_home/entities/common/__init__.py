@@ -20,6 +20,9 @@ from .ge_cooktop_status_binary_sensor import (
 from .ge_entity import GeEntity as GeEntity
 from .ge_erd_binary_sensor import GeErdBinarySensor as GeErdBinarySensor
 from .ge_erd_button import GeErdButton as GeErdButton
+from .ge_erd_clear_timer_button import (
+    GeErdClearTimerButton as GeErdClearTimerButton,
+)
 from .ge_erd_entity import GeErdEntity as GeErdEntity
 from .ge_erd_fan import GeErdFan as GeErdFan
 from .ge_erd_light import GeErdLight as GeErdLight

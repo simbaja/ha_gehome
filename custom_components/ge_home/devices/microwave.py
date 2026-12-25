@@ -13,6 +13,7 @@ from homeassistant.helpers.entity import Entity
 
 from ..entities import (
     GeErdBinarySensor,
+    GeErdClearTimerButton,
     GeErdPropertyBinarySensor,
     GeErdPropertySensor,
     GeErdSensor,
@@ -56,8 +57,11 @@ class MicrowaveApi(ApplianceApi):
             GeErdPropertySensor(self, ErdCode.MICROWAVE_STATE, "power_level", icon_override="mdi:gauge", entity_category=EntityCategory.DIAGNOSTIC),
             GeErdPropertySensor(self, ErdCode.MICROWAVE_STATE, "temperature", icon_override="mdi:thermometer", entity_category=EntityCategory.DIAGNOSTIC),
             GeErdTimerSensor(self, ErdCode.MICROWAVE_COOK_TIMER, suggested_uom="min"),
+            GeErdTimerNumber(self, ErdCode.MICROWAVE_COOK_TIMER, max_value=255),
+            GeErdClearTimerButton(self, ErdCode.MICROWAVE_COOK_TIMER),
             GeErdTimerSensor(self, ErdCode.MICROWAVE_KITCHEN_TIMER, suggested_uom="h"),
             GeErdTimerNumber(self, ErdCode.MICROWAVE_KITCHEN_TIMER, max_value=255),
+            GeErdClearTimerButton(self, ErdCode.MICROWAVE_KITCHEN_TIMER),
         ]
 
         if fan_availability and fan_availability.is_available:

@@ -13,7 +13,9 @@ from homeassistant.helpers.entity import Entity
 
 from ..entities import (
     ErdOnOffBoolConverter,
+    GeErdClearTimerButton,
     GeErdSwitch,
+    GeErdTimerNumber,
     GeErdTimerSensor,
     GeHoodFan,
     GeHoodFanSpeedSelect,
@@ -75,6 +77,8 @@ class HoodApi(ApplianceApi):
         #timer
         if timer_availability is not None:
             hood_entities.append(GeErdTimerSensor(self, ErdCode.HOOD_TIMER, suggested_uom="h"))
+            hood_entities.append(GeErdTimerNumber(self, ErdCode.HOOD_TIMER, max_value=255))
+            hood_entities.append(GeErdClearTimerButton(self, ErdCode.HOOD_TIMER))
 
         entities = base_entities + hood_entities
         return entities

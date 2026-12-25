@@ -20,6 +20,7 @@ from ..entities import (
     ClockFormatOptionsConverter,
     EndToneOptionsConverter,
     GeErdBinarySensor,
+    GeErdClearTimerButton,
     GeErdPropertySensor,
     GeErdSelect,
     GeErdSensor,
@@ -130,6 +131,7 @@ class OvenApi(ApplianceApi):
                         self, ErdCode.LOWER_OVEN_KITCHEN_TIMER, suggested_uom="h"
                     ),
                     GeErdTimerNumber(self, ErdCode.LOWER_OVEN_KITCHEN_TIMER),
+                    GeErdClearTimerButton(self, ErdCode.LOWER_OVEN_KITCHEN_TIMER),
                     GeOvenErdTemperatureOffsetSensor(
                         self,
                         ErdCode.LOWER_OVEN_USER_TEMP_OFFSET,
@@ -231,6 +233,14 @@ class OvenApi(ApplianceApi):
                         self._single_name(
                             ErdCode.UPPER_OVEN_KITCHEN_TIMER,
                             not has_lower_oven
+                        ),
+                    ),
+                    GeErdClearTimerButton(
+                        self,
+                        ErdCode.UPPER_OVEN_KITCHEN_TIMER,
+                        self._single_name(
+                            ErdCode.UPPER_OVEN_KITCHEN_TIMER,
+                            not has_lower_oven,
                         ),
                     ),
                     GeOvenErdTemperatureOffsetSensor(
