@@ -6,11 +6,13 @@ from contextlib import suppress
 import logging
 import random
 import time
-from typing import Any
+from typing import Any, cast
 
 from gehomesdk import (
     EVENT_APPLIANCE_INITIAL_UPDATE,
+    EVENT_APPLIANCE_NOTIFICATION_RECEIVED,
     EVENT_APPLIANCE_UPDATE_RECEIVED,
+    EVENT_COMMAND_RESPONSE,
     EVENT_CONNECTED,
     EVENT_DISCONNECTED,
     EVENT_GOT_APPLIANCE_LIST,
@@ -27,6 +29,7 @@ from gehomesdk import (
     GeWebsocketClient,
     UrlRedactingFilter,
     redact_identifier,
+    redact_payload,
 )
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
@@ -59,7 +62,8 @@ PLATFORMS = [
     "light", 
     "button", 
     "number",
-    "humidifier"
+    "humidifier",
+    "event",
 ]
 _LOGGER = logging.getLogger(__name__)
 _URL_REDACTING_FILTER = UrlRedactingFilter()
@@ -280,6 +284,8 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         )
         client.add_event_handler(EVENT_APPLIANCE_INITIAL_UPDATE, self._on_device_initial_update)
         client.add_event_handler(EVENT_APPLIANCE_UPDATE_RECEIVED, self._on_device_update)
+        client.add_event_handler(EVENT_APPLIANCE_NOTIFICATION_RECEIVED, self._on_appliance_notification)
+        client.add_event_handler(EVENT_COMMAND_RESPONSE, self._on_command_response)
         client.add_event_handler(EVENT_GOT_APPLIANCE_LIST, self._on_appliance_list)
         client.add_event_handler(EVENT_DISCONNECTED, self._on_disconnect)
         client.add_event_handler(EVENT_CONNECTED, self._on_connect)
@@ -611,6 +617,183 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
         await self._stop_reconnect_worker()
         self._clear_repair_issues()
         self._update_availability_logging()
+
+    def _get_device_id(self, mac_addr: str) -> str | None:
+        """Look up the Home Assistant device registry ID for an appliance MAC."""
+        try:
+            device = dr.async_get(self.hass).async_get_device(
+                identifiers={(DOMAIN, mac_addr)}
+            )
+            return device.id if device is not None else None
+        except Exception:
+            return None
+
+    def _dispatch_appliance_event(
+        self,
+        mac_addr: str | None,
+        event_type: str,
+        attributes: dict[str, Any] | None = None,
+        *,
+        event_time: str | None = None,
+        active: bool = True,
+    ) -> None:
+        """Forward a normalized event to the appliance's GeApplianceEvent entity."""
+        if not mac_addr:
+            return
+        api = self.appliance_apis.get(mac_addr)
+        if api is None:
+            return
+        from .entities import GeApplianceEvent
+
+        for entity in api.entities:
+            if isinstance(entity, GeApplianceEvent):
+                entity.handle_appliance_event(
+                    event_type,
+                    attributes,
+                    event_time=event_time,
+                    active=active,
+                )
+
+    async def _on_appliance_notification(
+        self, data: tuple[GeAppliance | None, Any] | list[Any]
+    ) -> None:
+        """Handle incoming SmartHQ appliance push alerts and notification history."""
+        if len(data) < 2:
+            return
+        appliance: GeAppliance | None = data[0]
+        raw_payload: Any = data[1]
+        if not isinstance(raw_payload, dict):
+            return
+        payload = cast(dict[str, Any], raw_payload)
+
+        from .entities import normalize_alert_event_type
+
+        mac_addr = appliance.mac_addr if appliance is not None else None
+        if not mac_addr:
+            payload_item = payload.get("item")
+            raw_mac = payload.get("applianceId") or (
+                cast(dict[str, Any], payload_item).get("applianceId")
+                if isinstance(payload_item, dict)
+                else None
+            )
+            if isinstance(raw_mac, str) and raw_mac:
+                mac_addr = raw_mac.upper()
+
+        appliance_type = (
+            appliance.appliance_type.name
+            if appliance is not None and appliance.appliance_type is not None
+            else None
+        )
+        device_id = self._get_device_id(mac_addr) if mac_addr else None
+
+        # Message-history responses wrap individual notifications in an "items" list.
+        raw_items = payload.get("items")
+        entries: list[dict[str, Any]] = (
+            [cast(dict[str, Any], item) for item in cast(list[object], raw_items) if isinstance(item, dict)]
+            if isinstance(raw_items, list)
+            else [payload]
+        )
+
+        for entry in entries:
+            kind = str(entry.get("kind") or payload.get("kind") or "")
+            item = entry.get("item")
+            body = entry.get("body")
+            detail: dict[str, Any] = (
+                cast(dict[str, Any], item)
+                if isinstance(item, dict)
+                else (cast(dict[str, Any], body) if isinstance(body, dict) else entry)
+            )
+            raw_alert_type = detail.get("alertType") or detail.get("type")
+            if isinstance(raw_alert_type, str) and raw_alert_type.strip():
+                event_type = normalize_alert_event_type(raw_alert_type)
+            elif "alert" in kind.lower():
+                event_type = "alert"
+            elif "message" in kind.lower():
+                event_type = "message"
+            else:
+                event_type = "notification"
+
+            active = not ("clear" in kind.lower() or detail.get("cleared") is True)
+            raw_time = (
+                detail.get("lastAlertTime")
+                or detail.get("timestamp")
+                or detail.get("time")
+                or entry.get("timestamp")
+            )
+            event_time = raw_time if isinstance(raw_time, str) else None
+            message = detail.get("message") or detail.get("title")
+            safe_detail = redact_payload(detail)
+
+            bus_data: dict[str, Any] = {
+                "device_id": device_id,
+                "mac_addr": mac_addr,
+                "appliance_type": appliance_type,
+                "event_type": event_type,
+                "active": active,
+                "data": safe_detail,
+            }
+            if isinstance(raw_alert_type, str) and raw_alert_type:
+                bus_data["alert_type"] = raw_alert_type
+            if event_time:
+                bus_data["alert_time"] = event_time
+            if isinstance(message, str) and message:
+                bus_data["message"] = message
+
+            self.hass.bus.async_fire(EVENT_GE_HOME_NOTIFICATION, bus_data)
+
+            entity_attrs: dict[str, Any] = {}
+            if isinstance(raw_alert_type, str) and raw_alert_type:
+                entity_attrs["alert_type"] = raw_alert_type
+            if kind:
+                entity_attrs["kind"] = kind
+            if event_time:
+                entity_attrs["alert_time"] = event_time
+            if isinstance(message, str) and message:
+                entity_attrs["message"] = message
+            if isinstance(safe_detail, dict):
+                entity_attrs["data"] = safe_detail
+
+            self._dispatch_appliance_event(
+                mac_addr,
+                event_type,
+                entity_attrs or None,
+                event_time=event_time,
+                active=active,
+            )
+
+    async def _on_command_response(
+        self, data: tuple[GeAppliance | None, str, Any] | list[Any]
+    ) -> None:
+        """Handle SmartHQ command response events."""
+        if len(data) < 3:
+            return
+        appliance: GeAppliance | None = data[0]
+        cmd = str(data[1] or "")
+        body: Any = data[2]
+        mac_addr = appliance.mac_addr if appliance is not None else None
+        appliance_type = (
+            appliance.appliance_type.name
+            if appliance is not None and appliance.appliance_type is not None
+            else None
+        )
+        device_id = self._get_device_id(mac_addr) if mac_addr else None
+        safe_body = redact_payload(body)
+
+        self.hass.bus.async_fire(
+            EVENT_GE_HOME_COMMAND_RESPONSE,
+            {
+                "device_id": device_id,
+                "mac_addr": mac_addr,
+                "appliance_type": appliance_type,
+                "command": cmd,
+                "data": safe_body,
+            },
+        )
+        self._dispatch_appliance_event(
+            mac_addr,
+            "command_response",
+            {"command": cmd, "data": safe_body},
+        )
 
     #endregion  
 

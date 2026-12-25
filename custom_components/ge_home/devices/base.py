@@ -246,8 +246,14 @@ class ApplianceApi:
         """Create base entities (i.e. common between all appliances)."""
         from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 
-        from ..entities import GeErdPropertySensor, GeErdSensor, GeErdSwitch
+        from ..entities import (
+            GeApplianceEvent,
+            GeErdPropertySensor,
+            GeErdSensor,
+            GeErdSwitch,
+        )
         entities: list[Entity] = [
+            GeApplianceEvent(self),
             GeErdSensor(
                 self,
                 ErdCode.CLOCK_TIME,

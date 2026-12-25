@@ -3,6 +3,8 @@
 DOMAIN = "ge_home"
 
 EVENT_ALL_APPLIANCES_READY = 'all_appliances_ready'
+EVENT_GE_HOME_NOTIFICATION = "ge_home_notification"
+EVENT_GE_HOME_COMMAND_RESPONSE = "ge_home_command_response"
 CONNECTION_NOTIFICATION_ID = "ge_home_connection"
 CONFIG_FLOW_VERSION = 5
 
