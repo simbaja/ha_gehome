@@ -5,7 +5,7 @@ Home Assistant custom integration (`cloud_push`) for GE WiFi-enabled (SmartHQ) a
 ## Supported Appliances
 
 * **Kitchen:** Oven, Cooktop (Standard, Gas, Electric), Range Hood, Microwave, Advantium, Toaster Oven
-* **Refrigeration:** Fridge, Beverage Center
+* **Refrigeration:** Fridge, Beverage Center, Wine Chiller
 * **Dishwashing:** Dishwasher, Dual Dishwasher (F&P)
 * **Beverage & Ice:** Café Coffee Maker, Espresso Maker, Opal Ice Maker, Under-Counter Ice Maker
 * **Laundry:** Washer, Dryer, Combination Washer/Dryer

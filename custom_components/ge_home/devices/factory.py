@@ -41,6 +41,9 @@ KNOWN_APPLIANCE_TYPES: dict[ErdApplianceType, type[ApplianceApi]] = {
     ErdApplianceType.ELECTRIC_COOKTOP: CooktopApi,
     ErdApplianceType.FRIDGE: FridgeApi,
     ErdApplianceType.BEVERAGE_CENTER: FridgeApi,
+    # Wine chillers publish the same fridge ERD set (temperature setting/limits,
+    # door status, interior light, display/lockout); verified on Cafe CCP06DP4PBW2 (#585).
+    ErdApplianceType.WINE_CHILLER: FridgeApi,
     ErdApplianceType.DISH_WASHER: DishwasherApi,
     ErdApplianceType.DUAL_DISH_WASHER: DualDishwasherApi,
     ErdApplianceType.WASHER: WasherApi,

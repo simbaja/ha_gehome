@@ -9,6 +9,7 @@ from homeassistant.components.sensor import SensorDeviceClass
 from custom_components.ge_home.devices import (
     DishwasherApi,
     DualDishwasherApi,
+    FridgeApi,
     get_appliance_api_type,
 )
 from custom_components.ge_home.entities import GeDishDrawerRunStateSensor
@@ -109,6 +110,18 @@ class TestDualDishwasherSingleDrawerQuirk(unittest.TestCase):
         self.assertEqual(
             ["Idle", "Running", "Paused", "Cycle Ending"],
             run_state_sensors[0].options,
+        )
+
+
+class TestWineChillerMapping(unittest.TestCase):
+    """Wine chillers publish the fridge ERD set and route to FridgeApi (#585)."""
+
+    def test_wine_chiller_routes_to_fridge_api(self) -> None:
+        self.assertIs(
+            FridgeApi,
+            get_appliance_api_type(
+                ErdApplianceType.WINE_CHILLER, model_number="CCP06DP4PBW2"
+            ),
         )
 
 
