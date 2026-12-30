@@ -10,6 +10,7 @@ from custom_components.ge_home.devices import (
     DishwasherApi,
     DualDishwasherApi,
     FridgeApi,
+    WineChillerApi,
     get_appliance_api_type,
 )
 from custom_components.ge_home.entities import GeDishDrawerRunStateSensor
@@ -114,11 +115,26 @@ class TestDualDishwasherSingleDrawerQuirk(unittest.TestCase):
 
 
 class TestWineChillerMapping(unittest.TestCase):
-    """Wine chillers publish the fridge ERD set and route to FridgeApi (#585)."""
+    """Keep generic refrigerator support outside the confirmed layout."""
+
+    def test_confirmed_model(self) -> None:
+        """Normalize only casing and surrounding whitespace."""
+        for model in ("CCR06DM2PBS5", "ccr06dm2pbs5", "  CCR06DM2PBS5  "):
+            with self.subTest(model=model):
+                self.assertIs(
+                    get_appliance_api_type(ErdApplianceType.WINE_CHILLER, model),
+                    WineChillerApi,
+                )
+
+    def test_other_appliance_types(self) -> None:
+        """Require the wine chiller type even for an exact model match."""
+        for kind in (ErdApplianceType.FRIDGE, ErdApplianceType.BEVERAGE_CENTER):
+            with self.subTest(kind=kind):
+                self.assertIs(get_appliance_api_type(kind, "CCR06DM2PBS5"), FridgeApi)
 
     def test_unknown_and_missing_models_use_generic_api(self) -> None:
         """Keep generic routing when the model cannot identify a known layout."""
-        for model in ("TEST-UNKNOWN", None):
+        for model in ("TEST-UNKNOWN", None, "", "  ", "CCR06DM2PBS", "CCR06DM2PBS50"):
             with self.subTest(model=model):
                 self.assertIs(
                     get_appliance_api_type(ErdApplianceType.WINE_CHILLER, model_number=model),

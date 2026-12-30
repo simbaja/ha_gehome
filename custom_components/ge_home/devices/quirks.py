@@ -7,6 +7,7 @@ from gehomesdk.erd import ErdApplianceType, ErdCode, ErdCodeType
 
 from .base import ApplianceApi
 from .dishwasher import DishwasherApi
+from .wine_chiller import WineChillerApi
 
 _UPPER_DRAWER_ERDS = frozenset(
     {
@@ -43,8 +44,22 @@ def _is_single_dishdrawer(
     return has_lower and not has_upper
 
 
+def _is_dual_zone_wine_chiller(
+    appliance_type: ErdApplianceType,
+    model_number: str | None,
+    _known_properties: Collection[ErdCodeType],
+) -> bool:
+    """Limit the single-door layout to verified hardware sharing refrigerator ERDs."""
+    return (
+        appliance_type == ErdApplianceType.WINE_CHILLER
+        and isinstance(model_number, str)
+        and model_number.strip().upper() == "CCR06DM2PBS5"
+    )
+
+
 APPLIANCE_QUIRKS: tuple[ApplianceQuirk, ...] = (
     ApplianceQuirk(_is_single_dishdrawer, DishwasherApi),
+    ApplianceQuirk(_is_dual_zone_wine_chiller, WineChillerApi),
 )
 
 
