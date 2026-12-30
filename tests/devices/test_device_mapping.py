@@ -116,6 +116,15 @@ class TestDualDishwasherSingleDrawerQuirk(unittest.TestCase):
 class TestWineChillerMapping(unittest.TestCase):
     """Wine chillers publish the fridge ERD set and route to FridgeApi (#585)."""
 
+    def test_unknown_and_missing_models_use_generic_api(self) -> None:
+        """Keep generic routing when the model cannot identify a known layout."""
+        for model in ("TEST-UNKNOWN", None):
+            with self.subTest(model=model):
+                self.assertIs(
+                    get_appliance_api_type(ErdApplianceType.WINE_CHILLER, model_number=model),
+                    FridgeApi,
+                )
+
     def test_wine_chiller_routes_to_fridge_api(self) -> None:
         self.assertIs(
             FridgeApi,
