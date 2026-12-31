@@ -355,7 +355,7 @@ class TestFridgeNames(unittest.TestCase):
             "turbo_freeze_status": "Turbo Freeze",
             "ice_maker_control": None,
             "ice_maker_bucket_status": "Ice Bucket",
-            "fridge_ice_boost": "Ice Boost",
+            "fridge_ice_boost": "Quick Ice",
             "dispenser": None,
             "water_filter_status": "Filter",
             "water_filter_status_percent_remaining": "Filter Remaining",
@@ -403,7 +403,7 @@ class TestFridgeNames(unittest.TestCase):
                     bucket: "All Buckets",
                     f"{bucket}_state_full_fridge": "Refrigerator Bucket",
                     f"{bucket}_state_full_freezer": "Freezer Bucket",
-                    "fridge_ice_boost": "Ice Boost",
+                    "fridge_ice_boost": "Quick Ice",
                 },
             ),
         ):

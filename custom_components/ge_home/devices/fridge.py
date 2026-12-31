@@ -114,7 +114,8 @@ _NATIVE_NAMES: dict[str, str | None] = {
     "Ice Maker Control Freezer": "Freezer",
     "Ice Maker Bucket Status State Full Fridge": "Refrigerator Bucket",
     "Ice Maker Bucket Status State Full Freezer": "Freezer Bucket",
-    "Fridge Ice Boost": "Ice Boost",
+    # The name GE uses
+    "Fridge Ice Boost": "Quick Ice",
     "Dispenser": None,
     "Water Filter Status": "Filter",
     "Water Filter Status Percent Remaining": "Filter Remaining",
