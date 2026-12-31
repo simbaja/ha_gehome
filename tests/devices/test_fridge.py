@@ -18,6 +18,7 @@ from gehomesdk import (
     ErdFilterStatus,
     ErdHotWaterStatus,
     ErdOnOff,
+    IceMakerControlStatus,
 )
 from gehomesdk.erd import ErdEncoder
 from homeassistant.const import UnitOfTemperature
@@ -73,12 +74,14 @@ def _make_api(
     *,
     appliance_type: ErdApplianceType = ErdApplianceType.FRIDGE,
     model_info: MagicMock | None = None,
+    overrides: dict[ErdCodeType, Any] | None = None,
     hass: HomeAssistant | None = None,
 ) -> FridgeApi:
     encoder = ErdEncoder()
     values = _default_values()
     if model_info is not None:
         values[ErdCode.FRIDGE_MODEL_INFO] = model_info
+    values.update(overrides or {})
 
     def _translate(code: ErdCodeType) -> ErdCodeType:
         return code
@@ -115,6 +118,18 @@ def _entities_by_device(api: FridgeApi) -> dict[str, set[str]]:
         suffix = entity.unique_id.removeprefix(f"{DOMAIN}_").removeprefix(f"{SERIAL}_")
         result.setdefault(identifier, set()).add(suffix)
     return result
+
+
+def _entity(api: FridgeApi, suffix: str) -> Any:
+    """Return the entity with a unique_id suffix, or None."""
+    return next(
+        (
+            entity
+            for entity in api.entities
+            if entity.unique_id == f"{DOMAIN}_{SERIAL}_{suffix}"
+        ),
+        None,
+    )
 
 
 FRIDGE_ENTITIES = {
@@ -221,6 +236,97 @@ class TestFridgeChildDevices(unittest.TestCase):
                 )
                 api.device_id = PARENT_ID
                 self.assertNotIn(f"{MAC}_freezer", _entities_by_device(api))
+
+
+class TestIceMakerSwitches(unittest.IsolatedAsyncioTestCase):
+    """Each ice maker has a switch, and two have one for both of them."""
+
+    def _api(self, fridge: ErdOnOff, freezer: ErdOnOff) -> FridgeApi:
+        status = IceMakerControlStatus(status_fridge=fridge, status_freezer=freezer)
+        api = _make_api(overrides={ErdCode.ICE_MAKER_CONTROL: status})
+        api.device_id = PARENT_ID
+        return api
+
+    def _states(self, api: FridgeApi) -> dict[str, bool]:
+        """Map the unique_id suffix of each ice maker switch to its state."""
+        return {
+            suffix: entity.is_on
+            for suffix in (
+                "ice_maker_control",
+                "ice_maker_control_freezer",
+                "ice_maker_control_all",
+            )
+            if (entity := _entity(api, suffix)) is not None
+        }
+
+    def test_single_ice_maker_keeps_its_unique_id(self) -> None:
+        for fridge, freezer in (
+            (ErdOnOff.ON, ErdOnOff.NA),
+            (ErdOnOff.NA, ErdOnOff.ON),
+        ):
+            with self.subTest(fridge=fridge, freezer=freezer):
+                self.assertEqual(
+                    {"ice_maker_control": True},
+                    self._states(self._api(fridge, freezer)),
+                )
+
+    def test_two_ice_makers(self) -> None:
+        on, off = ErdOnOff.ON, ErdOnOff.OFF
+        for fridge, freezer, expected in (
+            (on, on, (True, True, True)),
+            (on, off, (True, False, True)),
+            (off, on, (False, True, True)),
+            (off, off, (False, False, False)),
+        ):
+            with self.subTest(fridge=fridge, freezer=freezer):
+                states = self._states(self._api(fridge, freezer))
+                self.assertEqual(expected, tuple(states.values()))
+
+    def test_switches_share_the_ice_maker_device(self) -> None:
+        devices = _entities_by_device(self._api(ErdOnOff.ON, ErdOnOff.ON))
+        self.assertLessEqual(
+            {
+                "ice_maker_control",
+                "ice_maker_control_freezer",
+                "ice_maker_control_all",
+            },
+            devices[f"{MAC}_ice_maker"],
+        )
+
+    def test_device_name(self) -> None:
+        on, na = ErdOnOff.ON, ErdOnOff.NA
+        for fridge, freezer, name in (
+            (on, na, "Ice Maker"),
+            (na, on, "Ice Maker"),
+            (on, on, "Ice Makers"),
+        ):
+            with self.subTest(fridge=fridge, freezer=freezer):
+                entity = _entity(self._api(fridge, freezer), "ice_maker_control")
+                self.assertEqual(name, entity.device_info.name)
+
+    async def test_commands(self) -> None:
+        on, off = ErdOnOff.ON, ErdOnOff.OFF
+        for suffix, turn_on, fridge, freezer in (
+            ("ice_maker_control", True, on, off),
+            ("ice_maker_control_freezer", True, off, on),
+            ("ice_maker_control_all", True, on, on),
+            ("ice_maker_control", False, off, on),
+            ("ice_maker_control_freezer", False, on, off),
+            ("ice_maker_control_all", False, off, off),
+        ):
+            with self.subTest(suffix=suffix, turn_on=turn_on):
+                before = off if turn_on else on
+                api = self._api(before, before)
+                send = AsyncMock()
+                api.async_set_erd_value = send
+                entity = _entity(api, suffix)
+                await (entity.async_turn_on() if turn_on else entity.async_turn_off())
+                send.assert_awaited_once_with(
+                    ErdCode.ICE_MAKER_CONTROL,
+                    IceMakerControlStatus(
+                        status_fridge=fridge, status_freezer=freezer
+                    ),
+                )
 
 
 class TestFridgeDeviceRegistry(unittest.IsolatedAsyncioTestCase):

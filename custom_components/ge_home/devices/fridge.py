@@ -45,6 +45,7 @@ from ..entities.fridge import (
     GeDispenser,
     GeFreezer,
     GeFridge,
+    GeFridgeAllIceControlSwitch,
     GeFridgeIceControlSwitch,
     GeFridgeWaterFilterPropertySensor,
     GeFridgeWaterFilterStatusSensor,
@@ -120,6 +121,18 @@ class FridgeApi(ApplianceApi):
         model_info: FridgeModelInfo | None = self.try_get_erd_value(ErdCode.FRIDGE_MODEL_INFO)
         return model_info is None or (model_info.has_fridge and model_info.has_freezer)
 
+    @property
+    def _has_two_ice_makers(self) -> bool:
+        """Whether there is an ice maker in both compartments."""
+        control: IceMakerControlStatus | None = self.try_get_erd_value(ErdCode.ICE_MAKER_CONTROL)
+        return control is not None and ErdOnOff.NA not in (control.status_fridge, control.status_freezer)
+
+    def _get_part_name(self, part: FridgePart) -> str:
+        """Return the name of the child device of a part."""
+        if part is FridgePart.ICE_MAKER and self._has_two_ice_makers:
+            return "Ice Makers"
+        return _PART_NAMES[part]
+
     def _get_part(self, entity: Entity) -> FridgePart | None:
         """Return the part an entity belongs to, or None for the appliance itself."""
         part: FridgePart | None = None
@@ -147,7 +160,7 @@ class FridgeApi(ApplianceApi):
             return self.device_info
         return ChildDeviceInfo(
             identifiers={(DOMAIN, f"{self.mac_addr}_{part.value}")},
-            name=_PART_NAMES[part],
+            name=self._get_part_name(part),
             parent_device_id=self.device_id,
         )
 
@@ -380,7 +393,13 @@ class FridgeApi(ApplianceApi):
                 freezer_entities.append(GeErdSwitch(self, ErdCode.FRIDGE_ICE_BOOST, entity_category=EntityCategory.CONFIG))
             if(ice_maker_control and ice_maker_control.status_freezer != ErdOnOff.NA):
                 freezer_entities.append(GeErdPropertyBinarySensor(self, ErdCode.ICE_MAKER_CONTROL, "status_freezer", entity_category=EntityCategory.DIAGNOSTIC))
-                freezer_entities.append(GeFridgeIceControlSwitch(self, "freezer"))
+                # Next to a fridge ice maker, which has the unsuffixed unique ID, this one
+                # needs an ID of its own
+                if any(isinstance(entity, GeFridgeIceControlSwitch) for entity in fridge_entities):
+                    freezer_entities.append(GeFridgeIceControlSwitch(self, "freezer", id_suffix="freezer", name_override="ice_maker_control_freezer"))
+                    freezer_entities.append(GeFridgeAllIceControlSwitch(self))
+                else:
+                    freezer_entities.append(GeFridgeIceControlSwitch(self, "freezer"))
             if(ice_bucket_status and ice_bucket_status.is_present_freezer):
                 freezer_entities.append(GeErdPropertyBinarySensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, "state_full_freezer", entity_category=EntityCategory.DIAGNOSTIC))
                 freezer_entities.append(GeErdPropertySensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, "state_full_freezer", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False))
