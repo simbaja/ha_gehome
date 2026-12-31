@@ -94,6 +94,9 @@ def _make_api(
     def _translate(code: ErdCodeType) -> ErdCodeType:
         return code
 
+    def _boolify(value: Any) -> bool | None:
+        return value if isinstance(value, bool) else value.boolify()
+
     appliance = MagicMock()
     appliance.mac_addr = MAC
     appliance.appliance_type = appliance_type
@@ -101,6 +104,7 @@ def _make_api(
     appliance.translate_erd_code.side_effect = _translate
     appliance.get_erd_code_class.side_effect = encoder.get_code_class
     appliance.get_erd_code_data_type.side_effect = encoder.get_data_type
+    appliance.boolify_erd_value.side_effect = _boolify
     appliance.get_erd_value.side_effect = values.__getitem__
 
     coordinator = MagicMock()
@@ -768,6 +772,82 @@ class TestIceBucketBinarySensors(unittest.TestCase):
         self.assertEqual(
             f"{SERIAL} Ice Maker Bucket Status State Full Fridge", sensor.name
         )
+
+
+class TestFridgeIcons(unittest.TestCase):
+    """Icons show the state of the entity."""
+
+    def _icon(self, suffix: str, code: ErdCodeType, value: Any) -> str | None:
+        return _entity(_make_api(overrides={code: value}), suffix).icon
+
+    def test_doors(self) -> None:
+        for state, icon in (
+            (ErdDoorStatus.OPEN, "mdi:door-open"),
+            (ErdDoorStatus.CLOSED, "mdi:door-closed"),
+        ):
+            doors = _doors(
+                fridge_left=state, fridge_right=state, freezer=state, drawer=state
+            )
+            api = _make_api(overrides=doors)
+            for door in ("fridge", "fridge_left", "fridge_right", "freezer", "drawer"):
+                with self.subTest(door=door, state=state):
+                    self.assertEqual(icon, _entity(api, f"door_status_{door}").icon)
+
+    def test_switches(self) -> None:
+        for suffix, code in (
+            ("turbo_cool_status", ErdCode.TURBO_COOL_STATUS),
+            ("turbo_freeze_status", ErdCode.TURBO_FREEZE_STATUS),
+            ("fridge_ice_boost", ErdCode.FRIDGE_ICE_BOOST),
+        ):
+            with self.subTest(suffix=suffix):
+                self.assertEqual("mdi:snowflake", self._icon(suffix, code, True))
+                self.assertEqual("mdi:snowflake-off", self._icon(suffix, code, False))
+
+    def test_ice_maker(self) -> None:
+        for state, icon in (
+            (ErdOnOff.ON, "mdi:cube"),
+            (ErdOnOff.OFF, "mdi:cube-off-outline"),
+        ):
+            with self.subTest(state=state):
+                status = IceMakerControlStatus(
+                    status_fridge=state, status_freezer=ErdOnOff.NA
+                )
+                self.assertEqual(
+                    icon,
+                    self._icon("ice_maker_control", ErdCode.ICE_MAKER_CONTROL, status),
+                )
+
+    def test_ice_buckets(self) -> None:
+        for state, icon in (
+            (ErdFullNotFull.FULL, "mdi:bucket"),
+            (ErdFullNotFull.NOT_FULL, "mdi:bucket-outline"),
+        ):
+            status = MagicMock(
+                is_present_fridge=True,
+                is_present_freezer=True,
+                state_full_fridge=state,
+                state_full_freezer=state,
+            )
+            api = _make_api(overrides={ErdCode.ICE_MAKER_BUCKET_STATUS: status})
+            for bucket, sensor in _ice_buckets(api).items():
+                with self.subTest(bucket=bucket, state=state):
+                    self.assertEqual(icon, sensor.icon)
+
+    def test_water_filter(self) -> None:
+        for state, icon in (
+            (ErdFilterStatus.GOOD, "mdi:water-check"),
+            (ErdFilterStatus.REPLACE, "mdi:water-alert"),
+            (ErdFilterStatus.EXPIRED, "mdi:water-alert"),
+        ):
+            with self.subTest(state=state):
+                self.assertEqual(
+                    icon,
+                    self._icon(
+                        "water_filter_status",
+                        ErdCode.WATER_FILTER_STATUS,
+                        MagicMock(status=state),
+                    ),
+                )
 
 
 class TestFridgeDeviceRegistry(unittest.IsolatedAsyncioTestCase):

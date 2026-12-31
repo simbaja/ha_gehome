@@ -296,14 +296,10 @@ class FridgeApi(ApplianceApi):
         if fresh_food_doors > 1 and has_door("freezer"):
             common_entities.append(GeFridgeDoorsBinarySensor(self))
 
-        # Per-door binary sensors for legacy DOOR_STATUS
+        # Per-door binary sensors for legacy DOOR_STATUS. They have the open and closed
+        # door icons of their device class, as no refrigerator icon shows an open door.
         if door_status is not None:
-            for door_property, icon_on, icon_off in (
-                ("fridge_left", "mdi:fridge-industrial-outline", "mdi:fridge-industrial"),
-                ("fridge_right", "mdi:fridge-industrial-outline", "mdi:fridge-industrial"),
-                ("freezer", "mdi:snowflake-alert", "mdi:snowflake"),
-                ("drawer", "mdi:cupboard-outline", "mdi:cupboard"),
-            ):
+            for door_property in ("fridge_left", "fridge_right", "freezer", "drawer"):
                 if not has_door(door_property):
                     continue
                 common_entities.append(
@@ -311,8 +307,6 @@ class FridgeApi(ApplianceApi):
                         self,
                         ErdCode.DOOR_STATUS,
                         door_property,
-                        icon_on_override=icon_on,
-                        icon_off_override=icon_off,
                         device_class_override=BinarySensorDeviceClass.DOOR,
                     )
                 )
@@ -480,9 +474,9 @@ class FridgeApi(ApplianceApi):
                 GeFreezer(self),
             ])
             if turbo_freeze is not None:
-                freezer_entities.append(GeErdSwitch(self, ErdCode.TURBO_FREEZE_STATUS, entity_category=EntityCategory.CONFIG))
+                freezer_entities.append(GeErdSwitch(self, ErdCode.TURBO_FREEZE_STATUS, icon_on_override="mdi:snowflake", icon_off_override="mdi:snowflake-off", entity_category=EntityCategory.CONFIG))
             if ice_boost is not None:
-                freezer_entities.append(GeErdSwitch(self, ErdCode.FRIDGE_ICE_BOOST, entity_category=EntityCategory.CONFIG))
+                freezer_entities.append(GeErdSwitch(self, ErdCode.FRIDGE_ICE_BOOST, icon_on_override="mdi:snowflake", icon_off_override="mdi:snowflake-off", entity_category=EntityCategory.CONFIG))
             if(ice_maker_control and ice_maker_control.status_freezer != ErdOnOff.NA):
                 # Next to a fridge ice maker, which has the unsuffixed unique ID, this one
                 # needs an ID of its own

@@ -12,6 +12,7 @@
 - Change: Refrigerator entities that repeat another entity are now disabled by default (setpoint limits, temperature settings, door status text, and hot water temperatures), as are hot water in use and time until ready. This only applies to newly added entities; existing ones stay enabled
 - Change: Refrigerators no longer add sensors for the ice maker control status and ice bucket status text, which repeat the ice maker switch and the ice bucket binary sensors. Existing ones are kept if they are enabled, and removed if they are disabled
 - Change: Refrigerator door, ice bucket, filter, AutoFill pitcher, and hot water sensors are now regular sensors instead of diagnostic ones, and the ice maker switch is a regular control instead of a configuration one. Problems, alerts, and temperature limits stay diagnostic
+- Change: Icons of refrigerator doors, ice makers, ice buckets, water filter, Turbo Freeze, and Quick Ice now show their state
 
 ## 2026.12.1
 
