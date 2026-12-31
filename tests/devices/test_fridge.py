@@ -368,6 +368,59 @@ class TestFridgeNames(unittest.TestCase):
         names = self._names(_make_api(legacy_naming=False))
         self.assertEqual(expected, {key: names[key] for key in expected})
 
+    def test_native_names_of_ice_makers(self) -> None:
+        on, na = ErdOnOff.ON, ErdOnOff.NA
+        control = "ice_maker_control"
+        bucket = "ice_maker_bucket_status"
+        for fridge, freezer, expected in (
+            (
+                on,
+                na,
+                {
+                    control: None,
+                    bucket: "Ice Bucket",
+                    f"{bucket}_state_full_fridge": "Refrigerator Bucket",
+                },
+            ),
+            (
+                na,
+                on,
+                {
+                    control: None,
+                    bucket: "All Buckets",
+                    f"{bucket}_state_full_freezer": "Ice Bucket",
+                },
+            ),
+            (
+                on,
+                on,
+                {
+                    f"{control}_all": None,
+                    control: "Refrigerator",
+                    f"{control}_freezer": "Freezer",
+                    bucket: "All Buckets",
+                    f"{bucket}_state_full_fridge": "Refrigerator Bucket",
+                    f"{bucket}_state_full_freezer": "Freezer Bucket",
+                    "fridge_ice_boost": "Ice Boost",
+                },
+            ),
+        ):
+            with self.subTest(fridge=fridge, freezer=freezer):
+                api = _make_api(
+                    legacy_naming=False,
+                    overrides={
+                        ErdCode.ICE_MAKER_CONTROL: IceMakerControlStatus(
+                            status_fridge=fridge, status_freezer=freezer
+                        ),
+                        ErdCode.ICE_MAKER_BUCKET_STATUS: MagicMock(
+                            is_present_fridge=fridge is on,
+                            is_present_freezer=freezer is on,
+                        ),
+                    },
+                )
+                names = self._names(api)
+                self.assertEqual(expected, {key: names[key] for key in expected})
+
     def test_native_names_are_unique_on_each_device(self) -> None:
         for appliance_type in (
             ErdApplianceType.FRIDGE,

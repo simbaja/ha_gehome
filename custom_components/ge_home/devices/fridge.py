@@ -110,8 +110,10 @@ _NATIVE_NAMES: dict[str, str | None] = {
     "Door Status Any Open": "All Doors",
     "Turbo Cool Status": "Turbo Cool",
     "Turbo Freeze Status": "Turbo Freeze",
-    "Ice Maker Control": None,
-    "Ice Maker Bucket Status": "Ice Bucket",
+    "Ice Makers": None,
+    "Ice Maker Control Freezer": "Freezer",
+    "Ice Maker Bucket Status State Full Fridge": "Refrigerator Bucket",
+    "Ice Maker Bucket Status State Full Freezer": "Freezer Bucket",
     "Fridge Ice Boost": "Ice Boost",
     "Dispenser": None,
     "Water Filter Status": "Filter",
@@ -158,6 +160,16 @@ class FridgeApi(ApplianceApi):
         control: IceMakerControlStatus | None = self.try_get_erd_value(ErdCode.ICE_MAKER_CONTROL)
         return control is not None and ErdOnOff.NA not in (control.status_fridge, control.status_freezer)
 
+    @property
+    def _has_fridge_bucket(self) -> bool:
+        status: FridgeIceBucketStatus | None = self.try_get_erd_value(ErdCode.ICE_MAKER_BUCKET_STATUS)
+        return status is not None and status.is_present_fridge
+
+    @property
+    def _has_freezer_bucket(self) -> bool:
+        status: FridgeIceBucketStatus | None = self.try_get_erd_value(ErdCode.ICE_MAKER_BUCKET_STATUS)
+        return status is not None and status.is_present_freezer
+
     def _get_part_name(self, part: FridgePart) -> str:
         """Return the name of the child device of a part."""
         if part is FridgePart.ICE_MAKER and self._has_two_ice_makers:
@@ -186,6 +198,14 @@ class FridgeApi(ApplianceApi):
 
     def native_entity_name(self, name: str) -> str | None:
         """Return the short name of an entity on the device of its part."""
+        # An only ice maker is its device, and an only bucket needs no location
+        if name == "Ice Maker Control":
+            return "Refrigerator" if self._has_two_ice_makers else None
+        if name == "Ice Maker Bucket Status":
+            return "All Buckets" if self._has_freezer_bucket else "Ice Bucket"
+        if name == "Ice Maker Bucket Status State Full Freezer" and not self._has_fridge_bucket:
+            # The overall status is N/A in this case, so this is the one to use
+            return "Ice Bucket"
         if name in _COMPARTMENT_NATIVE_NAMES and self._has_separate_freezer:
             return _COMPARTMENT_NATIVE_NAMES[name]
         return _NATIVE_NAMES.get(name, name)
