@@ -906,11 +906,22 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
             return serial or mac_addr
 
         # unique_ids are "<identifier>" or "<identifier>_<suffix>", most of them
-        # with the domain as a prefix. Disabled entities count as well.
+        # with the domain as a prefix. Disabled entities count as well, and so do
+        # the entities on the appliance's child devices.
+        device_ids = [
+            device.id,
+            *(
+                child.id
+                for child in dr.async_entries_for_parent_device(
+                    dr.async_get(self.hass), device.id
+                )
+            ),
+        ]
         registered = [
             entry.unique_id.removeprefix(f"{DOMAIN}_")
+            for device_id in device_ids
             for entry in er.async_entries_for_device(
-                er.async_get(self.hass), device.id, include_disabled_entities=True
+                er.async_get(self.hass), device_id, include_disabled_entities=True
             )
             if entry.platform == DOMAIN
         ]
@@ -943,6 +954,7 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
             _LOGGER.debug(f"Adding appliance api for appliance {mac_addr} ({appliance.appliance_type})")
             api = self._get_appliance_api(appliance)
             api.pin_entity_identifier(self._resolve_entity_identifier(api))
+            api.register_device(self._config_entry.entry_id)
             api.build_entities_list()
             self.appliance_apis[mac_addr] = api
         else:
@@ -1026,7 +1038,8 @@ class GeHomeUpdateCoordinator(DataUpdateCoordinator):
                 ):
                     entity_registry.async_remove(entity_entry.entity_id)
 
-                # Remove the device itself
+                # Remove the device itself. Home Assistant removes its child
+                # devices, and their entities, along with it.
                 device_registry.async_remove_device(device_entry.id)            
 
     #endregion

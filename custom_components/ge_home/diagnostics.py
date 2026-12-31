@@ -8,7 +8,7 @@ from homeassistant.components.diagnostics import (
 )
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceEntry
+from homeassistant.helpers import device_registry as dr
 
 from .const import CONF_ENTITY_IDENTIFIERS, CONF_REFRESH_TOKEN, DOMAIN
 from .devices import ApplianceApi
@@ -75,10 +75,18 @@ async def async_get_config_entry_diagnostics(
 
 
 async def async_get_device_diagnostics(
-    hass: HomeAssistant, entry: GeHomeConfigEntry, device: DeviceEntry
+    hass: HomeAssistant, entry: GeHomeConfigEntry, device: dr.AnyDeviceEntry
 ) -> dict[str, Any]:
     """Return diagnostics for a specific appliance device."""
     coordinator = entry.runtime_data
+    if isinstance(device, dr.ChildDeviceEntry):
+        # A child device is a part of an appliance, which its parent stands for
+        parent = dr.async_get(hass).async_get(
+            device.parent_device_id, include_child_devices=False
+        )
+        if parent is None:
+            return {"device": {"name": device.name}, "appliance": None}
+        device = parent
     mac_addr = next(
         (ident for domain, ident in device.identifiers if domain == DOMAIN),
         None,

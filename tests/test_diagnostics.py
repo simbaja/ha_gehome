@@ -3,10 +3,11 @@
 import json
 from typing import cast
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from gehomesdk import ErdApplianceType, ErdCode, GeAppliance
 from homeassistant.const import CONF_PASSWORD, CONF_REGION, CONF_USERNAME
+from homeassistant.helpers import device_registry as dr
 
 from custom_components.ge_home.const import (
     CONF_ENTITY_IDENTIFIERS,
@@ -95,6 +96,19 @@ class TestDiagnostics(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("****02C6", result["mac_addr"])
         self.assertEqual("****3456", result["serial_number"])
         self.assertEqual("JB645RKSS", result["model"])
+
+    async def test_child_device_diagnostics_describe_the_appliance(self) -> None:
+        parent = MagicMock(identifiers={(DOMAIN, "010000FB02C6")})
+        child = MagicMock(spec=dr.ChildDeviceEntry)
+        child.parent_device_id = "parent_id"
+        with patch("custom_components.ge_home.diagnostics.dr.async_get") as get:
+            get.return_value.async_get.return_value = parent
+            result = await async_get_device_diagnostics(
+                MagicMock(), _make_mock_entry(), child
+            )
+
+        self.assertEqual("parent_id", get.return_value.async_get.call_args.args[0])
+        self.assertEqual("****02C6", result["mac_addr"])
 
 
 if __name__ == "__main__":

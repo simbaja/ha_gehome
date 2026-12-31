@@ -1,8 +1,9 @@
 from datetime import timedelta
-from typing import Any
+from typing import Any, cast
 
 from gehomesdk import ErdCodeType, GeAppliance
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
+from homeassistant.helpers.entity import Entity
 from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
@@ -25,8 +26,9 @@ class GeEntity:
         return self._api
 
     @cached_property
-    def device_info(self) -> DeviceInfo | None:
-        return self.api.device_info
+    def device_info(self) -> DeviceInfo | ChildDeviceInfo | None:
+        # Every GE entity is combined with a Home Assistant entity class
+        return self.api.entity_device_info(cast(Entity, self))
 
     @property
     def serial_number(self):
