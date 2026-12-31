@@ -1,7 +1,6 @@
 """Binary sensor for whether the ice bucket of a compartment is full."""
 
 from gehomesdk import ErdCode
-from homeassistant.const import EntityCategory
 
 from ...protocols import ApplianceApiProtocol
 from ..common import GeErdPropertyBinarySensor
@@ -27,7 +26,6 @@ class GeFridgeIceBucketBinarySensor(GeErdPropertyBinarySensor):
             api,
             ErdCode.ICE_MAKER_BUCKET_STATUS,
             f"state_full_{compartment}",
-            entity_category=EntityCategory.DIAGNOSTIC,
         )
         self._compartment = compartment
 

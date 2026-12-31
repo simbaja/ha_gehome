@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
 import unittest
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from gehomesdk import (
     ErdApplianceType,
@@ -21,10 +21,11 @@ from gehomesdk import (
     ErdFullNotFull,
     ErdHotWaterStatus,
     ErdOnOff,
+    FridgeDoorStatus,
     IceMakerControlStatus,
 )
 from gehomesdk.erd import ErdEncoder
-from homeassistant.const import UnitOfTemperature
+from homeassistant.const import EntityCategory, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import (
     area_registry as ar,
@@ -34,6 +35,7 @@ from homeassistant.helpers import (
 
 from custom_components.ge_home.const import DOMAIN
 from custom_components.ge_home.devices.fridge import FridgeApi
+from custom_components.ge_home.entities import GeErdBinarySensor, GeErdSensor
 from custom_components.ge_home.entities.fridge import GeFridgeIceBucketBinarySensor
 
 MAC = "02000000AABB"
@@ -81,6 +83,7 @@ def _make_api(
     overrides: dict[ErdCodeType, Any] | None = None,
     hass: HomeAssistant | None = None,
     legacy_naming: bool = True,
+    superseded_in_use: bool = False,
 ) -> FridgeApi:
     encoder = ErdEncoder()
     values = _default_values()
@@ -109,7 +112,17 @@ def _make_api(
         coordinator.hass.config.units.temperature_unit = UnitOfTemperature.FAHRENHEIT
 
     api = FridgeApi(coordinator, appliance)
-    api.build_entities_list()
+    if hass is not None:
+        api.build_entities_list()
+        return api
+
+    # Without Home Assistant, every entity is registered and enabled, or none is
+    registry = MagicMock()
+    registry.async_get.return_value.disabled_by = None
+    if not superseded_in_use:
+        registry.async_get_entity_id.return_value = None
+    with patch.object(er, "async_get", return_value=registry):
+        api.build_entities_list()
     return api
 
 
@@ -149,6 +162,7 @@ def _entity(api: FridgeApi, suffix: str) -> Any:
 FRIDGE_ENTITIES = {
     "door_status",
     "door_status_any_open",
+    "door_status_fridge",
     "door_status_fridge_left",
     "door_status_fridge_right",
     "event",
@@ -169,10 +183,8 @@ FREEZER_ENTITIES = {
 }
 ICE_MAKER_ENTITIES = {
     "fridge_ice_boost",
-    "ice_maker_bucket_status",
     "ice_maker_bucket_status_state_full_fridge",
     "ice_maker_control",
-    "ice_maker_control_status_fridge",
 }
 WATER_DISPENSER_ENTITIES = {
     "dispenser",
@@ -343,6 +355,219 @@ class TestIceMakerSwitches(unittest.IsolatedAsyncioTestCase):
                 )
 
 
+def _doors(
+    *,
+    fridge_left: ErdDoorStatus = ErdDoorStatus.NA,
+    fridge_right: ErdDoorStatus = ErdDoorStatus.NA,
+    freezer: ErdDoorStatus = ErdDoorStatus.NA,
+    drawer: ErdDoorStatus = ErdDoorStatus.NA,
+) -> dict[ErdCodeType, Any]:
+    """Return a door status; doors that are not given do not exist."""
+    return {
+        ErdCode.DOOR_STATUS: FridgeDoorStatus(
+            fridge_left=fridge_left,
+            fridge_right=fridge_right,
+            freezer=freezer,
+            drawer=drawer,
+            status="",
+        )
+    }
+
+
+class TestFridgeDoors(unittest.TestCase):
+    """The combined door sensor covers the fresh food compartment only."""
+
+    def test_open_doors(self) -> None:
+        closed = ErdDoorStatus.CLOSED
+        for door, expected in (
+            ("fridge_left", True),
+            ("fridge_right", True),
+            ("drawer", True),
+            ("freezer", False),
+            (None, False),
+        ):
+            with self.subTest(door=door):
+                doors: dict[str, ErdDoorStatus] = dict.fromkeys(
+                    ("fridge_left", "fridge_right", "freezer", "drawer"), closed
+                )
+                if door is not None:
+                    doors[door] = ErdDoorStatus.OPEN
+                api = _make_api(overrides=_doors(**doors))
+                self.assertIs(expected, _entity(api, "door_status_fridge").is_on)
+
+    def test_not_added_when_another_sensor_says_the_same(self) -> None:
+        closed = ErdDoorStatus.CLOSED
+        for name, doors in (
+            ("single door", _doors(fridge_right=closed, freezer=closed)),
+            ("no freezer door", _doors(fridge_left=closed, fridge_right=closed)),
+        ):
+            with self.subTest(name):
+                api = _make_api(overrides=doors)
+                self.assertIsNone(_entity(api, "door_status_fridge"))
+
+    def test_door_sensors_are_not_diagnostic(self) -> None:
+        api = _make_api(overrides={ErdCode.FRIDGE_FREEZER_DOOR_1_STATUS: False})
+        for suffix in (
+            "door_status_any_open",
+            "door_status_fridge",
+            "door_status_fridge_left",
+            "door_status_fridge_right",
+            "door_status_freezer",
+            "fridge_freezer_door_1_status",
+        ):
+            with self.subTest(suffix=suffix):
+                self.assertIsNone(_entity(api, suffix).entity_category)
+
+
+class TestFridgeEnabledDefaults(unittest.TestCase):
+    """Only entities that repeat another one are disabled by default."""
+
+    def _disabled(self, api: FridgeApi) -> set[str]:
+        return {
+            entity.unique_id.removeprefix(f"{DOMAIN}_{SERIAL}_")
+            for entity in api.entities
+            if entity.unique_id and not entity.entity_registry_enabled_default
+        }
+
+    def test_redundant_entities_are_disabled(self) -> None:
+        self.assertEqual(
+            {
+                "door_status",
+                "hot_water_in_use",
+                "hot_water_set_temp",
+                "hot_water_status_current_temp",
+                "hot_water_status_time_until_ready",
+                "setpoint_limits_freezer_max",
+                "setpoint_limits_freezer_min",
+                "setpoint_limits_fridge_max",
+                "setpoint_limits_fridge_min",
+                "temperature_setting_freezer",
+                "temperature_setting_fridge",
+            },
+            self._disabled(_make_api()),
+        )
+
+    def test_overall_door_entities(self) -> None:
+        closed = ErdDoorStatus.CLOSED
+        overall = {"door_status", "door_status_any_open"}
+        for name, doors, expected in (
+            ("no doors reported", _doors(), set[str]()),
+            ("single door", _doors(freezer=closed), overall),
+            ("two doors", _doors(fridge_right=closed, freezer=closed), {"door_status"}),
+        ):
+            with self.subTest(name):
+                disabled = self._disabled(_make_api(overrides=doors))
+                self.assertEqual(expected, overall & disabled)
+
+
+class TestSupersededEntities(unittest.IsolatedAsyncioTestCase):
+    """Duplicates only remain for installs that have them enabled."""
+
+    SUPERSEDED = (
+        ("binary_sensor", "ice_maker_control_status_fridge"),
+        ("sensor", "ice_maker_bucket_status"),
+        ("sensor", "ice_maker_bucket_status_state_full_fridge"),
+    )
+
+    async def asyncSetUp(self) -> None:
+        config_dir = TemporaryDirectory()
+        self.addCleanup(config_dir.cleanup)
+        self.hass = HomeAssistant(config_dir.name)
+        self.addAsyncCleanup(self.hass.async_stop, force=True)
+        self.hass.config_entries = MagicMock()
+        self.hass.config_entries.async_wait_initialized = AsyncMock()
+        dr.async_setup(self.hass)
+        for registry in (ar, dr, er):
+            await registry.async_load(self.hass, load_empty=True)
+        self.registry = er.async_get(self.hass)
+
+    def _build(self) -> set[tuple[str, str]]:
+        """Return the superseded entities that the appliance still has."""
+        text_sensors = {
+            entity.unique_id
+            for entity in _make_api(hass=self.hass).entities
+            if isinstance(entity, GeErdSensor)
+        }
+        binary_sensors = {
+            entity.unique_id
+            for entity in _make_api(hass=self.hass).entities
+            if isinstance(entity, GeErdBinarySensor)
+        }
+        return {
+            (platform, suffix)
+            for platform, suffix in self.SUPERSEDED
+            if f"{DOMAIN}_{SERIAL}_{suffix}"
+            in (text_sensors if platform == "sensor" else binary_sensors)
+        }
+
+    def _register(self, disabled_by: er.RegistryEntryDisabler | None) -> None:
+        for platform, suffix in self.SUPERSEDED:
+            self.registry.async_get_or_create(
+                platform,
+                DOMAIN,
+                f"{DOMAIN}_{SERIAL}_{suffix}",
+                disabled_by=disabled_by,
+            )
+
+    async def test_new_install_does_not_get_them(self) -> None:
+        self.assertEqual(set(), self._build())
+
+    async def test_enabled_ones_are_kept(self) -> None:
+        self._register(None)
+        self.assertEqual(set(self.SUPERSEDED), self._build())
+        self.assertEqual(3, len(self.registry.entities))
+
+    async def test_disabled_ones_are_removed(self) -> None:
+        for disabled_by in (
+            er.RegistryEntryDisabler.INTEGRATION,
+            er.RegistryEntryDisabler.USER,
+        ):
+            with self.subTest(disabled_by=disabled_by):
+                self._register(disabled_by)
+                self.assertEqual(set(), self._build())
+                self.assertEqual(0, len(self.registry.entities))
+
+    async def test_those_of_a_disabled_device_are_kept(self) -> None:
+        self._register(er.RegistryEntryDisabler.DEVICE)
+        self._build()
+        self.assertEqual(3, len(self.registry.entities))
+
+
+class TestFridgeEntityCategories(unittest.TestCase):
+    """Only problems and details are diagnostic."""
+
+    def test_diagnostic_entities(self) -> None:
+        self.assertEqual(
+            {
+                "door_status",
+                "hot_water_status_faulted",
+                "setpoint_limits_freezer_max",
+                "setpoint_limits_freezer_min",
+                "setpoint_limits_fridge_max",
+                "setpoint_limits_fridge_min",
+            },
+            {
+                entity.unique_id.removeprefix(f"{DOMAIN}_{SERIAL}_")
+                for entity in _make_api().entities
+                if entity.unique_id
+                and entity.entity_category is EntityCategory.DIAGNOSTIC
+            },
+        )
+
+    def test_ice_maker_is_a_regular_control(self) -> None:
+        api = _make_api(
+            overrides={
+                ErdCode.ICE_MAKER_CONTROL: IceMakerControlStatus(
+                    status_fridge=ErdOnOff.ON, status_freezer=ErdOnOff.ON
+                )
+            }
+        )
+        for suffix in ("", "_freezer", "_all"):
+            with self.subTest(suffix=suffix):
+                switch = _entity(api, f"ice_maker_control{suffix}")
+                self.assertIsNone(switch.entity_category)
+
+
 class TestFridgeNames(unittest.TestCase):
     """Native names are short; legacy names never change."""
 
@@ -361,6 +586,7 @@ class TestFridgeNames(unittest.TestCase):
             "door_status_fridge_left": "Left Door",
             "door_status_fridge_right": "Right Door",
             "door_status_any_open": "All Doors",
+            "door_status_fridge": "Doors",
             "temperature_setting_fridge": "Temperature Setting",
             "setpoint_limits_fridge_min": "Minimum Temperature",
             "setpoint_limits_fridge_max": "Maximum Temperature",
@@ -387,7 +613,7 @@ class TestFridgeNames(unittest.TestCase):
             "hot_water_status_time_until_ready": "Hot Water Ready In",
             "kcup_hot_water": "Hot Water",
         }
-        names = self._names(_make_api(legacy_naming=False))
+        names = self._names(_make_api(legacy_naming=False, superseded_in_use=True))
         self.assertEqual(expected, {key: names[key] for key in expected})
 
     def test_native_names_of_ice_makers(self) -> None:
@@ -436,6 +662,7 @@ class TestFridgeNames(unittest.TestCase):
             with self.subTest(fridge=fridge, freezer=freezer):
                 api = _make_api(
                     legacy_naming=False,
+                    superseded_in_use=True,
                     overrides={
                         ErdCode.ICE_MAKER_CONTROL: IceMakerControlStatus(
                             status_fridge=fridge, status_freezer=freezer
@@ -461,7 +688,11 @@ class TestFridgeNames(unittest.TestCase):
             ErdApplianceType.BEVERAGE_CENTER,
         ):
             with self.subTest(type=appliance_type):
-                api = _make_api(appliance_type=appliance_type, legacy_naming=False)
+                api = _make_api(
+                    appliance_type=appliance_type,
+                    legacy_naming=False,
+                    superseded_in_use=True,
+                )
                 api.device_id = PARENT_ID
                 names = [
                     (info.name, entity.name)

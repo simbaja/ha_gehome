@@ -17,7 +17,7 @@ from gehomesdk import (
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity import Entity
 from propcache.api import cached_property
@@ -289,6 +289,15 @@ class ApplianceApi:
         """Create Entities for this device."""
         return self.get_base_entities()
 
+    def get_superseded_entities(self) -> list[Entity]:
+        """Create the entities that only repeat another entity.
+
+        They are kept for existing installs that have them enabled, so that
+        dashboards and automations do not break. New installs do not get them,
+        and disabled ones are removed.
+        """
+        return []
+
     def get_base_entities(self) -> list[Entity]:
         """Create base entities (i.e. common between all appliances)."""
         from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
@@ -418,8 +427,9 @@ class ApplianceApi:
     def build_entities_list(self) -> None:
         """Build the entities list, adding anything new."""
         from ..entities import GeErdButton, GeErdClearTimerButton, GeErdEntity
+        superseded = self.get_superseded_entities()
         entities = [
-            e for e in self.get_all_entities()
+            e for e in self.get_all_entities() + superseded
             if not isinstance(e, GeErdEntity)
             or (isinstance(e, GeErdButton) and not isinstance(e, GeErdClearTimerButton))
             or e.erd_code in self.appliance.known_properties
@@ -427,8 +437,33 @@ class ApplianceApi:
 
         for entity in entities:
             key = self._entity_key(entity)
-            if key is not None and key not in self._entities:
-                self._entities[key] = entity
+            if key is None or key in self._entities:
+                continue
+            if entity in superseded and not self._keep_superseded_entity(*key):
+                continue
+            self._entities[key] = entity
+
+    def _keep_superseded_entity(self, platform: str, unique_id: str) -> bool:
+        """Return whether a superseded entity is in use, and remove it if it is disabled.
+
+        Args:
+            platform: The entity platform, such as "sensor".
+            unique_id: The unique ID of the entity.
+        """
+        registry = er.async_get(self.hass)
+        entity_id = registry.async_get_entity_id(platform, DOMAIN, unique_id)
+        entry = registry.async_get(entity_id) if entity_id is not None else None
+        if entry is None:
+            return False
+        # Entities of a disabled device are disabled too, but come back with it
+        if entry.disabled_by not in (
+            er.RegistryEntryDisabler.INTEGRATION,
+            er.RegistryEntryDisabler.USER,
+        ):
+            return True
+        _LOGGER.debug("Removing superseded entity %s", entry.entity_id)
+        registry.async_remove(entry.entity_id)
+        return False
 
     def try_get_erd_value(self, code: ErdCodeType) -> Any:
         try:

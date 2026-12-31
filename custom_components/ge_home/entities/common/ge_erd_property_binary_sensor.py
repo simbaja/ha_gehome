@@ -20,9 +20,19 @@ class GeErdPropertyBinarySensor(GeErdBinarySensor):
             icon_on_override: str | None = None, 
             icon_off_override: str | None = None, 
             device_class_override: BinarySensorDeviceClass | None = None,
-            entity_category: EntityCategory | None = None
+            entity_category: EntityCategory | None = None,
+            entity_registry_enabled_default: bool = True,
         ):
-        super().__init__(api, erd_code, erd_override, icon_on_override, icon_off_override, device_class_override, entity_category)
+        super().__init__(
+            api,
+            erd_code,
+            erd_override,
+            icon_on_override,
+            icon_off_override,
+            device_class_override,
+            entity_category,
+            entity_registry_enabled_default=entity_registry_enabled_default,
+        )
         self.erd_property = erd_property
         self._erd_property_cleansed = erd_property.replace(".","_").replace("[","_").replace("]","_")
 

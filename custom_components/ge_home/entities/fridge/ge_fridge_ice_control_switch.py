@@ -2,7 +2,6 @@ import logging
 from typing import Any
 
 from gehomesdk import ErdCode, ErdOnOff, IceMakerControlStatus
-from homeassistant.const import EntityCategory
 from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
@@ -22,7 +21,7 @@ class GeFridgeIceControlSwitch(GeErdSwitch):
                 existing entities keep their unique ID.
             name_override: The name, in the form of an ERD code.
         """
-        super().__init__(api, ErdCode.ICE_MAKER_CONTROL, BoolConverter(), erd_override=name_override, entity_category=EntityCategory.CONFIG)
+        super().__init__(api, ErdCode.ICE_MAKER_CONTROL, BoolConverter(), erd_override=name_override)
         self._control_type = control_type
         self._id_suffix = id_suffix
 
