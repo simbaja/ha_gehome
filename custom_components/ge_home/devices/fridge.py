@@ -119,6 +119,8 @@ _NATIVE_NAMES: dict[str, str | None] = {
     "Water Filter Status": "Filter",
     "Water Filter Status Percent Remaining": "Filter Remaining",
     "Water Filter Status Days Remaining": "Filter Days Remaining",
+    "Hot Water Set Temp": "Hot Water Set Temperature",
+    "Hot Water Status Current Temp": "Hot Water Temperature",
     "Hot Water Status Status": "Hot Water Status",
     "Hot Water Status Faulted": "Hot Water Fault",
     "Hot Water Status Time Until Ready": "Hot Water Ready In",

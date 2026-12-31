@@ -360,6 +360,8 @@ class TestFridgeNames(unittest.TestCase):
             "water_filter_status": "Filter",
             "water_filter_status_percent_remaining": "Filter Remaining",
             "water_filter_status_days_remaining": "Filter Days Remaining",
+            "hot_water_set_temp": "Hot Water Set Temperature",
+            "hot_water_status_current_temp": "Hot Water Temperature",
             "hot_water_status_status": "Hot Water Status",
             "hot_water_status_faulted": "Hot Water Fault",
             "hot_water_status_time_until_ready": "Hot Water Ready In",
