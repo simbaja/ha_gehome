@@ -345,7 +345,7 @@ class TestFridgeNames(unittest.TestCase):
             "fridge": None,
             "door_status_fridge_left": "Left Door",
             "door_status_fridge_right": "Right Door",
-            "door_status_any_open": "Any Door Open",
+            "door_status_any_open": "All Doors",
             "temperature_setting_fridge": "Temperature Setting",
             "turbo_cool_status": "Turbo Cool",
             "sabbath_mode": "Sabbath Mode",

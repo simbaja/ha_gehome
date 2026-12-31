@@ -107,7 +107,7 @@ _FREEZER_PROPERTIES = frozenset({"freezer", "freezer_min", "freezer_max"})
 # Shorter native names, by default name. The device already says which part an
 # entity belongs to; None leaves only the name of the device.
 _NATIVE_NAMES: dict[str, str | None] = {
-    "Door Status Any Open": "Any Door Open",
+    "Door Status Any Open": "All Doors",
     "Turbo Cool Status": "Turbo Cool",
     "Turbo Freeze Status": "Turbo Freeze",
     "Ice Maker Control": None,
