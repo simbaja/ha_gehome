@@ -66,6 +66,10 @@ class ApplianceApiProtocol(Protocol):
         """Return Home Assistant DeviceInfo metadata."""
         ...
 
+    def native_entity_name(self, name: str) -> str | None:
+        """Return an entity's native name, or None to use the device's name alone."""
+        ...
+
     def entity_device_info(self, entity: Entity) -> DeviceInfo | ChildDeviceInfo:
         """Return the device, or child device, an entity belongs to."""
         ...

@@ -6,7 +6,7 @@
 # pyright: reportUnknownVariableType=false
 
 from tempfile import TemporaryDirectory
-from typing import Any
+from typing import Any, cast
 import unittest
 from unittest.mock import AsyncMock, MagicMock
 
@@ -76,6 +76,7 @@ def _make_api(
     model_info: MagicMock | None = None,
     overrides: dict[ErdCodeType, Any] | None = None,
     hass: HomeAssistant | None = None,
+    legacy_naming: bool = True,
 ) -> FridgeApi:
     encoder = ErdEncoder()
     values = _default_values()
@@ -97,7 +98,7 @@ def _make_api(
 
     coordinator = MagicMock()
     coordinator.device_identifier_mode = "serial_or_mac"
-    coordinator.use_legacy_naming = True
+    coordinator.use_legacy_naming = legacy_naming
     if hass is not None:
         coordinator.hass = hass
     else:
@@ -327,6 +328,73 @@ class TestIceMakerSwitches(unittest.IsolatedAsyncioTestCase):
                         status_fridge=fridge, status_freezer=freezer
                     ),
                 )
+class TestFridgeNames(unittest.TestCase):
+    """Native names are short; legacy names never change."""
+
+    def _names(self, api: FridgeApi) -> dict[str, str | None]:
+        """Map the unique_id suffix of each entity to its name."""
+        names: dict[str, str | None] = {}
+        for entity in api.entities:
+            assert entity.unique_id is not None
+            suffix = entity.unique_id.removeprefix(f"{DOMAIN}_")
+            names[suffix.removeprefix(f"{SERIAL}_")] = cast(str | None, entity.name)
+        return names
+
+    def test_native_names_do_not_repeat_the_device(self) -> None:
+        expected = {
+            "fridge": None,
+            "door_status_fridge_left": "Left Door",
+            "door_status_fridge_right": "Right Door",
+            "door_status_any_open": "Any Door Open",
+            "temperature_setting_fridge": "Temperature Setting",
+            "turbo_cool_status": "Turbo Cool",
+            "sabbath_mode": "Sabbath Mode",
+            "freezer": None,
+            "door_status_freezer": "Door",
+            "temperature_setting_freezer": "Temperature Setting",
+            "turbo_freeze_status": "Turbo Freeze",
+            "ice_maker_control": None,
+            "ice_maker_bucket_status": "Ice Bucket",
+            "fridge_ice_boost": "Ice Boost",
+            "dispenser": None,
+            "water_filter_status": "Filter",
+            "water_filter_status_percent_remaining": "Filter Remaining",
+            "water_filter_status_days_remaining": "Filter Days Remaining",
+            "kcup_hot_water": "Hot Water",
+        }
+        names = self._names(_make_api(legacy_naming=False))
+        self.assertEqual(expected, {key: names[key] for key in expected})
+
+    def test_native_names_are_unique_on_each_device(self) -> None:
+        for appliance_type in (
+            ErdApplianceType.FRIDGE,
+            ErdApplianceType.BEVERAGE_CENTER,
+        ):
+            with self.subTest(type=appliance_type):
+                api = _make_api(appliance_type=appliance_type, legacy_naming=False)
+                api.device_id = PARENT_ID
+                names = [
+                    (info.name, entity.name)
+                    for entity in api.entities
+                    if (info := entity.device_info) is not None
+                ]
+                self.assertEqual(len(names), len(set(names)))
+
+    def test_legacy_names_are_unchanged(self) -> None:
+        names = self._names(_make_api())
+        for suffix, name in (
+            ("fridge", "Fridge"),
+            ("door_status_freezer", "Door Status Freezer"),
+            ("ice_maker_control", "Ice Maker Control"),
+            ("fridge_ice_boost", "Fridge Ice Boost"),
+            (
+                "water_filter_status_percent_remaining",
+                "Water Filter Status Percent Remaining",
+            ),
+            ("kcup_hot_water", "K-Cup Hot Water"),
+        ):
+            with self.subTest(suffix=suffix):
+                self.assertEqual(f"{SERIAL} {name}", names[suffix])
 
 
 class TestFridgeDeviceRegistry(unittest.IsolatedAsyncioTestCase):

@@ -63,11 +63,11 @@ class GeEntity:
     def name(self) -> str | None:
         raise NotImplementedError
 
-    def _format_name(self, short_name: str) -> str:
+    def _format_name(self, short_name: str) -> str | None:
         """Format an entity name according to the configured naming mode."""
         if self.api.use_legacy_naming:
             return f"{self.entity_identifier} {short_name}"
-        return short_name
+        return self.api.native_entity_name(short_name)
 
     @property
     def icon(self) -> str | None:

@@ -259,6 +259,18 @@ class ApplianceApi:
         )
         self.device_id = device.id
 
+    def native_entity_name(self, name: str) -> str | None:
+        """Return the name an entity has with native naming.
+
+        Native names are shown after the name of the device, so appliances
+        override this to drop what the device already says. None makes the
+        entity use the name of its device alone.
+
+        Args:
+            name: The default name, derived from the ERD.
+        """
+        return name
+
     def entity_device_info(self, entity: Entity) -> DeviceInfo | ChildDeviceInfo:
         """Return the device an entity belongs to.
 

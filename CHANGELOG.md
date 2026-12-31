@@ -6,6 +6,7 @@
 - Feature: Split refrigerators into child devices for the freezer, ice maker, and water dispenser. Existing entities keep their entity IDs, names, and history; the refrigerator device keeps the fresh food compartment and everything that concerns the whole appliance
 - Feature: Added a switch for both ice makers of refrigerators with two
 - Bugfix: Added the missing freezer ice maker switch of refrigerators with two ice makers. The existing switch still controls the ice maker in the fresh food compartment
+- Change: Shortened refrigerator entity names that repeat their device when native entity naming is used. Entity IDs of existing entities and legacy names do not change
 
 ## 2026.12.1
 

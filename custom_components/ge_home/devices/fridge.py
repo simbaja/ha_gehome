@@ -104,6 +104,34 @@ _COMPARTMENT_ERDS: frozenset[ErdCodeType] = frozenset(
 )
 _FREEZER_PROPERTIES = frozenset({"freezer", "freezer_min", "freezer_max"})
 
+# Shorter native names, by default name. The device already says which part an
+# entity belongs to; None leaves only the name of the device.
+_NATIVE_NAMES: dict[str, str | None] = {
+    "Door Status Any Open": "Any Door Open",
+    "Turbo Cool Status": "Turbo Cool",
+    "Turbo Freeze Status": "Turbo Freeze",
+    "Ice Maker Control": None,
+    "Ice Maker Bucket Status": "Ice Bucket",
+    "Fridge Ice Boost": "Ice Boost",
+    "Dispenser": None,
+    "Water Filter Status": "Filter",
+    "Water Filter Status Percent Remaining": "Filter Remaining",
+    "Water Filter Status Days Remaining": "Filter Days Remaining",
+    # It sets the hot water temperature, whether or not there is a K-Cup brewer
+    "K-Cup Hot Water": "Hot Water",
+}
+
+# These are only unique while the freezer is a device of its own
+_COMPARTMENT_NATIVE_NAMES: dict[str, str | None] = {
+    "Fridge": None,
+    "Door Status Fridge Left": "Left Door",
+    "Door Status Fridge Right": "Right Door",
+    "Temperature Setting Fridge": "Temperature Setting",
+    "Freezer": None,
+    "Door Status Freezer": "Door",
+    "Temperature Setting Freezer": "Temperature Setting",
+}
+
 
 class FridgeApi(ApplianceApi):
     """API class for fridge objects"""
@@ -152,6 +180,12 @@ class FridgeApi(ApplianceApi):
         if part is FridgePart.FREEZER and not self._has_separate_freezer:
             return None
         return part
+
+    def native_entity_name(self, name: str) -> str | None:
+        """Return the short name of an entity on the device of its part."""
+        if name in _COMPARTMENT_NATIVE_NAMES and self._has_separate_freezer:
+            return _COMPARTMENT_NATIVE_NAMES[name]
+        return _NATIVE_NAMES.get(name, name)
 
     def entity_device_info(self, entity: Entity) -> DeviceInfo | ChildDeviceInfo:
         """Return the refrigerator, or the child device of the entity's part."""

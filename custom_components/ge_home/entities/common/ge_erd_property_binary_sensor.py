@@ -30,11 +30,10 @@ class GeErdPropertyBinarySensor(GeErdBinarySensor):
     def unique_id(self) -> str | None:
         return f"{super().unique_id}_{self._erd_property_cleansed}"
 
-    @cached_property
-    def name(self) -> str | None:
-        base_string = super().name
+    @property
+    def _short_name(self) -> str:
         property_name = self._erd_property_cleansed.replace("_", " ").title()
-        return f"{base_string} {property_name}"
+        return f"{super()._short_name} {property_name}"
     
     @property
     def is_on(self) -> bool | None:
