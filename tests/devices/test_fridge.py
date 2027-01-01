@@ -5,6 +5,8 @@
 # pyright: reportUnknownArgumentType=false, reportUnknownMemberType=false
 # pyright: reportUnknownVariableType=false
 
+import json
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
 import unittest
@@ -16,6 +18,7 @@ from gehomesdk import (
     ErdCodeType,
     ErdDoorStatus,
     ErdFilterStatus,
+    ErdFullNotFull,
     ErdHotWaterStatus,
     ErdOnOff,
     IceMakerControlStatus,
@@ -31,6 +34,7 @@ from homeassistant.helpers import (
 
 from custom_components.ge_home.const import DOMAIN
 from custom_components.ge_home.devices.fridge import FridgeApi
+from custom_components.ge_home.entities.fridge import GeFridgeIceBucketBinarySensor
 
 MAC = "02000000AABB"
 SERIAL = "AB123456"
@@ -119,6 +123,15 @@ def _entities_by_device(api: FridgeApi) -> dict[str, set[str]]:
         suffix = entity.unique_id.removeprefix(f"{DOMAIN}_").removeprefix(f"{SERIAL}_")
         result.setdefault(identifier, set()).add(suffix)
     return result
+
+
+def _ice_buckets(api: FridgeApi) -> dict[str, GeFridgeIceBucketBinarySensor]:
+    """Map the property of each ice bucket binary sensor to the sensor."""
+    return {
+        entity.erd_property: entity
+        for entity in api.entities
+        if isinstance(entity, GeFridgeIceBucketBinarySensor)
+    }
 
 
 def _entity(api: FridgeApi, suffix: str) -> Any:
@@ -328,6 +341,8 @@ class TestIceMakerSwitches(unittest.IsolatedAsyncioTestCase):
                         status_fridge=fridge, status_freezer=freezer
                     ),
                 )
+
+
 class TestFridgeNames(unittest.TestCase):
     """Native names are short; legacy names never change."""
 
@@ -354,7 +369,7 @@ class TestFridgeNames(unittest.TestCase):
             "temperature_setting_freezer": "Temperature Setting",
             "turbo_freeze_status": "Turbo Freeze",
             "ice_maker_control": None,
-            "ice_maker_bucket_status": "Ice Bucket",
+            "ice_maker_bucket_status": "Ice Bucket Status",
             "fridge_ice_boost": "Quick Ice",
             "dispenser": None,
             "water_filter_status": "Filter",
@@ -374,24 +389,26 @@ class TestFridgeNames(unittest.TestCase):
         on, na = ErdOnOff.ON, ErdOnOff.NA
         control = "ice_maker_control"
         bucket = "ice_maker_bucket_status"
-        for fridge, freezer, expected in (
+        for fridge, freezer, expected, expected_buckets in (
             (
                 on,
                 na,
                 {
                     control: None,
-                    bucket: "Ice Bucket",
-                    f"{bucket}_state_full_fridge": "Refrigerator Bucket",
+                    bucket: "Ice Bucket Status",
+                    f"{bucket}_state_full_fridge": "Refrigerator Bucket Status",
                 },
+                {"state_full_fridge": "Ice Bucket"},
             ),
             (
                 na,
                 on,
                 {
                     control: None,
-                    bucket: "All Buckets",
-                    f"{bucket}_state_full_freezer": "Ice Bucket",
+                    bucket: "Ice Bucket Status",
+                    f"{bucket}_state_full_freezer": "Freezer Bucket Status",
                 },
+                {"state_full_freezer": "Ice Bucket"},
             ),
             (
                 on,
@@ -401,9 +418,13 @@ class TestFridgeNames(unittest.TestCase):
                     control: "Refrigerator",
                     f"{control}_freezer": "Freezer",
                     bucket: "All Buckets",
-                    f"{bucket}_state_full_fridge": "Refrigerator Bucket",
-                    f"{bucket}_state_full_freezer": "Freezer Bucket",
+                    f"{bucket}_state_full_fridge": "Refrigerator Bucket Status",
+                    f"{bucket}_state_full_freezer": "Freezer Bucket Status",
                     "fridge_ice_boost": "Quick Ice",
+                },
+                {
+                    "state_full_fridge": "Refrigerator Bucket",
+                    "state_full_freezer": "Freezer Bucket",
                 },
             ),
         ):
@@ -420,8 +441,14 @@ class TestFridgeNames(unittest.TestCase):
                         ),
                     },
                 )
+                # The binary and text sensor of a bucket share their unique ID, which
+                # is only unique within a platform, and the text sensor comes last
                 names = self._names(api)
                 self.assertEqual(expected, {key: names[key] for key in expected})
+                self.assertEqual(
+                    expected_buckets,
+                    {key: entity.name for key, entity in _ice_buckets(api).items()},
+                )
 
     def test_native_names_are_unique_on_each_device(self) -> None:
         for appliance_type in (
@@ -453,6 +480,58 @@ class TestFridgeNames(unittest.TestCase):
         ):
             with self.subTest(suffix=suffix):
                 self.assertEqual(f"{SERIAL} {name}", names[suffix])
+
+
+class TestIceBucketBinarySensors(unittest.TestCase):
+    """The sensors are on or off, and have labels for full and not full."""
+
+    def _sensor(
+        self, state: ErdFullNotFull, *, legacy_naming: bool = False
+    ) -> GeFridgeIceBucketBinarySensor:
+        api = _make_api(
+            legacy_naming=legacy_naming,
+            overrides={
+                ErdCode.ICE_MAKER_BUCKET_STATUS: MagicMock(
+                    is_present_fridge=True,
+                    is_present_freezer=False,
+                    state_full_fridge=state,
+                )
+            },
+        )
+        cast(MagicMock, api.appliance).boolify_erd_value.side_effect = (
+            ErdFullNotFull.boolify
+        )
+        return _ice_buckets(api)["state_full_fridge"]
+
+    def test_state(self) -> None:
+        for state, expected in (
+            (ErdFullNotFull.FULL, True),
+            (ErdFullNotFull.NOT_FULL, False),
+            (ErdFullNotFull.NA, None),
+        ):
+            with self.subTest(state=state):
+                self.assertIs(expected, self._sensor(state).is_on)
+
+    def test_state_labels(self) -> None:
+        path = (
+            Path(__file__).parents[2]
+            / "custom_components"
+            / "ge_home"
+            / "translations"
+            / "en.json"
+        )
+        translations = json.loads(path.read_text(encoding="utf-8"))
+        key = self._sensor(ErdFullNotFull.FULL).translation_key
+        self.assertEqual(
+            {"on": "Full", "off": "Not full"},
+            translations["entity"]["binary_sensor"][key]["state"],
+        )
+
+    def test_legacy_name_is_unchanged(self) -> None:
+        sensor = self._sensor(ErdFullNotFull.FULL, legacy_naming=True)
+        self.assertEqual(
+            f"{SERIAL} Ice Maker Bucket Status State Full Fridge", sensor.name
+        )
 
 
 class TestFridgeDeviceRegistry(unittest.IsolatedAsyncioTestCase):

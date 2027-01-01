@@ -46,6 +46,7 @@ from ..entities.fridge import (
     GeFreezer,
     GeFridge,
     GeFridgeAllIceControlSwitch,
+    GeFridgeIceBucketBinarySensor,
     GeFridgeIceControlSwitch,
     GeFridgeWaterFilterPropertySensor,
     GeFridgeWaterFilterStatusSensor,
@@ -112,8 +113,10 @@ _NATIVE_NAMES: dict[str, str | None] = {
     "Turbo Freeze Status": "Turbo Freeze",
     "Ice Makers": None,
     "Ice Maker Control Freezer": "Freezer",
-    "Ice Maker Bucket Status State Full Fridge": "Refrigerator Bucket",
-    "Ice Maker Bucket Status State Full Freezer": "Freezer Bucket",
+    "Ice Bucket Fridge": "Refrigerator Bucket",
+    "Ice Bucket Freezer": "Freezer Bucket",
+    "Ice Maker Bucket Status State Full Fridge": "Refrigerator Bucket Status",
+    "Ice Maker Bucket Status State Full Freezer": "Freezer Bucket Status",
     # The name GE uses
     "Fridge Ice Boost": "Quick Ice",
     "Dispenser": None,
@@ -164,14 +167,10 @@ class FridgeApi(ApplianceApi):
         return control is not None and ErdOnOff.NA not in (control.status_fridge, control.status_freezer)
 
     @property
-    def _has_fridge_bucket(self) -> bool:
+    def _has_two_ice_buckets(self) -> bool:
+        """Whether there is an ice bucket in both compartments."""
         status: FridgeIceBucketStatus | None = self.try_get_erd_value(ErdCode.ICE_MAKER_BUCKET_STATUS)
-        return status is not None and status.is_present_fridge
-
-    @property
-    def _has_freezer_bucket(self) -> bool:
-        status: FridgeIceBucketStatus | None = self.try_get_erd_value(ErdCode.ICE_MAKER_BUCKET_STATUS)
-        return status is not None and status.is_present_freezer
+        return status is not None and status.is_present_fridge and status.is_present_freezer
 
     def _get_part_name(self, part: FridgePart) -> str:
         """Return the name of the child device of a part."""
@@ -205,9 +204,8 @@ class FridgeApi(ApplianceApi):
         if name == "Ice Maker Control":
             return "Refrigerator" if self._has_two_ice_makers else None
         if name == "Ice Maker Bucket Status":
-            return "All Buckets" if self._has_freezer_bucket else "Ice Bucket"
-        if name == "Ice Maker Bucket Status State Full Freezer" and not self._has_fridge_bucket:
-            # The overall status is N/A in this case, so this is the one to use
+            return "All Buckets" if self._has_two_ice_buckets else "Ice Bucket Status"
+        if name in ("Ice Bucket Fridge", "Ice Bucket Freezer") and not self._has_two_ice_buckets:
             return "Ice Bucket"
         if name in _COMPARTMENT_NATIVE_NAMES and self._has_separate_freezer:
             return _COMPARTMENT_NATIVE_NAMES[name]
@@ -428,7 +426,7 @@ class FridgeApi(ApplianceApi):
             if(air_filter and air_filter != ErdFilterStatus.NA):
                 fridge_entities.append(GeErdSensor(self, ErdCode.AIR_FILTER_STATUS, entity_category=EntityCategory.DIAGNOSTIC))
             if(ice_bucket_status and ice_bucket_status.is_present_fridge):
-                fridge_entities.append(GeErdPropertyBinarySensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, "state_full_fridge", entity_category=EntityCategory.DIAGNOSTIC))
+                fridge_entities.append(GeFridgeIceBucketBinarySensor(self, "fridge"))
                 fridge_entities.append(GeErdPropertySensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, "state_full_fridge", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False))
             if(interior_light is not None and interior_light != 255):
                 fridge_entities.append(GeErdLight(self, ErdCode.INTERIOR_LIGHT, entity_category=EntityCategory.CONFIG))
@@ -461,7 +459,7 @@ class FridgeApi(ApplianceApi):
                 else:
                     freezer_entities.append(GeFridgeIceControlSwitch(self, "freezer"))
             if(ice_bucket_status and ice_bucket_status.is_present_freezer):
-                freezer_entities.append(GeErdPropertyBinarySensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, "state_full_freezer", entity_category=EntityCategory.DIAGNOSTIC))
+                freezer_entities.append(GeFridgeIceBucketBinarySensor(self, "freezer"))
                 freezer_entities.append(GeErdPropertySensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, "state_full_freezer", entity_category=EntityCategory.DIAGNOSTIC, entity_registry_enabled_default=False))
 
         # Dispenser entities

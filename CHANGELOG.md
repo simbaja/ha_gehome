@@ -7,6 +7,7 @@
 - Feature: Added a switch for both ice makers of refrigerators with two
 - Bugfix: Added the missing freezer ice maker switch of refrigerators with two ice makers. The existing switch still controls the ice maker in the fresh food compartment
 - Change: Shortened refrigerator entity names that repeat their device when native entity naming is used. Entity IDs of existing entities and legacy names do not change
+- Change: The binary sensors for full ice buckets now show "Full" or "Not full" instead of "On" or "Off". Automations still use `on` and `off`
 
 ## 2026.12.1
 
