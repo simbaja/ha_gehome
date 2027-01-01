@@ -17,6 +17,7 @@
 - Change: The water heater entity of refrigerator water dispensers now controls only their hot water. Its modes are "Off", the presets of the SmartHQ app ("Warm", "Hot Cocoa", "Tea", and "Soup"), and "Custom", instead of "Normal" and "Sabbath Mode", which has its own switch. Choosing a mode or a temperature starts heating. With native entity naming, it is named "Hot Water"
 - Change: The hot water temperature, set temperature, and status are part of the water heater entity instead of separate sensors. Existing sensors are kept if they are enabled, and removed if they are disabled
 - Change: The `time_until_ready` and `fault_status` attributes of the water heater entity are removed, as they have their own entities
+- Change: Hot water of refrigerators can no longer be changed while it is used at the refrigerator itself, as GE specifies. With native entity naming, "Hot Water In Use" is now named "Hot Water Local Use", because it is only on during that time
 
 ## 2026.12.1
 

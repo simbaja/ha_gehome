@@ -28,6 +28,7 @@ from gehomesdk import (
 from gehomesdk.erd import ErdEncoder
 from homeassistant.const import EntityCategory, UnitOfTemperature
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import (
     area_registry as ar,
     device_registry as dr,
@@ -564,6 +565,39 @@ class TestKCupSwitch(unittest.TestCase):
         self.assertTrue(self._has_switch(ErdPresent.NA, in_use=True))
 
 
+class TestHotWaterLocalUse(unittest.IsolatedAsyncioTestCase):
+    """Hot water does not change while someone uses it at the refrigerator."""
+
+    def _make(self, in_use: bool) -> tuple[FridgeApi, AsyncMock]:
+        api = _make_api(overrides={ErdCode.HOT_WATER_IN_USE: in_use})
+        send = AsyncMock()
+        cast(MagicMock, api.appliance).async_set_erd_value = send
+        return api, send
+
+    async def test_changes_are_refused_during_local_use(self) -> None:
+        api, send = self._make(True)
+        dispenser = _entity(api, "dispenser")
+        switch = _entity(api, "kcup_hot_water") or GeKCupSwitch(api)
+        for name, change in (
+            ("mode", lambda: dispenser.async_set_operation_mode("tea")),
+            ("temperature", lambda: dispenser.async_set_temperature(temperature=120)),
+            ("switch", switch.async_turn_on),
+        ):
+            with self.subTest(name), self.assertRaises(ServiceValidationError):
+                await change()
+        send.assert_not_awaited()
+
+    async def test_other_changes_are_sent(self) -> None:
+        for in_use, code, value in (
+            (False, ErdCode.HOT_WATER_SET_TEMP, 170),
+            (True, ErdCode.TURBO_COOL_STATUS, True),
+        ):
+            with self.subTest(code=code):
+                api, send = self._make(in_use)
+                await api.async_set_erd_value(code, value)
+                send.assert_awaited_once_with(code, value)
+
+
 class TestFridgeEntityCategories(unittest.TestCase):
     """Only problems and details are diagnostic."""
 
@@ -637,6 +671,7 @@ class TestFridgeNames(unittest.TestCase):
             "water_filter_status": "Filter",
             "water_filter_status_percent_remaining": "Filter Remaining",
             "water_filter_status_days_remaining": "Filter Days Remaining",
+            "hot_water_in_use": "Hot Water Local Use",
             "hot_water_set_temp": "Hot Water Set Temperature",
             "hot_water_status_current_temp": "Hot Water Temperature",
             "hot_water_status_status": "Hot Water Status",

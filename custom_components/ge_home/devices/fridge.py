@@ -1,5 +1,6 @@
 from enum import Enum
 import logging
+from typing import Any
 
 from gehomesdk import (
     ErdApplianceType,
@@ -24,6 +25,7 @@ from gehomesdk import (
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime, UnitOfVolume
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity import Entity
 
@@ -128,6 +130,8 @@ _NATIVE_NAMES: dict[str, str | None] = {
     "Water Filter Status": "Filter",
     "Water Filter Status Percent Remaining": "Filter Remaining",
     "Water Filter Status Days Remaining": "Filter Days Remaining",
+    # The name GE uses. It is off while hot water is only used remotely
+    "Hot Water In Use": "Hot Water Local Use",
     "Hot Water Set Temp": "Hot Water Set Temperature",
     "Hot Water Status Current Temp": "Hot Water Temperature",
     "Hot Water Status Status": "Hot Water Status",
@@ -240,6 +244,17 @@ class FridgeApi(ApplianceApi):
             name=self._get_part_name(part),
             parent_device_id=self.device_id,
         )
+
+    async def async_set_erd_value(self, erd_code: ErdCodeType, value: Any) -> None:
+        """Send a new ERD value, unless it affects someone at the refrigerator.
+
+        GE specifies that the hot water temperature must not be written while hot
+        water is used at the refrigerator: it may be running into someone's cup."""
+        if erd_code == ErdCode.HOT_WATER_SET_TEMP and self.try_get_erd_value(ErdCode.HOT_WATER_IN_USE):
+            raise ServiceValidationError(
+                "Hot water is being used at the refrigerator. Try again when that is finished."
+            )
+        await super().async_set_erd_value(erd_code, value)
 
     def get_superseded_entities(self) -> list[Entity]:
         """Create the entities that another control or binary sensor repeats."""
