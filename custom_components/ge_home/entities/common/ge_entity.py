@@ -1,8 +1,9 @@
 from datetime import timedelta
-from typing import Any
+from typing import Any, cast
 
 from gehomesdk import ErdCodeType, GeAppliance
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
+from homeassistant.helpers.entity import Entity
 from propcache.api import cached_property
 
 from ...protocols import ApplianceApiProtocol
@@ -25,8 +26,9 @@ class GeEntity:
         return self._api
 
     @cached_property
-    def device_info(self) -> DeviceInfo | None:
-        return self.api.device_info
+    def device_info(self) -> DeviceInfo | ChildDeviceInfo | None:
+        # Every GE entity is combined with a Home Assistant entity class
+        return self.api.entity_device_info(cast(Entity, self))
 
     @property
     def serial_number(self):
@@ -61,11 +63,11 @@ class GeEntity:
     def name(self) -> str | None:
         raise NotImplementedError
 
-    def _format_name(self, short_name: str) -> str:
+    def _format_name(self, short_name: str) -> str | None:
         """Format an entity name according to the configured naming mode."""
         if self.api.use_legacy_naming:
             return f"{self.entity_identifier} {short_name}"
-        return short_name
+        return self.api.native_entity_name(short_name)
 
     @property
     def icon(self) -> str | None:

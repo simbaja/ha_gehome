@@ -89,6 +89,16 @@
       }
     }
   },
+  "entity": {
+    "binary_sensor": {
+      "ice_bucket": {
+        "state": {
+          "off": "Not full",
+          "on": "Full"
+        }
+      }
+    }
+  },
   "issues": {
     "auth_failed": {
       "title": "SmartHQ authentication failed for {username}",
