@@ -8,7 +8,7 @@
 
 | Category | Appliance Type | `ApplianceApi` | Key Functions & Entities |
 | :--- | :--- | :--- | :--- |
-| **Kitchen — Cooking** | Oven | `OvenApi` | Upper/lower cavity climate, cook modes, target/current temperature, kitchen timers, oven lights, Sabbath mode, panel settings (sound, end tone, clock format, control lock) |
+| **Kitchen — Cooking** | Oven | `OvenApi` | Upper/lower cavity climate, cook modes, target/current temperature, probe temperature and adjustable probe target, kitchen timers, oven lights, Sabbath mode, panel settings (sound, end tone, clock format, control lock) |
 | **Kitchen — Cooking** | Cooktop (Standard, Gas, Electric) | `CooktopApi` | Burner status binary sensors, power/flame level sensors, kitchen timers (`number` in minutes) |
 | **Kitchen — Cooking** | Range Hood | `HoodApi` | Native `fan` (low/medium/high + boost preset) and `light` entities, plus legacy compatibility selects (disabled by default) |
 | **Kitchen — Cooking** | Microwave | `MicrowaveApi` | Door/state sensors, timers, cook status |
