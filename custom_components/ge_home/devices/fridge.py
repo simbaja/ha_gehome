@@ -113,6 +113,8 @@ _NATIVE_NAMES: dict[str, str | None] = {
     "Turbo Freeze Status": "Turbo Freeze",
     "Ice Makers": None,
     "Ice Maker Control Freezer": "Freezer",
+    "Ice Maker Control Status Fridge": "Refrigerator Status",
+    "Ice Maker Control Status Freezer": "Freezer Status",
     "Ice Bucket Fridge": "Refrigerator Bucket",
     "Ice Bucket Freezer": "Freezer Bucket",
     "Ice Maker Bucket Status State Full Fridge": "Refrigerator Bucket Status",
@@ -138,9 +140,13 @@ _COMPARTMENT_NATIVE_NAMES: dict[str, str | None] = {
     "Door Status Fridge Left": "Left Door",
     "Door Status Fridge Right": "Right Door",
     "Temperature Setting Fridge": "Temperature Setting",
+    "Setpoint Limits Fridge Min": "Minimum Temperature",
+    "Setpoint Limits Fridge Max": "Maximum Temperature",
     "Freezer": None,
     "Door Status Freezer": "Door",
     "Temperature Setting Freezer": "Temperature Setting",
+    "Setpoint Limits Freezer Min": "Minimum Temperature",
+    "Setpoint Limits Freezer Max": "Maximum Temperature",
 }
 
 
