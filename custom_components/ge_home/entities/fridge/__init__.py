@@ -12,3 +12,9 @@ from .ge_fridge_water_filter_property_sensor import (
     GeFridgeWaterFilterStatusSensor as GeFridgeWaterFilterStatusSensor,
 )
 from .ge_kcup_switch import GeKCupSwitch as GeKCupSwitch
+from .ge_wine_chiller_sensor import (
+    GeWineChillerDoorBinarySensor as GeWineChillerDoorBinarySensor,
+    GeWineChillerDoorStatusSensor as GeWineChillerDoorStatusSensor,
+    GeWineChillerZoneSensor as GeWineChillerZoneSensor,
+)
+from .ge_wine_chiller_zone import GeWineChillerZone as GeWineChillerZone

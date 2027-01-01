@@ -9,6 +9,8 @@ from homeassistant.components.sensor import SensorDeviceClass
 from custom_components.ge_home.devices import (
     DishwasherApi,
     DualDishwasherApi,
+    FridgeApi,
+    WineChillerApi,
     get_appliance_api_type,
 )
 from custom_components.ge_home.entities import GeDishDrawerRunStateSensor
@@ -110,6 +112,35 @@ class TestDualDishwasherSingleDrawerQuirk(unittest.TestCase):
             ["Idle", "Running", "Paused", "Cycle Ending"],
             run_state_sensors[0].options,
         )
+
+
+class TestWineChillerMapping(unittest.TestCase):
+    """Keep generic refrigerator support outside the confirmed layout."""
+
+    def test_confirmed_models(self) -> None:
+        """Normalize only casing and surrounding whitespace."""
+        for model in ("CCR06DM2PBS5", "  ccr06dm2pbs5  ", "CCP06DP4PBW2", "  ccp06dp4pbw2  "):
+            with self.subTest(model=model):
+                self.assertIs(
+                    get_appliance_api_type(ErdApplianceType.WINE_CHILLER, model),
+                    WineChillerApi,
+                )
+
+    def test_other_appliance_types(self) -> None:
+        """Require the wine chiller type even for an exact model match."""
+        for kind in (ErdApplianceType.FRIDGE, ErdApplianceType.BEVERAGE_CENTER):
+            for model in ("CCR06DM2PBS5", "CCP06DP4PBW2"):
+                with self.subTest(kind=kind, model=model):
+                    self.assertIs(get_appliance_api_type(kind, model), FridgeApi)
+
+    def test_unknown_and_missing_models_use_generic_api(self) -> None:
+        """Keep generic routing when the model cannot identify a known layout."""
+        for model in ("TEST-UNKNOWN", None, "", "  ", "CCR06DM2PBS", "CCR06DM2PBS50", "CCP06DP4PBW", "CCP06DP4PBW20"):
+            with self.subTest(model=model):
+                self.assertIs(
+                    get_appliance_api_type(ErdApplianceType.WINE_CHILLER, model_number=model),
+                    FridgeApi,
+                )
 
 
 if __name__ == "__main__":

@@ -24,3 +24,4 @@ from .washer_dryer import WasherDryerApi as WasherDryerApi
 from .water_filter import WaterFilterApi as WaterFilterApi
 from .water_heater import WaterHeaterApi as WaterHeaterApi
 from .water_softener import WaterSoftenerApi as WaterSoftenerApi
+from .wine_chiller import WineChillerApi as WineChillerApi

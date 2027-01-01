@@ -1,4 +1,7 @@
+"""Build Home Assistant entities for appliances using refrigerator ERDs."""
+
 import logging
+from typing import Literal
 
 from gehomesdk import (
     ErdApplianceType,
@@ -48,11 +51,107 @@ from .base import ApplianceApi
 
 _LOGGER = logging.getLogger(__name__)
 
+
 class FridgeApi(ApplianceApi):
     """API class for fridge objects"""
     APPLIANCE_TYPE = ErdApplianceType.FRIDGE
 
+    _model_info_name: str | None = None
+
+    def _get_door_entities(self) -> list[Entity]:
+        """Build aggregate, legacy and V2 door entities in discovery order."""
+        entities: list[Entity] = [
+            GeErdSensor(self, ErdCode.DOOR_STATUS, entity_category=EntityCategory.DIAGNOSTIC),
+            GeErdPropertyBinarySensor(self, ErdCode.DOOR_STATUS, "any_open", entity_category=EntityCategory.DIAGNOSTIC)
+        ]
+
+        # Per-door binary sensors for legacy DOOR_STATUS
+        door_status: FridgeDoorStatus | None = self.try_get_erd_value(ErdCode.DOOR_STATUS)
+        if door_status is not None:
+            for door_property, icon_on, icon_off in (
+                ("fridge_left", "mdi:fridge-industrial-outline", "mdi:fridge-industrial"),
+                ("fridge_right", "mdi:fridge-industrial-outline", "mdi:fridge-industrial"),
+                ("freezer", "mdi:snowflake-alert", "mdi:snowflake"),
+                ("drawer", "mdi:cupboard-outline", "mdi:cupboard"),
+            ):
+                if getattr(door_status, door_property, ErdDoorStatus.NA) == ErdDoorStatus.NA:
+                    continue
+                entities.append(
+                    GeErdPropertyBinarySensor(
+                        self,
+                        ErdCode.DOOR_STATUS,
+                        door_property,
+                        icon_on_override=icon_on,
+                        icon_off_override=icon_off,
+                        device_class_override=BinarySensorDeviceClass.DOOR,
+                    )
+                )
+
+        # Fridge V2 per-door binary sensors
+        for v2_door_erd in (
+            ErdCode.FRIDGE_FRESH_FOOD_DOOR_1_STATUS,
+            ErdCode.FRIDGE_FRESH_FOOD_DOOR_2_STATUS,
+            ErdCode.FRIDGE_FRESH_FOOD_DOOR_3_STATUS,
+            ErdCode.FRIDGE_FREEZER_DOOR_1_STATUS,
+            ErdCode.FRIDGE_CONVERTIBLE_COMPARTMENT_DOOR_1_STATUS,
+        ):
+            if self.has_erd_code(v2_door_erd):
+                entities.append(
+                    GeErdBinarySensor(
+                        self,
+                        v2_door_erd,
+                        device_class_override=BinarySensorDeviceClass.DOOR,
+                        entity_category=EntityCategory.DIAGNOSTIC,
+                    )
+                )
+
+        return entities
+
+    def _get_temperature_entities(
+        self,
+        fridge_model_info: FridgeModelInfo | None,
+        setpoints: FridgeSetPoints | None,
+        setpoint_limits: FridgeSetPointLimits | None,
+    ) -> list[Entity]:
+        """Build setpoint and limit sensors for supported compartments."""
+        entities: list[Entity] = []
+        if setpoints is not None:
+            for zone, has_zone in (
+                ("fridge", fridge_model_info is None or fridge_model_info.has_fridge),
+                ("freezer", fridge_model_info is None or fridge_model_info.has_freezer),
+            ):
+                if not has_zone:
+                    continue
+                entities.append(
+                    GeErdPropertySensor(
+                        self,
+                        ErdCode.TEMPERATURE_SETTING,
+                        zone,
+                        device_class_override=SensorDeviceClass.TEMPERATURE,
+                        data_type_override=ErdDataType.INT,
+                    )
+                )
+                if setpoint_limits is not None:
+                    for bound in ("min", "max"):
+                        entities.append(
+                            GeErdPropertySensor(
+                                self,
+                                ErdCode.SETPOINT_LIMITS,
+                                f"{zone}_{bound}",
+                                device_class_override=SensorDeviceClass.TEMPERATURE,
+                                data_type_override=ErdDataType.INT,
+                                entity_category=EntityCategory.DIAGNOSTIC,
+                            )
+                        )
+
+        return entities
+
+    def _create_zone_control(self, zone: Literal["fridge", "freezer"]) -> Entity:
+        """Create the temperature control for a refrigerator compartment."""
+        return GeFridge(self) if zone == "fridge" else GeFreezer(self)
+
     def get_all_entities(self) -> list[Entity]:
+        """Build candidate entities before filtering by known appliance properties."""
         base_entities = super().get_all_entities()
 
         fridge_entities: list[Entity] = []
@@ -82,82 +181,19 @@ class FridgeApi(ApplianceApi):
 
         # Common entities
         common_entities: list[Entity] = [
-            GeErdSensor(self, ErdCode.FRIDGE_MODEL_INFO, entity_category=EntityCategory.DIAGNOSTIC),
-            GeErdSensor(self, ErdCode.DOOR_STATUS, entity_category=EntityCategory.DIAGNOSTIC),
-            GeErdPropertyBinarySensor(self, ErdCode.DOOR_STATUS, "any_open", entity_category=EntityCategory.DIAGNOSTIC)
+            GeErdSensor(
+                self,
+                ErdCode.FRIDGE_MODEL_INFO,
+                erd_override=self._model_info_name,
+                entity_category=EntityCategory.DIAGNOSTIC,
+            ),
         ]
-
-        # Per-door binary sensors for legacy DOOR_STATUS
-        door_status: FridgeDoorStatus | None = self.try_get_erd_value(ErdCode.DOOR_STATUS)
-        if door_status is not None:
-            for door_property, icon_on, icon_off in (
-                ("fridge_left", "mdi:fridge-industrial-outline", "mdi:fridge-industrial"),
-                ("fridge_right", "mdi:fridge-industrial-outline", "mdi:fridge-industrial"),
-                ("freezer", "mdi:snowflake-alert", "mdi:snowflake"),
-                ("drawer", "mdi:cupboard-outline", "mdi:cupboard"),
-            ):
-                if getattr(door_status, door_property, ErdDoorStatus.NA) == ErdDoorStatus.NA:
-                    continue
-                common_entities.append(
-                    GeErdPropertyBinarySensor(
-                        self,
-                        ErdCode.DOOR_STATUS,
-                        door_property,
-                        icon_on_override=icon_on,
-                        icon_off_override=icon_off,
-                        device_class_override=BinarySensorDeviceClass.DOOR,
-                    )
-                )
-
-        # Fridge V2 per-door binary sensors
-        for v2_door_erd in (
-            ErdCode.FRIDGE_FRESH_FOOD_DOOR_1_STATUS,
-            ErdCode.FRIDGE_FRESH_FOOD_DOOR_2_STATUS,
-            ErdCode.FRIDGE_FRESH_FOOD_DOOR_3_STATUS,
-            ErdCode.FRIDGE_FREEZER_DOOR_1_STATUS,
-            ErdCode.FRIDGE_CONVERTIBLE_COMPARTMENT_DOOR_1_STATUS,
-        ):
-            if self.has_erd_code(v2_door_erd):
-                common_entities.append(
-                    GeErdBinarySensor(
-                        self,
-                        v2_door_erd,
-                        device_class_override=BinarySensorDeviceClass.DOOR,
-                        entity_category=EntityCategory.DIAGNOSTIC,
-                    )
-                )
-
-        # Temperature Setpoint & Setpoint Limits sensors
+        common_entities.extend(self._get_door_entities())
         setpoints: FridgeSetPoints | None = self.try_get_erd_value(ErdCode.TEMPERATURE_SETTING)
         setpoint_limits: FridgeSetPointLimits | None = self.try_get_erd_value(ErdCode.SETPOINT_LIMITS)
-        if setpoints is not None:
-            for zone, has_zone in (
-                ("fridge", fridge_model_info is None or fridge_model_info.has_fridge),
-                ("freezer", fridge_model_info is None or fridge_model_info.has_freezer),
-            ):
-                if not has_zone:
-                    continue
-                common_entities.append(
-                    GeErdPropertySensor(
-                        self,
-                        ErdCode.TEMPERATURE_SETTING,
-                        zone,
-                        device_class_override=SensorDeviceClass.TEMPERATURE,
-                        data_type_override=ErdDataType.INT,
-                    )
-                )
-                if setpoint_limits is not None:
-                    for bound in ("min", "max"):
-                        common_entities.append(
-                            GeErdPropertySensor(
-                                self,
-                                ErdCode.SETPOINT_LIMITS,
-                                f"{zone}_{bound}",
-                                device_class_override=SensorDeviceClass.TEMPERATURE,
-                                data_type_override=ErdDataType.INT,
-                                entity_category=EntityCategory.DIAGNOSTIC,
-                            )
-                        )
+        common_entities.extend(
+            self._get_temperature_entities(fridge_model_info, setpoints, setpoint_limits)
+        )
 
         # AutoFill Pitcher & Hydration Station entities
         if self.has_erd_code(ErdCode.FRIDGE_AUTOFILL_PITCHER_STATE):
@@ -216,7 +252,7 @@ class FridgeApi(ApplianceApi):
         if fridge_model_info is None or fridge_model_info.has_fridge:
             fridge_entities.extend([
                 GeErdPropertySensor(self, ErdCode.CURRENT_TEMPERATURE, "fridge"),
-                GeFridge(self),
+                self._create_zone_control("fridge"),
             ])
             if turbo_cool is not None:
                 fridge_entities.append(GeErdSwitch(self, ErdCode.TURBO_COOL_STATUS, icon_on_override="mdi:snowflake", icon_off_override="mdi:snowflake-off", entity_category=EntityCategory.CONFIG))
@@ -268,7 +304,7 @@ class FridgeApi(ApplianceApi):
         if fridge_model_info is None or fridge_model_info.has_freezer:
             freezer_entities.extend([
                 GeErdPropertySensor(self, ErdCode.CURRENT_TEMPERATURE, "freezer"),
-                GeFreezer(self),
+                self._create_zone_control("freezer"),
             ])
             if turbo_freeze is not None:
                 freezer_entities.append(GeErdSwitch(self, ErdCode.TURBO_FREEZE_STATUS, entity_category=EntityCategory.CONFIG))
