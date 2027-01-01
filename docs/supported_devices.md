@@ -47,7 +47,7 @@ The CCR06DM2PBS5 exposed **15 entities** during hardware testing. For the CCP06D
 * **Interior Light** sets brightness and controls how the light responds when the door opens. **Display Mode** controls illumination with the door closed. Interior Light can show `on` even when the LEDs are dark.
 * **Lockout Mode**, **Sabbath Mode** and the **Model Info** diagnostic apply to the whole appliance.
 
-**Adjust one zone at a time.** The appliance receives both targets together. Wait for Home Assistant and SmartHQ to show the updated targets before adjusting the other zone. Closely spaced changes can overwrite the first adjustment.
+**Adjust one zone at a time.** The appliance receives both targets together. Home Assistant waits for the SDK to report the updated pair before sending the next adjustment. If synchronization fails, queued adjustments are discarded. Check both targets in SmartHQ before retrying. The integration requests a fresh snapshot on the next attempt.
 
 When upgrading from generic support, all 15 retained entities keep their unique IDs, including the `fridge` and `freezer` suffixes for Upper Zone and Lower Zone respectively. The four individual compartment door sensors (left, right, freezer and drawer) are omitted. Old registry entries may remain. Update any automations that used those sensors to use **Door**.
 

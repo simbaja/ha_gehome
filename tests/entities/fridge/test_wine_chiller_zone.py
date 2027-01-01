@@ -13,10 +13,11 @@ from homeassistant.const import UnitOfTemperature
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.util.unit_system import METRIC_SYSTEM
 
-from custom_components.ge_home.devices import FridgeApi
+from custom_components.ge_home.devices import WineChillerApi
 from custom_components.ge_home.entities.fridge.ge_wine_chiller_zone import (
     GeWineChillerZone,
 )
+from tests.wine_chiller import ChillerEvents
 
 
 class TestWineChillerZone(unittest.IsolatedAsyncioTestCase):
@@ -31,12 +32,15 @@ class TestWineChillerZone(unittest.IsolatedAsyncioTestCase):
         self.send = AsyncMock()
         appliance = MagicMock(initialized=True, available=True, mac_addr="020000000603")
         appliance.get_erd_value.side_effect = self.values.__getitem__
+        appliance.translate_erd_code.side_effect = ErdCode
+        events = ChillerEvents(appliance, self.values)
+        self.send.side_effect = events.publish
         appliance.async_set_erd_value = self.send
         self.coordinator = MagicMock(
             online=True, use_legacy_naming=False, device_identifier_mode="mac_or_serial"
         )
         self.coordinator.hass.config.units = METRIC_SYSTEM
-        self.api = FridgeApi(self.coordinator, appliance)
+        self.api = WineChillerApi(self.coordinator, appliance)
         self.upper = GeWineChillerZone(self.api, "fridge")
         self.lower = GeWineChillerZone(self.api, "freezer")
 
@@ -97,6 +101,7 @@ class TestWineChillerZone(unittest.IsolatedAsyncioTestCase):
         for zone in (self.upper, self.lower):
             self.assertTrue(zone.available)
             self.assertEqual((zone.min_temp, zone.max_temp), (41, 61))
+            self.values[ErdCode.TEMPERATURE_SETTING] = FridgeSetPoints(55, 56)
             for value in (41, 61):
                 self.send.reset_mock()
                 await zone.async_set_temperature(temperature=value)
@@ -133,6 +138,7 @@ class TestWineChillerZone(unittest.IsolatedAsyncioTestCase):
     async def test_rounding(self) -> None:
         """Round native fractions including 13°C converted to 55.4°F."""
         for value, expected in ((55.4, 55), (55.5, 56), (55.9, 56)):
+            self.values[ErdCode.TEMPERATURE_SETTING] = FridgeSetPoints(54, 56)
             self.send.reset_mock()
             await self.upper.async_set_temperature(temperature=value)
             self.send.assert_awaited_once_with(ErdCode.TEMPERATURE_SETTING, FridgeSetPoints(expected, 56))

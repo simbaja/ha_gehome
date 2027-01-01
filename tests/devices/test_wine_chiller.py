@@ -1,9 +1,11 @@
 """Exercise confirmed wine chiller discovery through the integration factory."""
 
+import asyncio
 import unittest
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
 from gehomesdk import (
+    EVENT_DISCONNECTED,
     ErdApplianceType,
     ErdCode,
     ErdDataType,
@@ -34,6 +36,8 @@ from custom_components.ge_home.devices import (
 )
 from custom_components.ge_home.entities.common.ge_entity import GeEntity
 from custom_components.ge_home.entities.fridge import GeWineChillerZone
+from custom_components.ge_home.exceptions import HaCannotConnect
+from tests.wine_chiller import ChillerEvents
 
 _MAC = "020000000603"
 _SERIAL = "TEST0001"
@@ -94,6 +98,8 @@ class TestWineChillerDiscovery(unittest.IsolatedAsyncioTestCase):
         )
         self.appliance.known_properties = self.values.keys()
         self.appliance.get_erd_value.side_effect = self.values.__getitem__
+        self.events = ChillerEvents(self.appliance, self.values)
+        self.send.side_effect = self.events.publish
         self.appliance.async_set_erd_value = self.send
         self.appliance.get_erd_code_data_type.return_value = ErdDataType.INT
 
@@ -247,6 +253,7 @@ class TestWineChillerDiscovery(unittest.IsolatedAsyncioTestCase):
             ("fridge", 55, FridgeSetPoints(57, 56)),
             ("freezer", 56, FridgeSetPoints(55, 57)),
         ):
+            self.values[ErdCode.TEMPERATURE_SETTING] = FridgeSetPoints(55, 56)
             zone = entities[key]
             assert isinstance(zone, GeWineChillerZone)
             self.assertEqual(zone.native_target_temperature, target)
@@ -263,6 +270,103 @@ class TestWineChillerDiscovery(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ServiceValidationError):
                 await zone.async_set_temperature(temperature=56)
         self.send.assert_not_called()
+
+    def _zones(self) -> tuple[GeWineChillerZone, GeWineChillerZone]:
+        entities = _inventory(self._discover())
+        upper, lower = entities["fridge"], entities["freezer"]
+        assert isinstance(upper, GeWineChillerZone) and isinstance(lower, GeWineChillerZone)
+        self.send.side_effect = None
+        return upper, lower
+
+    async def test_serialized_adjustments(self) -> None:
+        """The second write must use the first readback, even after the send returns."""
+        upper, lower = self._zones()
+        setting = ErdCode.TEMPERATURE_SETTING
+        await upper.async_set_temperature(temperature=55)
+        self.send.assert_not_called()
+        first = asyncio.create_task(upper.async_set_temperature(temperature=57))
+        second = asyncio.create_task(lower.async_set_temperature(temperature=58))
+        await asyncio.sleep(0)
+        await self.events.publish(ErdCode.INTERIOR_LIGHT, 50)
+        await self.events.publish(setting, FridgeSetPoints(55, 56))
+        self.send.assert_awaited_once_with(setting, FridgeSetPoints(57, 56))
+        self.send.side_effect = self.events.publish
+        await self.events.publish(setting, FridgeSetPoints(57, 56))
+        await asyncio.gather(first, second)
+        self.assertEqual(self.send.await_args_list[-1], call(setting, FridgeSetPoints(57, 58)))
+        self.assertFalse(self.events.handlers)
+
+    async def test_cancelled_waiter(self) -> None:
+        """Cancelling a queued service call leaves the active request alone."""
+        upper, lower = self._zones()
+        first = asyncio.create_task(upper.async_set_temperature(temperature=57))
+        second = asyncio.create_task(lower.async_set_temperature(temperature=58))
+        await asyncio.sleep(0)
+        second.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await second
+        await self.events.publish(ErdCode.TEMPERATURE_SETTING, FridgeSetPoints(57, 56))
+        await first
+        self.send.assert_awaited_once()
+        self.assertFalse(self.events.handlers)
+
+    async def test_failed_adjustment(self) -> None:
+        """Discard queued commands and require fresh targets after an uncertain send."""
+        setting = ErdCode.TEMPERATURE_SETTING
+        for failure in ("conflict", "disconnect", "cancel", "timeout"):
+            with self.subTest(failure=failure):
+                self.values[setting] = FridgeSetPoints(55, 56)
+                self.send.reset_mock()
+                upper, lower = self._zones()
+                with patch("custom_components.ge_home.devices.wine_chiller._SYNC_TIMEOUT",
+                           0 if failure == "timeout" else 15):
+                    first = asyncio.create_task(upper.async_set_temperature(temperature=57))
+                    second = asyncio.create_task(lower.async_set_temperature(temperature=58))
+                    await asyncio.sleep(0)
+                    if failure == "conflict":
+                        await self.events.publish(setting, FridgeSetPoints(54, 56))
+                    elif failure == "disconnect":
+                        await self.events.handlers[EVENT_DISCONNECTED](None)
+                    elif failure == "cancel":
+                        first.cancel()
+                    with self.assertRaises(asyncio.CancelledError if failure == "cancel" else HaCannotConnect):
+                        await first
+                    with self.assertRaises(HaCannotConnect):
+                        await second
+                self.send.assert_awaited_once()
+                self.assertFalse(self.events.handlers)
+
+                self.appliance.async_request_update = AsyncMock()
+                retry = asyncio.create_task(lower.async_set_temperature(temperature=59))
+                await asyncio.sleep(0)
+                self.appliance.async_request_update.assert_awaited_once()
+                await self.events.publish(setting, FridgeSetPoints(57, 56))
+                await asyncio.sleep(0)
+                self.send.assert_awaited_once()
+                self.send.side_effect = self.events.publish
+                await self.events.publish(setting, FridgeSetPoints(54, 56), snapshot=True)
+                await retry
+                self.assertEqual(self.send.await_args_list[-1], call(setting, FridgeSetPoints(54, 59)))
+                self.assertFalse(self.events.handlers)
+
+    async def test_changed_recovery_snapshot(self) -> None:
+        """A late update must not replace the snapshot used for a new command."""
+        upper, lower = self._zones()
+        setting = ErdCode.TEMPERATURE_SETTING
+        self.send.side_effect = OSError()
+        with self.assertRaises(HaCannotConnect):
+            await upper.async_set_temperature(temperature=57)
+        self.send.side_effect = None
+
+        async def refresh() -> None:
+            await self.events.publish(setting, FridgeSetPoints(54, 56), snapshot=True)
+            await self.events.publish(setting, FridgeSetPoints(57, 56))
+
+        self.appliance.async_request_update = refresh
+        with self.assertRaises(HaCannotConnect):
+            await lower.async_set_temperature(temperature=58)
+        self.send.assert_awaited_once()
+        self.assertFalse(self.events.handlers)
 
     def test_measurement_discovery(self) -> None:
         """Retain genuine measured temperatures if a later firmware publishes them."""

@@ -1,7 +1,7 @@
 """Temperature controls for the two compartments of a Café wine chiller."""
 
 from math import floor
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from gehomesdk import ErdCode, FridgeSetPointLimits, FridgeSetPoints
 from homeassistant.components.water_heater import WaterHeaterEntityFeature
@@ -9,9 +9,11 @@ from homeassistant.const import ATTR_TEMPERATURE
 from homeassistant.exceptions import ServiceValidationError
 from propcache.api import cached_property
 
-from ...protocols import ApplianceApiProtocol
 from .const import OP_MODE_NORMAL, OP_MODE_SABBATH
 from .ge_abstract_fridge import GeAbstractFridge
+
+if TYPE_CHECKING:
+    from ...devices.wine_chiller import WineChillerApi
 
 # Verified CCR06DM2PBS5 bounds when the appliance omits its limits.
 _DEFAULT_LIMITS = FridgeSetPointLimits(41, 61, 41, 61)
@@ -25,12 +27,13 @@ def _valid_range(low: object, high: object) -> bool:
 class GeWineChillerZone(GeAbstractFridge):
     """Control one zone while retaining the refrigerator SDK keys and registry IDs."""
 
-    def __init__(self, api: ApplianceApiProtocol, zone: Literal["fridge", "freezer"]) -> None:
+    def __init__(self, api: WineChillerApi, zone: Literal["fridge", "freezer"]) -> None:
         """Select the upper (fridge) or lower (freezer) compartment."""
         if zone not in ("fridge", "freezer"):
             raise ValueError(f"Unsupported wine chiller zone: {zone}")
         super().__init__(api)
         self._zone = zone
+        self._adjust_zones = api.async_adjust_zones
 
     @property
     def heater_type(self) -> str:
@@ -90,6 +93,10 @@ class GeWineChillerZone(GeAbstractFridge):
         return targets
 
     async def async_set_temperature(self, **kwargs: object) -> None:
+        """Build the compound setting only once the preceding adjustment has settled."""
+        await self._adjust_zones(lambda: self._updated_targets(kwargs.get(ATTR_TEMPERATURE)))
+
+    def _updated_targets(self, value: object) -> FridgeSetPoints:
         """Validate native Fahrenheit before rounding to nearest degree, ties upward.
 
         HA may supply fractional Fahrenheit after converting Celsius. The SDK
@@ -101,7 +108,6 @@ class GeWineChillerZone(GeAbstractFridge):
         upper = self._zone == "fridge"
         low = limits.fridge_min if upper else limits.freezer_min
         high = limits.fridge_max if upper else limits.freezer_max
-        value = kwargs.get(ATTR_TEMPERATURE)
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
             raise ServiceValidationError("Expected a temperature within the zone limits")
 
@@ -114,8 +120,7 @@ class GeWineChillerZone(GeAbstractFridge):
             raise ServiceValidationError("Missing or invalid wine chiller setpoints")
 
         target = floor(value + 0.5)
-        updated = targets._replace(fridge=target) if upper else targets._replace(freezer=target)
-        await self._async_set_erd_value(ErdCode.TEMPERATURE_SETTING, updated)
+        return targets._replace(fridge=target) if upper else targets._replace(freezer=target)
 
     @property
     def supported_features(self) -> WaterHeaterEntityFeature:
