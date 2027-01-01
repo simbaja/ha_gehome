@@ -21,6 +21,7 @@ from gehomesdk import (
     ErdFullNotFull,
     ErdHotWaterStatus,
     ErdOnOff,
+    ErdPresent,
     FridgeDoorStatus,
     IceMakerControlStatus,
 )
@@ -36,7 +37,10 @@ from homeassistant.helpers import (
 from custom_components.ge_home.const import DOMAIN
 from custom_components.ge_home.devices.fridge import FridgeApi
 from custom_components.ge_home.entities import GeErdBinarySensor, GeErdSensor
-from custom_components.ge_home.entities.fridge import GeFridgeIceBucketBinarySensor
+from custom_components.ge_home.entities.fridge import (
+    GeFridgeIceBucketBinarySensor,
+    GeKCupSwitch,
+)
 
 MAC = "02000000AABB"
 SERIAL = "AB123456"
@@ -72,7 +76,9 @@ def _default_values() -> dict[ErdCodeType, Any]:
         ),
         ErdCode.HOT_WATER_IN_USE: False,
         ErdCode.HOT_WATER_SET_TEMP: 0,
-        ErdCode.HOT_WATER_STATUS: MagicMock(status=ErdHotWaterStatus.NOT_HEATING),
+        ErdCode.HOT_WATER_STATUS: MagicMock(
+            status=ErdHotWaterStatus.NOT_HEATING, brew_module=ErdPresent.NOT_PRESENT
+        ),
     }
 
 
@@ -537,6 +543,31 @@ class TestSupersededEntities(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(3, len(self.registry.entities))
 
 
+class TestKCupSwitch(unittest.TestCase):
+    """Only dispensers that support K-Cups get the switch."""
+
+    def _has_switch(self, brew_module: ErdPresent, *, in_use: bool = False) -> bool:
+        status = MagicMock(
+            status=ErdHotWaterStatus.NOT_HEATING, brew_module=brew_module
+        )
+        api = _make_api(
+            overrides={ErdCode.HOT_WATER_STATUS: status}, superseded_in_use=in_use
+        )
+        return any(isinstance(entity, GeKCupSwitch) for entity in api.entities)
+
+    def test_switch_needs_k_cup_support(self) -> None:
+        for brew_module, expected in (
+            (ErdPresent.PRESENT, True),
+            (ErdPresent.NOT_PRESENT, True),
+            (ErdPresent.NA, False),
+        ):
+            with self.subTest(brew_module=brew_module):
+                self.assertEqual(expected, self._has_switch(brew_module))
+
+    def test_existing_switch_is_kept(self) -> None:
+        self.assertTrue(self._has_switch(ErdPresent.NA, in_use=True))
+
+
 class TestFridgeEntityCategories(unittest.TestCase):
     """Only problems and details are diagnostic."""
 
@@ -615,7 +646,7 @@ class TestFridgeNames(unittest.TestCase):
             "hot_water_status_status": "Hot Water Status",
             "hot_water_status_faulted": "Hot Water Fault",
             "hot_water_status_time_until_ready": "Hot Water Ready In",
-            "kcup_hot_water": "Hot Water",
+            "kcup_hot_water": "K-Cup Hot Water",
         }
         names = self._names(_make_api(legacy_naming=False, superseded_in_use=True))
         self.assertEqual(expected, {key: names[key] for key in expected})

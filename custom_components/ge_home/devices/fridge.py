@@ -11,6 +11,7 @@ from gehomesdk import (
     ErdFilterStatus,
     ErdHotWaterStatus,
     ErdOnOff,
+    ErdPresent,
     FridgeAlertNotifications,
     FridgeDoorStatus,
     FridgeIceBucketStatus,
@@ -132,8 +133,6 @@ _NATIVE_NAMES: dict[str, str | None] = {
     "Hot Water Status Status": "Hot Water Status",
     "Hot Water Status Faulted": "Hot Water Fault",
     "Hot Water Status Time Until Ready": "Hot Water Ready In",
-    # It sets the hot water temperature, whether or not there is a K-Cup brewer
-    "K-Cup Hot Water": "Hot Water",
 }
 
 # These are only unique while the freezer is a device of its own
@@ -179,6 +178,18 @@ class FridgeApi(ApplianceApi):
         """Whether there is an ice bucket in both compartments."""
         status: FridgeIceBucketStatus | None = self.try_get_erd_value(ErdCode.ICE_MAKER_BUCKET_STATUS)
         return status is not None and status.is_present_fridge and status.is_present_freezer
+
+    @property
+    def _has_hot_water(self) -> bool:
+        """Whether there is a hot water dispenser."""
+        status: HotWaterStatus | None = self.try_get_erd_value(ErdCode.HOT_WATER_STATUS)
+        return status is not None and status.status != ErdHotWaterStatus.NA
+
+    @property
+    def _supports_k_cups(self) -> bool:
+        """Whether a K-Cup brewer can be attached to the hot water dispenser."""
+        status: HotWaterStatus | None = self.try_get_erd_value(ErdCode.HOT_WATER_STATUS)
+        return status is not None and status.brew_module != ErdPresent.NA
 
     def _get_part_name(self, part: FridgePart) -> str:
         """Return the name of the child device of a part."""
@@ -231,7 +242,7 @@ class FridgeApi(ApplianceApi):
         )
 
     def get_superseded_entities(self) -> list[Entity]:
-        """Create the ice entities that a switch or binary sensor repeats."""
+        """Create the entities that another control or binary sensor repeats."""
         control: IceMakerControlStatus | None = self.try_get_erd_value(ErdCode.ICE_MAKER_CONTROL)
         buckets: FridgeIceBucketStatus | None = self.try_get_erd_value(ErdCode.ICE_MAKER_BUCKET_STATUS)
         entities: list[Entity] = []
@@ -242,6 +253,9 @@ class FridgeApi(ApplianceApi):
                 entities.append(GeErdPropertySensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, f"state_full_{compartment}", entity_category=EntityCategory.DIAGNOSTIC))
         if buckets is not None and (buckets.is_present_fridge or buckets.is_present_freezer):
             entities.append(GeErdSensor(self, ErdCode.ICE_MAKER_BUCKET_STATUS, entity_category=EntityCategory.DIAGNOSTIC))
+        # Without K-Cup support, it only sets a temperature that the dispenser can set too
+        if self._has_hot_water and not self._supports_k_cups:
+            entities.append(GeKCupSwitch(self))
         return entities
 
     def get_all_entities(self) -> list[Entity]:
@@ -258,7 +272,6 @@ class FridgeApi(ApplianceApi):
         water_filter = self.try_get_erd_value(ErdCode.WATER_FILTER_STATUS)
         water_filter_status: ErdFilterStatus | None = getattr(water_filter, "status", water_filter)
         air_filter: ErdFilterStatus | None = self.try_get_erd_value(ErdCode.AIR_FILTER_STATUS)
-        hot_water_status: HotWaterStatus | None = self.try_get_erd_value(ErdCode.HOT_WATER_STATUS)
         fridge_model_info: FridgeModelInfo | None = self.try_get_erd_value(ErdCode.FRIDGE_MODEL_INFO)
         convertable_drawer: ErdConvertableDrawerMode | None = self.try_get_erd_value(ErdCode.CONVERTABLE_DRAWER_MODE)
 
@@ -489,7 +502,7 @@ class FridgeApi(ApplianceApi):
                 freezer_entities.append(GeFridgeIceBucketBinarySensor(self, "freezer"))
 
         # Dispenser entities
-        if(hot_water_status and hot_water_status.status != ErdHotWaterStatus.NA):
+        if self._has_hot_water:
             # The dispenser has the set and current temperature as its own
             dispenser_entities.extend([
                 GeErdBinarySensor(self, ErdCode.HOT_WATER_IN_USE, device_class_override=BinarySensorDeviceClass.RUNNING, entity_registry_enabled_default=False),
@@ -508,8 +521,9 @@ class FridgeApi(ApplianceApi):
                 GeErdPropertySensor(self, ErdCode.HOT_WATER_STATUS, "current_temp", device_class_override=SensorDeviceClass.TEMPERATURE, data_type_override=ErdDataType.INT, entity_registry_enabled_default=False),
                 GeErdPropertyBinarySensor(self, ErdCode.HOT_WATER_STATUS, "faulted", device_class_override=BinarySensorDeviceClass.PROBLEM, entity_category=EntityCategory.DIAGNOSTIC),
                 GeDispenser(self),
-                GeKCupSwitch(self)
             ])
+            if self._supports_k_cups:
+                dispenser_entities.append(GeKCupSwitch(self))
 
         entities = base_entities + common_entities + fridge_entities + freezer_entities + dispenser_entities
         return entities
