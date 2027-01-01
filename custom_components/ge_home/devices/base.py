@@ -202,12 +202,20 @@ class ApplianceApi:
     def model_number(self) -> str:
         return self.appliance.get_erd_value(ErdCode.MODEL_NUMBER)
 
-    @property
-    def sw_version(self) -> str:
-        appVer = self.try_get_erd_value(ErdCode.APPLIANCE_SW_VERSION)
-        wifiVer = self.try_get_erd_value(ErdCode.WIFI_MODULE_SW_VERSION)
+    def _get_reported_version(self, code: ErdCode) -> str | None:
+        """Return a software version, or None if the appliance does not report one.
 
-        return 'Appliance=' + str(appVer or 'Unknown') + '/Wifi=' + str(wifiVer or 'Unknown')
+        Args:
+            code: The ERD of the version.
+        """
+        version: str | None = self.try_get_erd_value(code)
+        # Appliances that do not know their version send zeros
+        return None if version == "0.0.0.0" else version
+
+    @property
+    def sw_version(self) -> str | None:
+        """The firmware version of the appliance itself, not of its WiFi module."""
+        return self._get_reported_version(ErdCode.APPLIANCE_SW_VERSION)
 
     @cached_property
     def name(self) -> str:

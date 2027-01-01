@@ -32,7 +32,7 @@ def _make_mock_entry() -> MagicMock:
     api = MagicMock()
     api.brand = "GE"
     api.model_number = "JB645RKSS"
-    api.sw_version = "Appliance=1.0/Wifi=2.0"
+    api.sw_version = "1.0.0.0"
     api.available = True
     api.mac_addr = "010000FB02C6"
     api.try_get_erd_value.return_value = "AB123456"
