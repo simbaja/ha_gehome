@@ -1,6 +1,10 @@
 
 # GE Home Appliances (SmartHQ) Changelog
 
+## Unreleased
+
+- Change: The firmware version of devices is now the version of the appliance alone, without the WiFi module's, and is no longer shown if the appliance reports `0.0.0.0`
+
 ## 2026.12.1
 
 - Feature: Added microwave rated power diagnostic sensor (`0x5C12`, `MICROWAVE_POWER_WATTS`) for Advantium-ERD microwaves such as the PWB7030
