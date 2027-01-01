@@ -17,7 +17,8 @@ from gehomesdk import (
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity import Entity
 from propcache.api import cached_property
 
@@ -71,6 +72,8 @@ class ApplianceApi:
         self.initial_update = False
         self._pinned_identifier: str | None = None
         self._entities: dict[tuple[str, str], Entity] = {}
+        # Home Assistant's ID of this appliance's device, once it is registered
+        self.device_id: str | None = None
 
     @property
     def hass(self) -> HomeAssistant:
@@ -218,21 +221,53 @@ class ApplianceApi:
             appliance_type = appliance_type.name.replace("_", " ").title()
         return f"{self.brand} {appliance_type} {self.entity_identifier}"
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Device info dictionary."""
+    def _device_fields(self) -> dict[str, Any]:
+        """Return the registry fields of this appliance's device.
+
+        A plain dictionary, because DeviceInfo is a TypedDict before Home
+        Assistant 2026.11 and a dataclass, which cannot be unpacked, after."""
         # The serial can be missing at startup, which must not stop the entities
         # from being added.
         serial = self.try_get_erd_value(ErdCode.SERIAL_NUMBER)
 
-        return DeviceInfo(
-            identifiers={(DOMAIN, self.mac_addr)},
-            serial_number=serial if is_valid_serial(serial) else None,
-            name=self.name,
-            manufacturer=self.brand,
-            model=self.model_number,
-            sw_version=self.sw_version,
+        return {
+            "identifiers": {(DOMAIN, self.mac_addr)},
+            "serial_number": serial if is_valid_serial(serial) else None,
+            "name": self.name,
+            "manufacturer": self.brand,
+            "model": self.model_number,
+            "sw_version": self.sw_version,
+        }
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """Return the device info of the appliance itself."""
+        return DeviceInfo(**self._device_fields())
+
+    def register_device(self, config_entry_id: str) -> None:
+        """Register the appliance's device and remember its ID.
+
+        Child devices refer to their parent by its ID, and the platforms add
+        their entities in no particular order, so the parent has to exist before
+        any entity is added.
+
+        Args:
+            config_entry_id: The config entry that owns the appliance.
+        """
+        device = dr.async_get(self.hass).async_get_or_create(  # pyright: ignore[reportUnknownMemberType]
+            config_entry_id=config_entry_id, **self._device_fields()
         )
+        self.device_id = device.id
+
+    def entity_device_info(self, entity: Entity) -> DeviceInfo | ChildDeviceInfo:
+        """Return the device an entity belongs to.
+
+        Appliances with parts that are child devices override this.
+
+        Args:
+            entity: One of this appliance's entities.
+        """
+        return self.device_info
 
     @property
     def entities(self) -> list[Entity]:       

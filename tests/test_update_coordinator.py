@@ -96,6 +96,8 @@ class TestDynamicDevices(unittest.IsolatedAsyncioTestCase):
             await coordinator._on_device_initial_update(appliance)  # pyright: ignore[reportPrivateUsage]
 
         self.assertIn("AA:BB:CC:DD:EE:01", coordinator.appliance_apis)
+        # Child devices need their parent's ID when their entities are added
+        mock_api.register_device.assert_called_once_with("entry_1")
         mock_dispatch.assert_called_once()
         self.assertEqual([mock_api], mock_dispatch.call_args.args[2])
 
@@ -330,6 +332,7 @@ class TestStableEntityIdentifier(unittest.TestCase):
         serial_reported: bool = True,
         unique_ids: tuple[str, ...] = (),
         foreign_ids: tuple[str, ...] = (),
+        child_ids: tuple[str, ...] = (),
         device_serial: str | None = None,
         mode: str = DEVICE_IDENTIFIER_SERIAL_OR_MAC,
     ) -> tuple[str, dict[str, Any]]:
@@ -364,6 +367,16 @@ class TestStableEntityIdentifier(unittest.TestCase):
         )
         entries = [MagicMock(unique_id=uid, platform=DOMAIN) for uid in unique_ids]
         entries += [MagicMock(unique_id=uid, platform="x") for uid in foreign_ids]
+        by_device = {
+            device.id: entries,
+            "child_1": [MagicMock(unique_id=uid, platform=DOMAIN) for uid in child_ids],
+        }
+
+        def _entries_for_device(
+            _registry: object, device_id: str, **_kwargs: object
+        ) -> list[MagicMock]:
+            return by_device[device_id]
+
         built_with: list[str] = []
         module = "custom_components.ge_home.update_coordinator"
         with (
@@ -374,7 +387,12 @@ class TestStableEntityIdentifier(unittest.TestCase):
             ),
             patch(f"{module}.er.async_get"),
             patch(
-                f"{module}.er.async_entries_for_device", return_value=entries
+                f"{module}.dr.async_entries_for_parent_device",
+                return_value=[MagicMock(id="child_1")] if child_ids else [],
+            ),
+            patch(
+                f"{module}.er.async_entries_for_device",
+                side_effect=_entries_for_device,
             ) as entries_for_device,
             patch.object(
                 coordinator,
@@ -434,6 +452,15 @@ class TestStableEntityIdentifier(unittest.TestCase):
     def test_upgrade_keeps_mac_entities_when_serial_is_reported(self) -> None:
         identifier, _ = self._start(
             {}, serial=self.SERIAL, unique_ids=(f"ge_home_{self.MAC}_door_status",)
+        )
+        self.assertEqual(self.MAC, identifier)
+
+    def test_entities_on_child_devices_count(self) -> None:
+        identifier, _ = self._start(
+            {},
+            serial=self.SERIAL,
+            unique_ids=(f"ge_home_{self.SERIAL}_clock_time",),
+            child_ids=tuple(f"ge_home_{self.MAC}_{i}" for i in range(5)),
         )
         self.assertEqual(self.MAC, identifier)
 
