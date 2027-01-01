@@ -17,7 +17,8 @@ from gehomesdk import (
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity import Entity
 from propcache.api import cached_property
 
@@ -71,6 +72,8 @@ class ApplianceApi:
         self.initial_update = False
         self._pinned_identifier: str | None = None
         self._entities: dict[tuple[str, str], Entity] = {}
+        # Home Assistant's ID of this appliance's device, once it is registered
+        self.device_id: str | None = None
 
     @property
     def hass(self) -> HomeAssistant:
@@ -218,21 +221,65 @@ class ApplianceApi:
             appliance_type = appliance_type.name.replace("_", " ").title()
         return f"{self.brand} {appliance_type} {self.entity_identifier}"
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Device info dictionary."""
+    def _device_fields(self) -> dict[str, Any]:
+        """Return the registry fields of this appliance's device.
+
+        A plain dictionary, because DeviceInfo is a TypedDict before Home
+        Assistant 2026.11 and a dataclass, which cannot be unpacked, after."""
         # The serial can be missing at startup, which must not stop the entities
         # from being added.
         serial = self.try_get_erd_value(ErdCode.SERIAL_NUMBER)
 
-        return DeviceInfo(
-            identifiers={(DOMAIN, self.mac_addr)},
-            serial_number=serial if is_valid_serial(serial) else None,
-            name=self.name,
-            manufacturer=self.brand,
-            model=self.model_number,
-            sw_version=self.sw_version,
+        return {
+            "identifiers": {(DOMAIN, self.mac_addr)},
+            "serial_number": serial if is_valid_serial(serial) else None,
+            "name": self.name,
+            "manufacturer": self.brand,
+            "model": self.model_number,
+            "sw_version": self.sw_version,
+        }
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """Return the device info of the appliance itself."""
+        return DeviceInfo(**self._device_fields())
+
+    def register_device(self, config_entry_id: str) -> None:
+        """Register the appliance's device and remember its ID.
+
+        Child devices refer to their parent by its ID, and the platforms add
+        their entities in no particular order, so the parent has to exist before
+        any entity is added.
+
+        Args:
+            config_entry_id: The config entry that owns the appliance.
+        """
+        device = dr.async_get(self.hass).async_get_or_create(  # pyright: ignore[reportUnknownMemberType]
+            config_entry_id=config_entry_id, **self._device_fields()
         )
+        self.device_id = device.id
+
+    def native_entity_name(self, name: str) -> str | None:
+        """Return the name an entity has with native naming.
+
+        Native names are shown after the name of the device, so appliances
+        override this to drop what the device already says. None makes the
+        entity use the name of its device alone.
+
+        Args:
+            name: The default name, derived from the ERD.
+        """
+        return name
+
+    def entity_device_info(self, entity: Entity) -> DeviceInfo | ChildDeviceInfo:
+        """Return the device an entity belongs to.
+
+        Appliances with parts that are child devices override this.
+
+        Args:
+            entity: One of this appliance's entities.
+        """
+        return self.device_info
 
     @property
     def entities(self) -> list[Entity]:       
@@ -241,6 +288,15 @@ class ApplianceApi:
     def get_all_entities(self) -> list[Entity]:
         """Create Entities for this device."""
         return self.get_base_entities()
+
+    def get_superseded_entities(self) -> list[Entity]:
+        """Create the entities that only repeat another entity.
+
+        They are kept for existing installs that have them enabled, so that
+        dashboards and automations do not break. New installs do not get them,
+        and disabled ones are removed.
+        """
+        return []
 
     def get_base_entities(self) -> list[Entity]:
         """Create base entities (i.e. common between all appliances)."""
@@ -371,8 +427,9 @@ class ApplianceApi:
     def build_entities_list(self) -> None:
         """Build the entities list, adding anything new."""
         from ..entities import GeErdButton, GeErdClearTimerButton, GeErdEntity
+        superseded = self.get_superseded_entities()
         entities = [
-            e for e in self.get_all_entities()
+            e for e in self.get_all_entities() + superseded
             if not isinstance(e, GeErdEntity)
             or (isinstance(e, GeErdButton) and not isinstance(e, GeErdClearTimerButton))
             or e.erd_code in self.appliance.known_properties
@@ -380,8 +437,33 @@ class ApplianceApi:
 
         for entity in entities:
             key = self._entity_key(entity)
-            if key is not None and key not in self._entities:
-                self._entities[key] = entity
+            if key is None or key in self._entities:
+                continue
+            if entity in superseded and not self._keep_superseded_entity(*key):
+                continue
+            self._entities[key] = entity
+
+    def _keep_superseded_entity(self, platform: str, unique_id: str) -> bool:
+        """Return whether a superseded entity is in use, and remove it if it is disabled.
+
+        Args:
+            platform: The entity platform, such as "sensor".
+            unique_id: The unique ID of the entity.
+        """
+        registry = er.async_get(self.hass)
+        entity_id = registry.async_get_entity_id(platform, DOMAIN, unique_id)
+        entry = registry.async_get(entity_id) if entity_id is not None else None
+        if entry is None:
+            return False
+        # Entities of a disabled device are disabled too, but come back with it
+        if entry.disabled_by not in (
+            er.RegistryEntryDisabler.INTEGRATION,
+            er.RegistryEntryDisabler.USER,
+        ):
+            return True
+        _LOGGER.debug("Removing superseded entity %s", entry.entity_id)
+        registry.async_remove(entry.entity_id)
+        return False
 
     def try_get_erd_value(self, code: ErdCodeType) -> Any:
         try:

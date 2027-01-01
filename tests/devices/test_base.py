@@ -1,7 +1,7 @@
 """Offline unit tests for ApplianceApi base class."""
 
 import unittest
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import aiohttp
 from gehomesdk import (
@@ -66,6 +66,21 @@ class TestDeviceInfo(unittest.TestCase):
 
         api_cert = _make_api(serial="\x01\x02\x03")
         self.assertIsNone(api_cert.device_info.serial_number)
+
+    def test_register_device_uses_device_info_and_keeps_id(self) -> None:
+        api = _make_api(serial="AB123456")
+        with patch("custom_components.ge_home.devices.base.dr.async_get") as get:
+            get.return_value.async_get_or_create.return_value.id = "device_1"
+            api.register_device("entry_1")
+
+        get.return_value.async_get_or_create.assert_called_once_with(
+            config_entry_id="entry_1", **api.device_info.as_dict()
+        )
+        self.assertEqual("device_1", api.device_id)
+
+    def test_entities_are_on_the_appliance_by_default(self) -> None:
+        api = _make_api()
+        self.assertEqual(api.device_info, api.entity_device_info(MagicMock()))
 
 
 class TestBaseEntitiesDisabledByDefault(unittest.TestCase):

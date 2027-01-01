@@ -24,6 +24,7 @@ def _make_mock_api(*, use_legacy_naming: bool, identifier: str = "SN12345") -> M
     api = MagicMock()
     api.entity_identifier = identifier
     api.use_legacy_naming = use_legacy_naming
+    api.native_entity_name.side_effect = lambda name: name  # pyright: ignore[reportUnknownLambdaType]
     api.appliance.translate_erd_code.return_value = "COOKTOP_STATUS"
     return api
 

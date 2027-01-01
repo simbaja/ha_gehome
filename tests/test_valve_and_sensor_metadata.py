@@ -85,6 +85,7 @@ class TestWaterSoftenerValve(unittest.TestCase):
         api = MagicMock()
         api.entity_identifier = "AABBCCDDEEFF"
         api.use_legacy_naming = False
+        api.native_entity_name.side_effect = lambda name: name  # pyright: ignore[reportUnknownLambdaType]
         api.available = True
         api.appliance = _make_appliance(ErdApplianceType.WATER_SOFTENER, erd_values)
         api.try_get_erd_value.side_effect = erd_values.get

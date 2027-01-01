@@ -14,7 +14,7 @@
 | **Kitchen — Cooking** | Microwave | `MicrowaveApi` | Door/state sensors, timers, cook status |
 | **Kitchen — Cooking** | Advantium | `AdvantiumApi` | Cook modes, timers, light/vent controls, built-in microwave ERD sensors |
 | **Kitchen — Cooking** | Toaster Oven | `ToasterOvenApi` | Cook modes, temperatures, crisp finish, light control |
-| **Kitchen — Refrigeration** | Fridge & Beverage Center | `FridgeApi` | Fridge/freezer/convertible drawer temperatures & setpoints, setpoint limits, per-door binary sensors, ice maker & turbo cool switches, interior/proximity lights, water filter life (`%` & days), AutoFill pitcher & hydration station sensors, alert binary sensors, K-Cup switch |
+| **Kitchen — Refrigeration** | Fridge & Beverage Center | `FridgeApi` | Fridge/freezer/convertible drawer temperatures & setpoints, setpoint limits, per-door and combined door binary sensors, ice maker & turbo cool switches, interior/proximity lights, water filter life (`%` & days), AutoFill pitcher & hydration station sensors, alert binary sensors, K-Cup switch. The freezer, ice maker, and water dispenser are child devices of the refrigerator |
 | **Kitchen — Dishwashing** | Dishwasher | `DishwasherApi` | Cycle state/name, remaining time, delay start, leak detection, door status, pods remaining (`number`), reminders |
 | **Kitchen — Dishwashing** | Dual Dishwasher (F&P) | `DualDishwasherApi` | Per-drawer (upper/lower) run state, user settings, and error state sensors |
 | **Kitchen — Beverage & Ice** | Café Coffee Maker | `CcmApi` | Brew/grind-and-brew cups, strength, temperature, descale remaining cycles |
