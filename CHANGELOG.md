@@ -9,11 +9,14 @@
 - Change: Shortened refrigerator entity names that repeat their device when native entity naming is used. Entity IDs of existing entities and legacy names do not change
 - Change: The binary sensors for full ice buckets now show "Full" or "Not full" instead of "On" or "Off". Automations still use `on` and `off`
 - Feature: Added a combined door sensor for the fresh food compartment ("Doors") on refrigerators with a freezer door and more than one fresh food door or drawer. It does not include the freezer
-- Change: Refrigerator entities that repeat another entity are now disabled by default (setpoint limits, temperature settings, door status text, and hot water temperatures), as are hot water in use and time until ready. This only applies to newly added entities; existing ones stay enabled
+- Change: Refrigerator entities that repeat another entity are now disabled by default (setpoint limits, temperature settings, and door status text). This only applies to newly added entities; existing ones stay enabled
 - Change: Refrigerators no longer add sensors for the ice maker control status and ice bucket status text, which repeat the ice maker switch and the ice bucket binary sensors. Existing ones are kept if they are enabled, and removed if they are disabled
 - Change: Refrigerator door, ice bucket, filter, AutoFill pitcher, and hot water sensors are now regular sensors instead of diagnostic ones, and the ice maker switch is a regular control instead of a configuration one. Problems, alerts, and temperature limits stay diagnostic
 - Change: Icons of refrigerator doors, ice makers, ice buckets, water filter, Turbo Freeze, and Quick Ice now show their state
 - Change: The K-Cup hot water switch is only added to refrigerators that support a K-Cup brewer. An existing one is kept if it is enabled, and removed if it is disabled
+- Change: The water heater entity of refrigerator water dispensers now controls only their hot water. Its modes are "Off", the presets of the SmartHQ app ("Warm", "Hot Cocoa", "Tea", and "Soup"), and "Custom", instead of "Normal" and "Sabbath Mode", which has its own switch. Choosing a mode or a temperature starts heating. With native entity naming, it is named "Hot Water"
+- Change: The hot water temperature, set temperature, and status are part of the water heater entity instead of separate sensors. Existing sensors are kept if they are enabled, and removed if they are disabled
+- Change: The `time_until_ready` and `fault_status` attributes of the water heater entity are removed, as they have their own entities
 
 ## 2026.12.1
 

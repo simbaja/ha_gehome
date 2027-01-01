@@ -199,10 +199,7 @@ ICE_MAKER_ENTITIES = {
 WATER_DISPENSER_ENTITIES = {
     "dispenser",
     "hot_water_in_use",
-    "hot_water_set_temp",
-    "hot_water_status_current_temp",
     "hot_water_status_faulted",
-    "hot_water_status_status",
     "hot_water_status_time_until_ready",
     "kcup_hot_water",
     "water_filter_status",
@@ -443,10 +440,6 @@ class TestFridgeEnabledDefaults(unittest.TestCase):
         self.assertEqual(
             {
                 "door_status",
-                "hot_water_in_use",
-                "hot_water_set_temp",
-                "hot_water_status_current_temp",
-                "hot_water_status_time_until_ready",
                 "setpoint_limits_freezer_max",
                 "setpoint_limits_freezer_min",
                 "setpoint_limits_fridge_max",
@@ -477,6 +470,9 @@ class TestSupersededEntities(unittest.IsolatedAsyncioTestCase):
         ("binary_sensor", "ice_maker_control_status_fridge"),
         ("sensor", "ice_maker_bucket_status"),
         ("sensor", "ice_maker_bucket_status_state_full_fridge"),
+        ("sensor", "hot_water_set_temp"),
+        ("sensor", "hot_water_status_current_temp"),
+        ("sensor", "hot_water_status_status"),
     )
 
     async def asyncSetUp(self) -> None:
@@ -525,7 +521,7 @@ class TestSupersededEntities(unittest.IsolatedAsyncioTestCase):
     async def test_enabled_ones_are_kept(self) -> None:
         self._register(None)
         self.assertEqual(set(self.SUPERSEDED), self._build())
-        self.assertEqual(3, len(self.registry.entities))
+        self.assertEqual(len(self.SUPERSEDED), len(self.registry.entities))
 
     async def test_disabled_ones_are_removed(self) -> None:
         for disabled_by in (
@@ -540,7 +536,7 @@ class TestSupersededEntities(unittest.IsolatedAsyncioTestCase):
     async def test_those_of_a_disabled_device_are_kept(self) -> None:
         self._register(er.RegistryEntryDisabler.DEVICE)
         self._build()
-        self.assertEqual(3, len(self.registry.entities))
+        self.assertEqual(len(self.SUPERSEDED), len(self.registry.entities))
 
 
 class TestKCupSwitch(unittest.TestCase):
@@ -637,7 +633,7 @@ class TestFridgeNames(unittest.TestCase):
             "ice_maker_control_status_fridge": "Refrigerator Status",
             "ice_maker_bucket_status": "Ice Bucket Status",
             "fridge_ice_boost": "Quick Ice",
-            "dispenser": None,
+            "dispenser": "Hot Water",
             "water_filter_status": "Filter",
             "water_filter_status_percent_remaining": "Filter Remaining",
             "water_filter_status_days_remaining": "Filter Days Remaining",

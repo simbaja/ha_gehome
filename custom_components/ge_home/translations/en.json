@@ -97,6 +97,33 @@
           "on": "Full"
         }
       }
+    },
+    "water_heater": {
+      "hot_water": {
+        "state": {
+          "custom": "Custom",
+          "hot_cocoa": "Hot Cocoa",
+          "off": "Off",
+          "soup": "Soup",
+          "tea": "Tea",
+          "warm": "Warm"
+        },
+        "state_attributes": {
+          "operation_mode": {
+            "state": {
+              "custom": "Custom",
+              "hot_cocoa": "Hot Cocoa",
+              "off": "Off",
+              "soup": "Soup",
+              "tea": "Tea",
+              "warm": "Warm"
+            }
+          },
+          "status": {
+            "name": "Status"
+          }
+        }
+      }
     }
   },
   "issues": {
