@@ -10,6 +10,9 @@ from gehomesdk import (
     ErdFilterStatus,
     FridgeWaterFilterStatus,
 )
+from gehomesdk.erd.converters.fridge.fridge_water_filter_status_converter import (
+    FridgeWaterFilterStatusConverter,
+)
 from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
@@ -55,6 +58,24 @@ def _make_fridge_api(
     coordinator.device_identifier_mode = "mac_or_serial"
     coordinator.use_legacy_naming = False
     return FridgeApi(coordinator, appliance)
+
+
+def _make_remaining_life_sensors(
+    api: FridgeApi,
+) -> tuple[GeFridgeWaterFilterPropertySensor, GeFridgeWaterFilterPropertySensor]:
+    percent_sensor = GeFridgeWaterFilterPropertySensor(
+        api,
+        ErdCode.WATER_FILTER_STATUS,
+        "percent_remaining",
+        uom_override=PERCENTAGE,
+    )
+    days_sensor = GeFridgeWaterFilterPropertySensor(
+        api,
+        ErdCode.WATER_FILTER_STATUS,
+        "days_remaining",
+        uom_override=UnitOfTime.DAYS,
+    )
+    return percent_sensor, days_sensor
 
 
 class TestGeFridgeWaterFilterSensors(unittest.TestCase):
@@ -187,6 +208,67 @@ class TestGeFridgeWaterFilterSensors(unittest.TestCase):
         self.assertEqual("Good", status_sensor.native_value)
         self.assertEqual(72, percent_sensor.native_value)
         self.assertEqual(120, days_sensor.native_value)
+
+    def test_good_status_with_zero_filled_payload(self) -> None:
+        """Fridges that only send the status bytes report unknown life, not 0."""
+        water_filter = FridgeWaterFilterStatusConverter().erd_decode(
+            "000000000000000000"
+        )
+        api = _make_fridge_api(water_filter)
+        status_sensor = GeFridgeWaterFilterStatusSensor(
+            api,
+            ErdCode.WATER_FILTER_STATUS,
+            entity_category=EntityCategory.DIAGNOSTIC,
+        )
+        percent_sensor, days_sensor = _make_remaining_life_sensors(api)
+
+        self.assertEqual("Good", status_sensor.native_value)
+        self.assertIsNone(percent_sensor.native_value)
+        self.assertIsNone(days_sensor.native_value)
+
+    def test_replace_status_with_zero_filled_payload(self) -> None:
+        """A zero-filled payload is unknown for every non-expired status."""
+        water_filter = FridgeWaterFilterStatusConverter().erd_decode(
+            "000100000000000000"
+        )
+        api = _make_fridge_api(water_filter)
+        percent_sensor, days_sensor = _make_remaining_life_sensors(api)
+
+        self.assertEqual(ErdFilterStatus.REPLACE, water_filter.status)
+        self.assertIsNone(percent_sensor.native_value)
+        self.assertIsNone(days_sensor.native_value)
+
+    def test_expired_status_with_zero_filled_payload(self) -> None:
+        """An expired filter with zeroed remaining life still reports 0."""
+        water_filter = FridgeWaterFilterStatusConverter().erd_decode(
+            "000200000000000000"
+        )
+        api = _make_fridge_api(water_filter)
+        status_sensor = GeFridgeWaterFilterStatusSensor(
+            api,
+            ErdCode.WATER_FILTER_STATUS,
+            entity_category=EntityCategory.DIAGNOSTIC,
+        )
+        percent_sensor, days_sensor = _make_remaining_life_sensors(api)
+
+        self.assertEqual("Expired", status_sensor.native_value)
+        self.assertEqual(0, percent_sensor.native_value)
+        self.assertEqual(0, days_sensor.native_value)
+
+    def test_good_status_with_one_zero_value_passes_through(self) -> None:
+        """A single zero next to real data is a genuine reading."""
+        water_filter = FridgeWaterFilterStatus(
+            status=ErdFilterStatus.GOOD,
+            percent_remaining=0,
+            days_remaining=3,
+            days_since_expired=0,
+            dispenses_since_expired=0,
+        )
+        api = _make_fridge_api(water_filter)
+        percent_sensor, days_sensor = _make_remaining_life_sensors(api)
+
+        self.assertEqual(0, percent_sensor.native_value)
+        self.assertEqual(3, days_sensor.native_value)
 
     def test_simple_enum_status_value(self) -> None:
         """Older fridges reporting plain ErdFilterStatus continue to work."""
