@@ -35,6 +35,7 @@ def _make_api(
     api.serial_number = serial
     api.entity_identifier = mac
     api.use_legacy_naming = use_legacy_naming
+    api.native_entity_name.side_effect = lambda name: name  # pyright: ignore[reportUnknownLambdaType]
     api.available = True
     api.device_info = {"identifiers": {("ge_home", mac)}}
     return api
