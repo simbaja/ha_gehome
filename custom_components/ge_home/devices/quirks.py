@@ -49,11 +49,11 @@ def _is_dual_zone_wine_chiller(
     model_number: str | None,
     _known_properties: Collection[ErdCodeType],
 ) -> bool:
-    """Limit the single-door layout to verified hardware sharing refrigerator ERDs."""
+    """Only these models map fridge/freezer to upper/lower zones behind one door."""
     return (
         appliance_type == ErdApplianceType.WINE_CHILLER
         and isinstance(model_number, str)
-        and model_number.strip().upper() == "CCR06DM2PBS5"
+        and model_number.strip().upper() in {"CCR06DM2PBS5", "CCP06DP4PBW2"}
     )
 
 

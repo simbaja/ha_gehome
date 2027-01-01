@@ -25,7 +25,7 @@ from homeassistant.components.water_heater import WaterHeaterEntity
 from homeassistant.const import EntityCategory
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity import Entity
-from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
+from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
 
 from custom_components.ge_home.devices import (
     FridgeApi,
@@ -158,6 +158,39 @@ class TestWineChillerDiscovery(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(entity.name, (f"{identifier} " if legacy else "") + _NAMES[key])
                         self.assertIs(rebuilt[key], entity)
         self.send.assert_not_called()
+
+    async def test_ccp06dp4pbw2(self) -> None:
+        """Exercise the reported 5.0/12.8 °C targets and single door from #585."""
+        self.coordinator.hass.config.units = METRIC_SYSTEM
+        self.values[ErdCode.MODEL_NUMBER] = "CCP06DP4PBW2"
+        self.values[ErdCode.TEMPERATURE_SETTING] = FridgeSetPoints(41, 55)
+        entities = _inventory(self._discover())
+        self.assertEqual(set(entities), set(_NAMES))
+        generic = FridgeApi(self.coordinator, self.appliance)
+        generic.build_entities_list()
+        original = _inventory(generic)
+        for key, entity in entities.items():
+            self.assertEqual(entity.unique_id, original[key].unique_id)
+
+        upper, lower = entities["fridge"], entities["freezer"]
+        assert isinstance(upper, GeWineChillerZone) and isinstance(lower, GeWineChillerZone)
+        self.assertEqual((upper.native_target_temperature, lower.native_target_temperature), (41, 55))
+        await upper.async_set_temperature(temperature=42)
+        self.send.assert_awaited_once_with(ErdCode.TEMPERATURE_SETTING, FridgeSetPoints(42, 55))
+        self.values[ErdCode.TEMPERATURE_SETTING] = FridgeSetPoints(42, 55)
+        self.send.reset_mock()
+        await lower.async_set_temperature(temperature=56)
+        self.send.assert_awaited_once_with(ErdCode.TEMPERATURE_SETTING, FridgeSetPoints(42, 56))
+
+        door = entities["door_status_any_open"]
+        assert isinstance(door, BinarySensorEntity)
+        closed = self.values[ErdCode.DOOR_STATUS]
+        assert isinstance(closed, FridgeDoorStatus)
+        self.assertIs(door.is_on, False)
+        self.values[ErdCode.DOOR_STATUS] = closed._replace(fridge_right=ErdDoorStatus.OPEN, status="Fridge Open")
+        self.assertIs(door.is_on, True)
+        self.values[ErdCode.DOOR_STATUS] = closed
+        self.assertIs(door.is_on, False)
 
     def test_metadata(self) -> None:
         """Check diagnostic and primary entities after capability filtering."""

@@ -15,7 +15,7 @@
 | **Kitchen — Cooking** | Advantium | `AdvantiumApi` | Cook modes, timers, light/vent controls, built-in microwave ERD sensors |
 | **Kitchen — Cooking** | Toaster Oven | `ToasterOvenApi` | Cook modes, temperatures, crisp finish, light control |
 | **Kitchen — Refrigeration** | Fridge, Beverage Center & Wine Chiller (default) | `FridgeApi` | Fridge/freezer/convertible drawer temperatures & setpoints, setpoint limits, per-door binary sensors, ice maker & turbo cool switches, interior/proximity lights, water filter life (`%` & days), AutoFill pitcher & hydration station sensors, alert binary sensors, K-Cup switch |
-| **Kitchen — Refrigeration** | [Café CCR06DM2PBS5](#dual-zone-wine-center) | `WineChillerApi` | Independent upper and lower zone controls, setpoints and limits, single-door status, lighting and appliance modes |
+| **Kitchen — Refrigeration** | [Café CCR06DM2PBS5 and CCP06DP4PBW2](#dual-zone-wine-center) | `WineChillerApi` | Independent upper and lower zone controls, setpoints and limits, single-door status, lighting and appliance modes |
 | **Kitchen — Dishwashing** | Dishwasher | `DishwasherApi` | Cycle state/name, remaining time, delay start, leak detection, door status, pods remaining (`number`), reminders |
 | **Kitchen — Dishwashing** | Dual Dishwasher (F&P) | `DualDishwasherApi` | Per-drawer (upper/lower) run state, user settings, and error state sensors |
 | **Kitchen — Beverage & Ice** | Café Coffee Maker | `CcmApi` | Brew/grind-and-brew cups, strength, temperature, descale remaining cycles |
@@ -38,9 +38,9 @@
 
 ## Dual-zone wine center
 
-The **Café CCR06DM2PBS5** is the only model verified and enabled for this single-door, dual-zone layout. Other wine chillers, including the CCP06DP4PBW2, retain the generic `FridgeApi` support introduced by [PR #603](https://github.com/simbaja/ha_gehome/pull/603). Refrigerators and beverage centers continue to use their existing mapping.
+The **Café CCR06DM2PBS5** and **Café CCP06DP4PBW2** share a single door and two zones. The integration maps Fridge to Upper Zone and Freezer to Lower Zone. Other wine chillers retain the generic `FridgeApi` support introduced by [PR #603](https://github.com/simbaja/ha_gehome/pull/603). Refrigerators and beverage centers continue to use their existing mapping.
 
-The tested appliance exposed **15 entities** across both zones and the shared cabinet.
+The CCR06DM2PBS5 exposed **15 entities** during hardware testing. For the CCP06DP4PBW2, the owner confirmed the zone mapping, 5.0–16.1 °C limits and single-door behavior under the generic mapping. Hardware testing of the specialized mapping on that model is pending.
 
 * **Upper Zone and Lower Zone** retain the `water_heater` platform for compatibility. Each zone has a separate setpoint sensor and minimum and maximum temperature diagnostics. Both zones reported 41–61°F. Controls use the reported limits when available and fall back to 41–61°F when limits are missing. The diagnostics show only reported limits. The appliance did not report measured temperatures, so current temperatures remain unknown.
 * **Door** (binary sensor) and **Door Status** (Open or Closed) both report the single physical door.
