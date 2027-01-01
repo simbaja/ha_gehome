@@ -16,6 +16,11 @@ class GeFridgeWaterFilterStatusSensor(GeErdSensor):
     inferred from those placeholders.
     """
 
+    def _get_icon(self) -> str | None:
+        water_filter = self.api.try_get_erd_value(self.erd_code)
+        status = getattr(water_filter, "status", water_filter)
+        return "mdi:water-check" if status == ErdFilterStatus.GOOD else "mdi:water-alert"
+
 
 class GeFridgeWaterFilterPropertySensor(GeErdPropertySensor):
     """Water filter remaining-life sensor handling 0xFF/0xFFFF sentinels.

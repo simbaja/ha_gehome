@@ -1,0 +1,25 @@
+{
+  "entity": {
+    "water_heater": {
+      "hot_water": {
+        "default": "mdi:cup-water",
+        "state": {
+          "off": "mdi:cup-off-outline"
+        },
+        "state_attributes": {
+          "operation_mode": {
+            "default": "mdi:cup-water",
+            "state": {
+              "custom": "mdi:tune-variant",
+              "hot_cocoa": "mdi:coffee",
+              "off": "mdi:power",
+              "soup": "mdi:bowl-mix",
+              "tea": "mdi:tea",
+              "warm": "mdi:thermometer-low"
+            }
+          }
+        }
+      }
+    }
+  }
+}

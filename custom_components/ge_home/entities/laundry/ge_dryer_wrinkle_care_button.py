@@ -21,7 +21,7 @@ class GeDryerWrinkleCareButton(GeErdButton):
         return f"{self.entity_identifier}_wrinkle_care_button"
 
     @cached_property
-    def name(self) -> str:
+    def name(self) -> str | None:
         """Return the name of the button."""
         return self._format_name("Wrinkle Care")
 

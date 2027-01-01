@@ -72,16 +72,20 @@ class GeErdEntity(GeEntity):
             return erd_code.name
         return erd_code
 
-    @cached_property
-    def name(self) -> str | None:
+    @property
+    def _short_name(self) -> str:
+        """Name of the entity, without a device or identifier prefix."""
         erd_string = self.erd_string
 
         # override the name if specified
         if self._erd_override is not None:
             erd_string = self._erd_override
 
-        erd_title = " ".join(erd_string.split("_")).title()
-        return self._format_name(erd_title)
+        return " ".join(erd_string.split("_")).title()
+
+    @cached_property
+    def name(self) -> str | None:
+        return self._format_name(self._short_name)
 
     @cached_property
     def unique_id(self) -> str | None:
