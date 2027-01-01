@@ -32,6 +32,8 @@ from ..entities import (
     GeOvenErdTemperatureSensor,
     GeOvenLight,
     GeOvenLightLevelSelect,
+    GeOvenProbeTargetNumber,
+    GeOvenProbeTargetSensor,
     GeOvenWarmingStateSelect,
     InvertedBoolConverter,
     SoundLevelOptionsConverter,
@@ -337,12 +339,12 @@ class OvenApi(ApplianceApi):
                 )
             )
 
-        # Cavity diagnostics
+        # Cavity entities
         oven_entities.extend(
-            self._build_cavity_diagnostics(UPPER_OVEN, not has_lower_oven)
+            self._build_cavity_entities(UPPER_OVEN, not has_lower_oven)
         )
         if has_lower_oven:
-            oven_entities.extend(self._build_cavity_diagnostics(LOWER_OVEN, False))
+            oven_entities.extend(self._build_cavity_entities(LOWER_OVEN, False))
 
         # Appliance setting entities (control lock, sound level, end tone, clock, mode limits)
         setting_entities = self._build_setting_entities()
@@ -351,8 +353,8 @@ class OvenApi(ApplianceApi):
 
         return base_entities + oven_entities + setting_entities + cooktop_entities
 
-    def _build_cavity_diagnostics(self, oven_select: str, make_single: bool) -> list[Entity]:
-        """Sensors for ERDs reported per cavity (delay time, elapsed time, probe present)."""
+    def _build_cavity_entities(self, oven_select: str, make_single: bool) -> list[Entity]:
+        """Entities for per-cavity timers and probe settings."""
         entities: list[Entity] = []
 
         delay_erd = ErdCode[f"{oven_select}_DELAY_TIME_REMAINING"]
@@ -389,6 +391,21 @@ class OvenApi(ApplianceApi):
                     entity_category=EntityCategory.DIAGNOSTIC,
                 )
             )
+
+        cook_erd = ErdCode[f"{oven_select}_COOK_MODE"]
+        display_erd = ErdCode[f"{oven_select}_PROBE_DISPLAY_TEMP"]
+        remote_erd = ErdCode[f"{oven_select}_REMOTE_ENABLED"]
+        if self.has_erd_code(cook_erd) and (
+            self.has_erd_code(probe_erd) or self.has_erd_code(display_erd)
+        ):
+            name = "Probe Target Temperature"
+            if not make_single:
+                name = f"{oven_select.replace('_', ' ').title()} {name}"
+            entities.append(GeOvenProbeTargetSensor(self, cook_erd, name))
+            if self.has_erd_code(remote_erd):
+                entities.append(
+                    GeOvenProbeTargetNumber(self, cook_erd, remote_erd, name)
+                )
 
         return entities
 
