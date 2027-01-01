@@ -4,7 +4,8 @@ from typing import Any, Protocol, runtime_checkable
 
 from gehomesdk import ErdCodeType, GeAppliance
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
+from homeassistant.helpers.entity import Entity
 from propcache.api import cached_property
 
 from .coordinator import GeCoordinatorProtocol
@@ -63,6 +64,10 @@ class ApplianceApiProtocol(Protocol):
     @property
     def device_info(self) -> DeviceInfo:
         """Return Home Assistant DeviceInfo metadata."""
+        ...
+
+    def entity_device_info(self, entity: Entity) -> DeviceInfo | ChildDeviceInfo:
+        """Return the device, or child device, an entity belongs to."""
         ...
 
     def try_get_erd_value(self, code: ErdCodeType) -> Any:

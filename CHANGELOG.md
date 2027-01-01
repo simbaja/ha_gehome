@@ -1,6 +1,10 @@
 
 # GE Home Appliances (SmartHQ) Changelog
 
+## Unreleased
+
+- Feature: Split refrigerators into child devices for the freezer, ice maker, and water dispenser. Existing entities keep their entity IDs, names, and history; the refrigerator device keeps the fresh food compartment and everything that concerns the whole appliance
+
 ## 2026.12.1
 
 - Feature: Added microwave rated power diagnostic sensor (`0x5C12`, `MICROWAVE_POWER_WATTS`) for Advantium-ERD microwaves such as the PWB7030
